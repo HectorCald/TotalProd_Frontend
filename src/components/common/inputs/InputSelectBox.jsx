@@ -208,6 +208,7 @@ const InputSelectBox = ({
             onClick={onActionClick}
             disabled={isLocked}
             loading={actionLoading}
+            style={{marginTop: '5px'}}
           />
         )}
       </div>
