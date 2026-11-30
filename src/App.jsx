@@ -497,104 +497,152 @@ function AppContent({ token, tokenType }) {
     fetchEmployeeData();
   }, [isEmployeeSession, employeeDataFetched, loadEmployeeData, token]);
 
+  // Determinar si el empleado tiene gráficos en inicio
+  const tieneGraficosInicio = isEmployee && employee?.modules?.some(
+    m => m.modulos?.clave === 'balance' && ['wer_grafico_inicio', 'ver_grafico_inicio'].includes(m.name)
+  );
+
   // Determinar si falta cargar contexto esencial (usuario o sucursal)
   const isContextLoading = hasActiveSession && (!user && !employee || !sucursalSeleccionada && !showSucursalModal);
 
   // Mostrar loading mientras se carga la sucursal o el contexto de usuario
   if (isContextLoading) {
+    const showDesktopChartsSkeleton = isLargeScreen && (!isEmployee || tieneGraficosInicio);
+
     return (
       <div className="App">
         <NavBar />
         <div className={viewStyles.dashboardContainer}>
           {isLargeScreen && <SideBar />}
           <div className={viewStyles.contentArea}>
-            {isEmployee ? (
-              <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h1 className={viewStyles.title}>
-                    <Skeleton width="140px" height="14px" borderRadius="4px" />
-                  </h1>
-                  <Skeleton width="20px" height="20px" borderRadius="4px" style={{ marginRight: '4px' }} />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', padding: '0 5px' }}>
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                </div>
-              </>
-            ) : isLargeScreen ? (
+            {showDesktopChartsSkeleton ? (
               <>
                 <h1 className={viewStyles.title}>
-                  <Skeleton width="100px" height="14px" borderRadius="4px" />
+                  <Skeleton width="70px" height="16px" borderRadius="4px" />
                 </h1>
                 <div className={gridStyles.layoutGrid}>
-                  <Skeleton height="106px" borderRadius="12px" />
-                  <Skeleton height="106px" borderRadius="12px" />
-                  <Skeleton height="106px" borderRadius="12px" />
+                  <Skeleton height="148px" borderRadius="16px" />
+                  <Skeleton height="148px" borderRadius="16px" />
+                  <Skeleton height="148px" borderRadius="16px" />
                 </div>
 
                 <div className={gridStyles.layoutGrid} style={{ marginTop: '20px' }}>
                   <div style={{ gridColumn: 'span 2', height: '100%' }}>
-                    <Skeleton height="380px" borderRadius="12px" />
+                    <Skeleton height="398px" borderRadius="16px" />
                   </div>
                   <div style={{ gridColumn: 'span 1', height: '100%' }}>
-                    <Skeleton height="380px" borderRadius="12px" />
+                    <Skeleton height="398px" borderRadius="16px" />
                   </div>
                 </div>
               </>
+            ) : isEmployee ? (
+              isLargeScreen ? (
+                <>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h1 className={viewStyles.title}>
+                      <Skeleton width="160px" height="16px" borderRadius="4px" />
+                    </h1>
+                    <Skeleton width="20px" height="20px" borderRadius="4px" style={{ marginRight: '4px' }} />
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', padding: '0 5px' }}>
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className={viewStyles.mobileSectionHeader}>
+                    <h1 className={viewStyles.title}>
+                      <Skeleton width="150px" height="14px" borderRadius="4px" />
+                    </h1>
+                    <Skeleton width="20px" height="20px" borderRadius="4px" style={{ marginRight: '4px' }} />
+                  </div>
+                  <div className={viewStyles.mobileSectionCard}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                      <Skeleton height="98px" borderRadius="11px" />
+                      <Skeleton height="98px" borderRadius="11px" />
+                      <Skeleton height="98px" borderRadius="11px" />
+                      <Skeleton height="98px" borderRadius="11px" />
+                      <Skeleton height="98px" borderRadius="11px" />
+                      <Skeleton height="98px" borderRadius="11px" />
+                    </div>
+                  </div>
+                </>
+              )
             ) : (
               <>
-                {/* Bloque 1: Descubre más */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                {/* Bloque 1: Hoy */}
+                <div className={viewStyles.mobileSectionHeader}>
                   <h1 className={viewStyles.title}>
-                    <Skeleton width="130px" height="14px" borderRadius="4px" />
+                    <Skeleton width="45px" height="14px" borderRadius="4px" />
+                  </h1>
+                </div>
+                <div className={viewStyles.mobileSectionCard}>
+                  <div className={viewStyles.mobileHoyGrid}>
+                    {[0, 1].map((idx) => (
+                      <div key={idx} className={viewStyles.mobileHoyCard}>
+                        <div className={viewStyles.mobileHoyHeader}>
+                          <Skeleton width="28px" height="28px" borderRadius="5px" />
+                          <Skeleton width="55px" height="13px" />
+                        </div>
+                        <Skeleton width="90px" height="20px" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bloque 2: Descubre más */}
+                <div className={viewStyles.mobileSectionHeader}>
+                  <h1 className={viewStyles.title}>
+                    <Skeleton width="120px" height="14px" borderRadius="4px" />
                   </h1>
                   <Skeleton width="20px" height="20px" borderRadius="4px" style={{ marginRight: '4px' }} />
                 </div>
-
-                <div style={{ width: '100%', position: 'relative', overflow: 'hidden', padding: '5px 0' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', padding: '0 5px' }}>
-                    <Skeleton height="70px" borderRadius="10px" />
-                    <Skeleton height="70px" borderRadius="10px" />
-                    <Skeleton height="70px" borderRadius="10px" />
-                    <Skeleton height="70px" borderRadius="10px" />
+                <div className={viewStyles.mobileSectionCard}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px' }}>
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '15px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', padding: '4px 0' }}>
                     <Skeleton width="8px" height="8px" borderRadius="50%" />
                     <Skeleton width="8px" height="8px" borderRadius="50%" />
                   </div>
                 </div>
 
-                {/* Bloque 2: Gestión */}
-                <h1 className={viewStyles.title}>
-                  <Skeleton width="90px" height="14px" borderRadius="4px" />
-                </h1>
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', padding: '0 5px' }}>
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
-                  <Skeleton height="70px" borderRadius="10px" />
+                {/* Bloque 3: Gestión */}
+                <div className={viewStyles.mobileSectionHeader}>
+                  <h1 className={viewStyles.title}>
+                    <Skeleton width="80px" height="14px" borderRadius="4px" />
+                  </h1>
+                </div>
+                <div className={viewStyles.mobileSectionCard}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '10px' }}>
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                    <Skeleton height="98px" borderRadius="11px" />
+                  </div>
                 </div>
               </>
             )}
           </div>
         </div>
         {!isLargeScreen && (
-          <div style={{ 
+          <div style={{
             position: 'fixed',
-            bottom: '15px',
-            left: '15px',
-            right: '15px',
-            maxWidth: '480px',
-            margin: '0 auto',
-            zIndex: 1000
+            bottom: 0,
+            left: 0,
+            right: 0,
+            zIndex: 1000,
+            borderTop: '1px solid rgba(0, 0, 0, 0.06)',
+            background: '#ffffff'
           }}>
-            <Skeleton height="60px" borderRadius="12px" />
+            <Skeleton height="65px" borderRadius="0" />
           </div>
         )}
       </div>

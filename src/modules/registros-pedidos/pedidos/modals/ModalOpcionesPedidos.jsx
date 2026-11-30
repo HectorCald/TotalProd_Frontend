@@ -1,6 +1,5 @@
 import React from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Boton from '../../../../components/common/botones/Boton';
+import ModalDesplegable from '../../../../components/common/modals/ModalDesplegable';
 import { useNavigate } from 'react-router-dom';
 
 const ModalOpcionesPedidos = ({ isOpen, onClose }) => {
@@ -10,20 +9,20 @@ const ModalOpcionesPedidos = ({ isOpen, onClose }) => {
 
     const handleSelect = (route) => {
         navigate(route);
-        onClose();
     };
 
+    const options = [
+        { label: 'Almacén', icon: 'store', onClick: () => handleSelect('/pedidos/almacen') },
+        { label: 'Materia Prima', icon: 'leaf', onClick: () => handleSelect('/pedidos/acopio') }
+    ];
+
     return (
-        <ModalCentro
+        <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
             title="Seleccionar Pedido"
-            hideFooter={true}
-            contentStyle={{ padding: '10px 20px 20px 20px' }}
-        >
-            <Boton label="Almacén" onClick={() => handleSelect('/pedidos/almacen')} className="btn-cancel" />
-            <Boton label="Materia Prima" onClick={() => handleSelect('/pedidos/acopio')} className="btn-cancel" />
-        </ModalCentro>
+            options={options}
+        />
     );
 };
 

@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import * as XLSX from 'xlsx';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
+import ModalDesplegable from '../../../../components/common/modals/ModalDesplegable';
 import Boton from '../../../../components/common/botones/Boton';
 import InputSelect from '../../../../components/common/inputs/InputSelect';
 import { useToast } from '../../../../context/ToastContext';
@@ -186,14 +186,32 @@ const ModalOpcionesClientes = ({ isOpen, onClose, clientes = [], onClientesActua
         }
     };
 
+    const options = selectedFileName
+        ? []
+        : [
+            {
+                label: 'Exportar',
+                icon: 'export',
+                onClick: handleExportar,
+                loading,
+                closeOnSelect: false
+            },
+            {
+                label: 'Importar',
+                icon: 'import',
+                onClick: () => fileInputRef.current?.click(),
+                disabled: loading,
+                closeOnSelect: false
+            }
+        ];
+
     return (
-        <ModalCentro
+        <ModalDesplegable
             isOpen={isOpen}
             onClose={handleClose}
             title="Opciones de Clientes"
-            hideFooter={true}
+            options={options}
             disableClose={loading}
-            contentStyle={{ padding: '10px 20px 20px 20px' }}
         >
             <input
                 type="file"
@@ -203,33 +221,27 @@ const ModalOpcionesClientes = ({ isOpen, onClose, clientes = [], onClientesActua
                 onChange={handleFileChange}
             />
 
-            {selectedFileName ? (
-                <InputSelect
-                    value={selectedFileName}
-                    options={[{ value: selectedFileName, label: selectedFileName }]}
-                    lockSingleOption={false}
-                    onChange={(val) => {
-                        if (!val) handleClearFile();
-                    }}
-                    readOnly={loading}
-                />
-            ) : (
-                <Boton
-                    label="Exportar"
-                    onClick={handleExportar}
-                    className="btn-cancel"
-                    loading={loading}
-                />
+            {selectedFileName && (
+                <>
+                    <InputSelect
+                        value={selectedFileName}
+                        options={[{ value: selectedFileName, label: selectedFileName }]}
+                        lockSingleOption={false}
+                        onChange={(val) => {
+                            if (!val) handleClearFile();
+                        }}
+                        readOnly={loading}
+                    />
+                    <Boton
+                        label="Actualizar"
+                        iconName="check"
+                        onClick={handleActualizar}
+                        className="btn-primary"
+                        loading={loading}
+                    />
+                </>
             )}
-
-            <Boton
-                label={selectedFileName ? 'Actualizar' : 'Importar'}
-                onClick={selectedFileName ? handleActualizar : () => fileInputRef.current?.click()}
-                className={selectedFileName ? 'btn-primary' : 'btn-cancel'}
-                loading={selectedFileName ? loading : false}
-                readOnly={!selectedFileName ? loading : false}
-            />
-        </ModalCentro>
+        </ModalDesplegable>
     );
 };
 

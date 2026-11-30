@@ -3,7 +3,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--quaternary-color, #e2e8f0);
+  border-bottom: 1px solid #f1f5f9;
   background-color: var(--white-color, #ffffff);
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -89,7 +89,7 @@
 
 .title {
   margin: 0;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--dark-color, #1a202c);
   white-space: nowrap;
@@ -101,7 +101,7 @@
 .rightTitle {
   font-size: 13px;
   font-weight: 700;
-  color: var(--dark-color, #1a202c);
+  color: rgb(76, 76, 76);
   white-space: nowrap;
   flex-shrink: 0;
 }

@@ -1,6 +1,5 @@
 import React from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Boton from '../../../../components/common/botones/Boton';
+import ModalDesplegable from '../../../../components/common/modals/ModalDesplegable';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../../../context/UserContext';
 import { useEmployee } from '../../../../context/EmployeeContext';
@@ -17,7 +16,6 @@ const ModalOpcionesMateriaPrima = ({ isOpen, onClose }) => {
 
     const handleSelect = (route) => {
         navigate(route);
-        onClose();
     };
 
     const hasAccess = (subKey) => {
@@ -26,19 +24,20 @@ const ModalOpcionesMateriaPrima = ({ isOpen, onClose }) => {
         return usuario.modules.some(m => m.modulos?.clave === 'materia_prima' && m.name === subKey);
     };
 
+    const options = [
+        hasAccess('realizar_entradas') && { label: 'Nuevo Ingreso', icon: 'box', onClick: () => handleSelect('/materia-prima/entradas') },
+        hasAccess('realizar_salidas') && { label: 'Nueva Salida', icon: 'cart', onClick: () => handleSelect('/materia-prima/salidas') },
+        hasAccess('realizar_pedidos') && { label: 'Nuevo Pedido', icon: 'shopping-bag', onClick: () => handleSelect('/materia-prima/pedidos') },
+        hasAccess('gestionar') && { label: 'Inventario', icon: 'package', onClick: () => handleSelect('/materia-prima/gestionar') }
+    ].filter(Boolean);
+
     return (
-        <ModalCentro
+        <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
             title="Opciones de Materia Prima"
-            hideFooter={true}
-            contentStyle={{ padding: '10px 20px 20px 20px' }}
-        >
-            {hasAccess('realizar_entradas') && <Boton label="Nuevo Ingreso" onClick={() => handleSelect('/materia-prima/entradas')} className="btn-cancel" />}
-            {hasAccess('realizar_salidas') && <Boton label="Nueva Salida" onClick={() => handleSelect('/materia-prima/salidas')} className="btn-cancel" />}
-            {hasAccess('realizar_pedidos') && <Boton label="Nuevo Pedido" onClick={() => handleSelect('/materia-prima/pedidos')} className="btn-cancel" />}
-            {hasAccess('gestionar') && <Boton label="Inventario" onClick={() => handleSelect('/materia-prima/gestionar')} className="btn-cancel" />}
-        </ModalCentro>
+            options={options}
+        />
     );
 };
 

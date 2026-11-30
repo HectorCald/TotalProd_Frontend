@@ -1,6 +1,5 @@
 import React from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Boton from '../../../../components/common/botones/Boton';
+import ModalDesplegable from '../../../../components/common/modals/ModalDesplegable';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../../../context/UserContext';
 import { useEmployee } from '../../../../context/EmployeeContext';
@@ -17,7 +16,6 @@ const ModalOpcionesAlmacen = ({ isOpen, onClose }) => {
 
     const handleSelect = (route) => {
         navigate(route);
-        onClose();
     };
 
     const hasAccess = (subKey) => {
@@ -26,20 +24,21 @@ const ModalOpcionesAlmacen = ({ isOpen, onClose }) => {
         return usuario.modules.some(m => m.modulos?.clave === 'almacen_general' && m.name === subKey);
     };
 
+    const options = [
+        hasAccess('realizar_salidas') && { label: 'Venta', icon: 'cart', onClick: () => handleSelect('/almacen/salidas') },
+        hasAccess('realizar_entradas') && { label: 'Nuevo Ingreso', icon: 'box', onClick: () => handleSelect('/almacen/entradas') },
+        hasAccess('realizar_pedidos') && { label: 'Nuevo Pedido', icon: 'shopping-bag', onClick: () => handleSelect('/almacen/pedidos') },
+        hasAccess('cotizar') && { label: 'Nueva Cotización', icon: 'file', onClick: () => handleSelect('/almacen/cotizar') },
+        hasAccess('gestionar') && { label: 'Inventario', icon: 'package', onClick: () => handleSelect('/almacen/gestionar') }
+    ].filter(Boolean);
+
     return (
-        <ModalCentro
+        <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
             title="Opciones de Almacén General"
-            hideFooter={true}
-            contentStyle={{ padding: '10px 20px 20px 20px' }}
-        >
-            {hasAccess('realizar_salidas') && <Boton label="Venta" onClick={() => handleSelect('/almacen/salidas')} className="btn-cancel" />}
-            {hasAccess('realizar_entradas') && <Boton label="Nuevo Ingreso" onClick={() => handleSelect('/almacen/entradas')} className="btn-cancel" />}
-            {hasAccess('realizar_pedidos') && <Boton label="Nuevo Pedido" onClick={() => handleSelect('/almacen/pedidos')} className="btn-cancel" />}
-            {hasAccess('cotizar') && <Boton label="Nueva Cotización" onClick={() => handleSelect('/almacen/cotizar')} className="btn-cancel" />}
-            {hasAccess('gestionar') && <Boton label="Inventario" onClick={() => handleSelect('/almacen/gestionar')} className="btn-cancel" />}
-        </ModalCentro>
+            options={options}
+        />
     );
 };
 

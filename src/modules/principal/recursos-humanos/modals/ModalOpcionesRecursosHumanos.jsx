@@ -1,6 +1,5 @@
 import React from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Boton from '../../../../components/common/botones/Boton';
+import ModalDesplegable from '../../../../components/common/modals/ModalDesplegable';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../../../context/UserContext';
 import { useEmployee } from '../../../../context/EmployeeContext';
@@ -23,7 +22,6 @@ const ModalOpcionesRecursosHumanos = ({ isOpen, onClose }) => {
             return;
         }
         navigate(route);
-        onClose();
     };
 
     const hasAccess = (subKey) => {
@@ -32,29 +30,26 @@ const ModalOpcionesRecursosHumanos = ({ isOpen, onClose }) => {
         return usuario.modules.some(m => m.modulos?.clave === 'recursos_humanos' && m.name === subKey);
     };
 
+    const options = [
+        hasAccess('personal') && {
+            label: 'Personal',
+            icon: 'user',
+            onClick: () => handleSelect('/recursos-humanos/personal', false)
+        },
+        hasAccess('organigrama') && {
+            label: 'Organigrama',
+            icon: 'sitemap',
+            onClick: () => handleSelect('/recursos-humanos/organigrama', false)
+        }
+    ].filter(Boolean);
+
     return (
-        <ModalCentro
+        <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
             title="Opciones de Recursos Humanos"
-            hideFooter={true}
-            contentStyle={{ padding: '10px 20px 20px 20px' }}
-        >
-            {hasAccess('personal') && (
-                <Boton
-                    label="Personal"
-                    onClick={() => handleSelect('/recursos-humanos/personal', false)}
-                    className="btn-cancel"
-                />
-            )}
-            {hasAccess('organigrama') && (
-                <Boton
-                    label="Organigrama"
-                    onClick={() => handleSelect('/recursos-humanos/organigrama', false)}
-                    className="btn-cancel"
-                />
-            )}
-        </ModalCentro>
+            options={options}
+        />
     );
 };
 

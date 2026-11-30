@@ -1,14 +1,14 @@
 .card {
   display: flex;
   flex-direction: column;
-  background: var(--white-color, #ffffff);
-  border-radius: 12px;
-  padding: 14px;
-  padding-bottom: 0px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-  margin-bottom: 12px;
+  background: transparent;
+  border-radius: 0;
+  padding: 10;
+  margin-bottom: 0;
   position: relative;
-  border: 1px solid var(--quaternary-color, #f0f0f0);
+  border: none;
+  border-bottom: 1px solid #f1f5f9;
+  box-sizing: border-box;
 }
 
 .topRow {
@@ -74,7 +74,8 @@
 .quantitySelector {
   display: flex;
   align-items: center;
-  background-color: var(--senary-color);
+  background: rgb(249, 249, 249);
+  border: 2px solid rgb(244, 243, 243);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -106,8 +107,8 @@
 .qtyInput {
   width: 50px;
   text-align: center;
-  border: 1px solid var(--quaternary-color, #f0f0f0);
-  border-radius: 4px;
+  border: none;
+  border-radius: 0;
   padding: 4px;
   outline: none;
   font-weight: 600;

@@ -452,7 +452,7 @@ const Home = () => {
                           {cargandoHoy ? (
                             <>
                               <div className={styles.mobileHoyHeader}>
-                                <Skeleton width="28px" height="28px" borderRadius="8px" />
+                                <Skeleton width="28px" height="28px" borderRadius="5px" />
                                 <Skeleton width="55px" height="13px" />
                               </div>
                               <Skeleton width="90px" height="20px" />

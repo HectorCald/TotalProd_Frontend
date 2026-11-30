@@ -434,7 +434,7 @@ const Tabla = ({
                 <div className={styles.mobileListWrapper} onScroll={handleScroll}>
                     {isLoading ? (
                         Array.from({ length: 6 }).map((_, index) => (
-                            <div key={index} style={{ padding: '12px 0', borderBottom: '1px solid #f0f0f0' }}>
+                            <div key={index} style={{ padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>
                                 <Skeleton width="100%" height="60px" borderRadius="8px" />
                             </div>
                         ))
