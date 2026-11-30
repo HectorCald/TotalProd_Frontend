@@ -46,8 +46,8 @@ const EliminarPago = ({ isOpen, onClose, pagoSeleccionado, onEliminar }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar pago"
-            mensaje={`¿Estás seguro de que deseas eliminar el pago por concepto de ${pagoSeleccionado?.concepto}?`}
-            detalle="Esta acción es irreversible y no podrás recuperar la información de este pago una vez eliminado"
+            mensaje={`¿Eliminar el pago por ${pagoSeleccionado?.concepto}?`}
+            detalle="Esta acción no se puede deshacer."
             confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}
@@ -58,8 +58,7 @@ const EliminarPago = ({ isOpen, onClose, pagoSeleccionado, onEliminar }) => {
 
             <Mensaje
                 type="warning"
-                title="Advertencia"
-                message="Los pagos generados automáticamente por compras, ingresos o movimientos de almacén no pueden eliminarse por esta vía, para ello debe anular el movimiento correspondiente."
+                message="Los pagos generados por compras, ingresos o movimientos de almacén solo se eliminan anulando su movimiento."
             />
 
         </ModalCentro>

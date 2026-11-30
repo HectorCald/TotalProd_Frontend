@@ -44,8 +44,8 @@ const EliminarPrecio = ({ isOpen, onClose, precioSeleccionado, onEliminar }) => 
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar Tipo de Precio"
-            mensaje={`¿Estás seguro de que deseas eliminar el tipo de precio ${precioSeleccionado?.name || precioSeleccionado?.nombre}?`}
-            detalle="Esta acción es irreversible y no podrás recuperar la información de este tipo de precio una vez eliminada."
+            mensaje={`¿Eliminar el tipo de precio ${precioSeleccionado?.name || precioSeleccionado?.nombre}?`}
+            detalle="Esta acción no se puede deshacer."
             confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}

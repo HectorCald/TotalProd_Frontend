@@ -1,14 +1,23 @@
 .contenedorTarjeta {
   background-color: #ffffff;
-  border: 1px solid #e4e4e7;
-  border-radius: 12px;
-  padding: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.04);
+  gap: 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 6px 20px rgba(0, 0, 0, 0.025);
   position: relative;
   overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contenedorTarjeta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04), 0 10px 24px rgba(0, 0, 0, 0.04);
+    border-color: rgba(0, 0, 0, 0.1);
+  }
 }
 
 .overlayBloqueo {
@@ -40,48 +49,109 @@
   letter-spacing: 0.2px;
 }
 
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tituloGrupo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.iconoCaja {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
 .titulo {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: #27272a;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #71717a;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .filaValor {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
 }
 
 .valor {
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 700;
-  color: #09090b;
+  color: #18181b;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
 }
 
 .indicadorPorcentaje {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 9999px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  gap: 4px;
+  gap: 2px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicadorPorcentaje i {
+  font-size: 14px;
 }
 
 .positivo {
-  background-color: #dcfce7;
+  background-color: #ecfdf5;
   color: #15803d;
 }
 
 .negativo {
-  background-color: #fee2e2;
+  background-color: #fef2f2;
   color: #b91c1c;
+}
+
+.neutro {
+  background-color: #f4f4f5;
+  color: #71717a;
+}
+
+.pieTarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .textoComparacion {
   margin: 0;
-  font-size: 14px;
+  font-size: 12.5px;
+  font-weight: 500;
   color: #71717a;
+}
+
+.valorAnterior {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #a1a1aa;
+  font-variant-numeric: tabular-nums;
 }

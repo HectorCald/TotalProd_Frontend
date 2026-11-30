@@ -164,6 +164,72 @@ class gastosService {
     });
   }
 
+  // Obtener únicamente el total sumado de compras de un proveedor por su ID
+  static async getTotalByProveedor(proveedorId) {
+    if (!proveedorId) {
+      return {
+        success: false,
+        message: 'ID del proveedor es requerido',
+        data: { total_compras: 0 }
+      };
+    }
+
+    return gastosService._request(`/gastos/proveedor/${proveedorId}/total`, { method: 'GET' }, {
+      requireSucuId: false,
+      requireEmpresaId: false,
+      returnErrorObject: true,
+      defaultData: { proveedor_id: proveedorId, total_compras: 0 }
+    });
+  }
+
+  // Obtener las últimas compras de producto vinculadas a entradas de movimientos_acopio de un proveedor
+  static async getUltimasComprasAcopioByProveedor(proveedorId, limit = 5) {
+    if (!proveedorId) {
+      return {
+        success: false,
+        message: 'ID del proveedor es requerido',
+        data: []
+      };
+    }
+
+    return gastosService._request(`/gastos/proveedor/${proveedorId}/ultimas-compras?limit=${limit}`, { method: 'GET' }, {
+      requireSucuId: false,
+      requireEmpresaId: false,
+      returnErrorObject: true,
+      defaultData: []
+    });
+  }
+
+  // Obtener cantidad y suma total de gastos por mes del año actual
+  static async getGastosAnuales(sucuIdParam = null) {
+    const params = new URLSearchParams({ _t: Date.now().toString() });
+    if (sucuIdParam) params.append('sucu_id', sucuIdParam);
+
+    return gastosService._request(`/gastos/gastos-anuales?${params}`, { method: 'GET' }, {
+      requireSucuId: !sucuIdParam,
+      requireEmpresaId: false,
+      returnErrorObject: true
+    });
+  }
+
+  // Obtener solo totales de gastos (general y por método de pago) para Balance
+  static async getResumenBalance(filtroFecha = null) {
+    const params = new URLSearchParams();
+    if (filtroFecha) {
+      const inicio = filtroFecha.fechaStrInicio || filtroFecha.inicio || filtroFecha.fecha_inicio;
+      const fin = filtroFecha.fechaStrFin || filtroFecha.fin || filtroFecha.fecha_fin;
+      if (inicio) params.append('fecha_inicio', String(inicio).split('T')[0]);
+      if (fin) params.append('fecha_fin', String(fin).split('T')[0]);
+    }
+    params.append('_t', Date.now().toString());
+
+    return gastosService._request(`/gastos/resumen-balance?${params}`, { method: 'GET' }, {
+      requireSucuId: true,
+      requireEmpresaId: false,
+      returnErrorObject: true
+    });
+  }
+
 }
 
 export default gastosService;

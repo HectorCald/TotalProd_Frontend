@@ -47,7 +47,7 @@ const InputFecha = ({
                     readOnly
                     placeholder={placeholder}
                     disabled={readOnly}
-                    style={{ cursor: readOnly ? 'not-allowed' : 'pointer', paddingRight: value && !readOnly ? 36 : undefined }}
+                    style={{ cursor: readOnly ? 'not-allowed' : 'pointer', paddingRight: value && !readOnly ? 38 : undefined }}
                 />
                 {!!value && !readOnly && (
                     <button

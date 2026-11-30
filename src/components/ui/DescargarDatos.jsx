@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ModalCentro from '../common/modals/ModalCentro';
 import InputSelectIcon from '../common/inputs/InputSelectIcon';
-import Checkbox from '../common/inputs/Checkbox';
+import InputSwitch from '../common/inputs/InputSwitch';
 import movimientosAlmacenService from '../../services/movimientosAlmacenService';
 import { useDescargaExcel } from './hooks/useDescargaExcel';
 import { useDescargaPDF } from './hooks/useDescargaPDF';
@@ -192,10 +192,25 @@ function DescargarDatos({
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const FORMAT_OPTIONS = [
-        { value: 'excel', label: 'EXCEL', icon: 'file', color: 'var(--success-color)', bgColor: 'rgba(96, 223, 67, 0.1)' },
-        { value: 'pdf', label: 'PDF', icon: 'file-pdf', iconType: 'solid', color: 'var(--error-color)', bgColor: 'rgba(255, 76, 76, 0.1)' },
-        { value: 'img', label: 'IMAGEN', icon: 'image', color: 'var(--primary-color)', bgColor: 'var(--primary-color-light)' },
+        { value: 'pdf', label: 'PDF', description: isLargeScreen ? 'Listo para imprimir' : undefined, icon: 'file-pdf', iconType: 'solid', color: 'var(--primary-color)', bgColor: 'var(--primary-color-light)', badge: 'Recomendado' },
+        { value: 'excel', label: 'EXCEL', description: isLargeScreen ? 'Datos y fórmulas' : undefined, icon: 'file', color: 'var(--primary-color)', bgColor: 'var(--primary-color-light)' },
+        { value: 'img', label: 'IMAGEN', description: isLargeScreen ? 'WhatsApp o móvil' : undefined, icon: 'image', color: 'var(--primary-color)', bgColor: 'var(--primary-color-light)' },
     ];
+
+    const formatFechaArchivo = (fecha) => {
+        if (!fecha) {
+            const hoy = new Date();
+            return `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+        }
+        if (typeof fecha === 'string' && fecha.length <= 10) {
+            return fecha.slice(0, 10);
+        }
+        const d = new Date(fecha);
+        if (!isNaN(d.getTime())) {
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        return String(fecha).slice(0, 10);
+    };
 
     // Detectar si es móvil (no es pantalla grande y ancho < 768px)
     useEffect(() => {
@@ -216,7 +231,7 @@ function DescargarDatos({
                 setNombreArchivoState('NT');
                 setTituloDocumentoState('NOTA DE ENTREGA');
             } else {
-                const fechaFormat = fechaMovimiento || new Date().toISOString().slice(0, 10);
+                const fechaFormat = formatFechaArchivo(fechaMovimiento);
                 setNombreArchivoState(`venta_${fechaFormat}`);
                 setTituloDocumentoState('VENTA DE PRODUCTOS');
             }
@@ -224,7 +239,7 @@ function DescargarDatos({
             setNombreArchivoState(nombreArchivo);
             setTituloDocumentoState(tituloDocumento);
         }
-    }, [nombreArchivo, tituloDocumento, esMovimiento, isDamabrava]);
+    }, [nombreArchivo, tituloDocumento, esMovimiento, isDamabrava, fechaMovimiento]);
 
     // Función para convertir imagen a base64
     const convertImageToBase64 = async (imageUrl) => {
@@ -325,7 +340,7 @@ function DescargarDatos({
             if (isDamabrava) {
                 setNombreArchivoState('NT');
             } else {
-                const fechaFormat = fechaMovimiento || new Date().toISOString().slice(0, 10);
+                const fechaFormat = formatFechaArchivo(fechaMovimiento);
                 setNombreArchivoState(`venta_${fechaFormat}`);
             }
             // Remover el sufijo del título del documento si existe
@@ -432,12 +447,20 @@ function DescargarDatos({
             disableClose={isSubmitting}
             contentStyle={{ paddingBlock: 0 }}
         >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', pointerEvents: isSubmitting ? 'none' : 'auto', opacity: isSubmitting ? 0.7 : 1 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', pointerEvents: isSubmitting ? 'none' : 'auto', opacity: isSubmitting ? 0.7 : 1 }}>
+                <InputSelectIcon
+                    label="Formato de exportación"
+                    options={FORMAT_OPTIONS}
+                    value={formato}
+                    onChange={(val) => setFormato(val)}
+                />
+
                 <Input
                     label="Nombre del archivo"
                     value={nombreArchivoState}
                     onChange={(e) => handleNombreArchivoChange(e.target.value)}
                     placeholder="Nombre del archivo"
+                    suffix={formato === 'pdf' ? '.pdf' : formato === 'excel' ? '.xlsx' : '.png'}
                 />
                 
                 <Input
@@ -447,38 +470,36 @@ function DescargarDatos({
                     placeholder="Título del documento"
                 />
 
-                <InputSelectIcon
-                    options={FORMAT_OPTIONS}
-                    value={formato}
-                    onChange={(val) => setFormato(val)}
-                />
-                
                 {isDamabrava && localClienteInfo && (
-                    <Checkbox
+                    <InputSwitch
                         id="ver_numero"
-                        label={`Incluir (Nº ${localClienteInfo.numeroOrden} ${localClienteInfo.nombre})`}
+                        label="Incluir número de orden"
+                        subtitle={`Nº ${localClienteInfo.numeroOrden} ${localClienteInfo.nombre}`}
+                        icon="user"
                         checked={verNumero}
                         onChange={handleVerNumeroChange}
                     />
                 )}
                 
-                {formato === 'pdf' && (
-                    <Checkbox
-                        id="incluir_firmas"
-                        label="Incluir espacios para firmas"
-                        checked={incluirFirmas}
-                        onChange={handleIncluirFirmasChange}
-                    />
-                )}
+                <InputSwitch
+                    id="incluir_firmas"
+                    label="Espacios para firmas"
+                    subtitle="Incluir espacios para firmas"
+                    icon="edit"
+                    checked={incluirFirmas}
+                    onChange={handleIncluirFirmasChange}
+                    disabled={formato !== 'pdf'}
+                />
                 
-                {displayImage && (formato === 'pdf' || formato === 'img') && (
-                    <Checkbox
-                        id="incluir_logos"
-                        label="Incluir logo de la empresa"
-                        checked={incluirLogos}
-                        onChange={handleIncluirLogosChange}
-                    />
-                )}
+                <InputSwitch
+                    id="incluir_logos"
+                    label="Logo de la empresa"
+                    subtitle={displayImage ? "Incluir logo y marca de agua" : "No hay logo configurado"}
+                    icon="image"
+                    checked={incluirLogos}
+                    onChange={handleIncluirLogosChange}
+                    disabled={!displayImage || (formato !== 'pdf' && formato !== 'img')}
+                />
             </div>
         </ModalCentro>
     );

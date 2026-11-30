@@ -64,7 +64,7 @@ const ModalLateral = ({ isOpen, onClose, title, children, confirmText = 'Confirm
                         <div className={styles.footerButtons}>
                             <Boton
                                 label="Cancelar"
-                                className="btn-cancel"
+                                className="btn-input"
                                 onClick={disableClose ? undefined : onClose}
                                 disabled={disableClose}
                             />

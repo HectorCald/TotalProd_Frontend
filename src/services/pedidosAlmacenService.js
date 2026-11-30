@@ -182,6 +182,15 @@ class pedidosAlmacenService {
       requireSucuId: true
     });
   }
+
+  // Obtener cantidad y suma total de pedidos por mes del año actual
+  static async getPedidosAnuales(sucuIdParam = null) {
+    const params = new URLSearchParams({ _t: Date.now().toString() });
+    if (sucuIdParam) params.append('sucu_id', sucuIdParam);
+    return pedidosAlmacenService._request(`/pedidos-almacen/pedidos-anuales?${params}`, { method: 'GET' }, {
+      requireSucuId: !sucuIdParam
+    });
+  }
 }
 
 export default pedidosAlmacenService;

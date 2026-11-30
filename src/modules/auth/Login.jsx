@@ -8,8 +8,8 @@ import UserService from '../../services/userService';
 import LogoAnimation from '../../components/essentials/LogoAnimation';
 import Mensaje from '../../components/common/outputs/Mensaje';
 import { validateEmail } from '../../hooks/validateEmail';
-import ContraseñaReset from '../../components/views/login/ContraseñaReset';
-import ContrasenaEmpleado from '../../components/views/login/modals/ContrasenaEmpleado';
+import ContraseñaReset from './ContraseñaReset';
+import ContrasenaEmpleado from './modals/ContrasenaEmpleado';
 
 const Login = () => {
     const navigate = useNavigate();

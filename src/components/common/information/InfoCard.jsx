@@ -7,13 +7,15 @@ const InfoCard = ({ title, subtitle, description, customBlock, tags = [], stats 
     return (
         <div className={styles.card}>
             <div className={styles.header}>
-                <div className={styles.avatar}>
-                    {typeof icon === 'string' ? (
-                        <i className={`bx bx-${icon.replace(/^bx-/, '')}`}></i>
-                    ) : (
-                        icon
-                    )}
-                </div>
+                {icon && (
+                    <div className={styles.avatar}>
+                        {typeof icon === 'string' ? (
+                            <i className={`bx bx-${icon.replace(/^bx-/, '')}`}></i>
+                        ) : (
+                            icon
+                        )}
+                    </div>
+                )}
                 <div className={styles.headerInfo}>
                     {title && (
                         <h2 className={styles.title}>

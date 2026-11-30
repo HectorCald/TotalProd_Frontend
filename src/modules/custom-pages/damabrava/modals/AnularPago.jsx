@@ -45,8 +45,8 @@ const AnularPago = ({ isOpen, onClose, pago, onAnular }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Anular pago"
-            mensaje="¿Estás seguro que deseas anular el estado de este pago y marcarlo como pendiente?"
-            confirmText="Sí, anular pagado"
+            mensaje="¿Anular este pago y marcarlo como pendiente?"
+            confirmText="Anular"
             confirmColorClass="btn-warning"
             onConfirm={handleConfirm}
             loading={loading}
@@ -55,8 +55,7 @@ const AnularPago = ({ isOpen, onClose, pago, onAnular }) => {
         >
             <Mensaje
                 type="warning"
-                title="Atención"
-                message="El pago volverá a estar pendiente y aparecerá como pendiente en los reportes."
+                message="El pago volverá a estado pendiente en los reportes."
             />
         </ModalCentro>
     );

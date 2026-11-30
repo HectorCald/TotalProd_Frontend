@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
-import InfoCard from '../../../../components/common/information/InfoCard';
+import ReceiptView from '../../../../components/views/ReceiptView';
 import useFechaLiteral from '../../../../hooks/useFechaLiteral';
 import EliminarMovimiento from './EliminarMovimiento';
 import AnularMovimiento from './AnularMovimiento';
@@ -14,7 +12,7 @@ import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import Mensaje from '../../../../components/common/outputs/Mensaje';
 
 const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnular }) => {
-    const { showDanger } = useToast();
+    const { showDanger, showSuccess } = useToast();
     const [isEliminarOpen, setIsEliminarOpen] = useState(false);
     const [isAnularOpen, setIsAnularOpen] = useState(false);
     const [isPagoViewOpen, setIsPagoViewOpen] = useState(false);
@@ -33,10 +31,8 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
         }
     }, [isOpen, movimiento]);
 
-
-
     const handleVerPago = async () => {
-        const pagoId = (movimiento.gastos && (Array.isArray(movimiento.gastos) ? movimiento.gastos[0]?.id : movimiento.gastos?.id));
+        const pagoId = movimiento.gastos && (Array.isArray(movimiento.gastos) ? movimiento.gastos[0]?.id : movimiento.gastos?.id);
         if (!pagoId) return;
         setLoadingPago(true);
         try {
@@ -55,7 +51,7 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
     };
 
     const handleVerPedido = async () => {
-        const pedidoId = (movimiento.pedidos_entrada && (Array.isArray(movimiento.pedidos_entrada) ? movimiento.pedidos_entrada[0]?.id : movimiento.pedidos_entrada?.id));
+        const pedidoId = movimiento.pedidos_entrada && (Array.isArray(movimiento.pedidos_entrada) ? movimiento.pedidos_entrada[0]?.id : movimiento.pedidos_entrada?.id);
         if (!pedidoId) return;
         setLoadingPedido(true);
         try {
@@ -84,6 +80,7 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
 
     const rawFechaStr = movimiento?.fecha || movimiento?.date || '';
     const fechaLiteral = useFechaLiteral(rawFechaStr, false, true) || (rawFechaStr ? new Date(rawFechaStr).toLocaleDateString() : '');
+    const subtitleFormatted = fechaLiteral ? fechaLiteral.replace(', ', ' • ') : '';
 
     if (!movimiento) return null;
 
@@ -98,167 +95,164 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
 
     const observaciones = movimiento.observaciones || movimiento.observations || movimiento.detalle || '';
     const title = movimiento.product?.name || 'Sin producto';
+    const isAnulado = movimiento.estado === 'anulado';
+    const tipoLabel = movimiento.type === 'entrada' ? 'Entrada' : movimiento.type === 'transferencia' ? 'Transferencia' : 'Salida';
+    const totalLabel = movimiento.type === 'entrada'
+        ? 'CANTIDAD INGRESADA'
+        : movimiento.type === 'transferencia'
+            ? 'CANTIDAD TRANSFERIDA'
+            : 'CANTIDAD RETIRADA';
 
+    const receiptCode = movimiento.codigo
+        ? (String(movimiento.codigo).startsWith('#') ? movimiento.codigo : `#${movimiento.codigo}`)
+        : (movimiento.numero_orden ? `#${movimiento.numero_orden}` : `#MOV-${movimiento.id}`);
 
+    const hasGastos = movimiento.gastos && (Array.isArray(movimiento.gastos) ? movimiento.gastos.length > 0 : Object.keys(movimiento.gastos).length > 0) && !hideGastos;
+    const hasPedido = (movimiento.pedidos_entrada && (Array.isArray(movimiento.pedidos_entrada) ? movimiento.pedidos_entrada.length > 0 : Object.keys(movimiento.pedidos_entrada).length > 0))
+        || (movimiento.pedidos_salida && (Array.isArray(movimiento.pedidos_salida) ? movimiento.pedidos_salida.length > 0 : Object.keys(movimiento.pedidos_salida).length > 0));
+
+    const badgeLabel = (movimiento.type === 'salida' && movimiento.metodo_pago)
+        ? (movimiento.metodo_pago.charAt(0).toUpperCase() + movimiento.metodo_pago.slice(1).toLowerCase())
+        : tipoLabel;
+    const badgeIcon = (movimiento.type === 'salida' && movimiento.metodo_pago) ? 'credit-card' : 'transfer';
+
+    const detailsContent = (
+        <>
+            {movimiento.movimiento_entrada_id && (
+                <Mensaje
+                    type="info"
+                    message="Este movimiento está asociado al consumo de receta de una entrada de productos."
+                />
+            )}
+            <ColumnInfo
+                noScroll={true}
+                items={[
+                    movimiento.numero_orden && {
+                        clave: 'Nº de Orden',
+                        valor: `#${movimiento.numero_orden}`
+                    },
+                    {
+                        clave: 'Tipo',
+                        valor: tipoLabel
+                    },
+                    (movimiento.agrupado !== undefined && movimiento.agrupado !== null) && {
+                        clave: 'Modalidad',
+                        valor: movimiento.agrupado ? 'Grupos' : 'Unidades'
+                    },
+                    clienteProveedorNombre && {
+                        clave: esProveedor ? 'Proveedor' : 'Cliente',
+                        valor: clienteProveedorNombre
+                    },
+                    movimiento.precio?.name && {
+                        clave: 'Precio',
+                        valor: movimiento.precio.name
+                    },
+                    {
+                        clave: 'Cantidad',
+                        valor: `${movimiento.quantity || '0'} ${movimiento.product?.type_measure?.code || ''}`.trim()
+                    },
+                    observaciones && {
+                        clave: 'Observaciones',
+                        valor: observaciones
+                    }
+                ].filter(Boolean)}
+            />
+        </>
+    );
+
+    const menuOptions = [
+        hasGastos && {
+            label: 'Ver Pago',
+            icon: 'wallet',
+            disabled: loadingPago,
+            onClick: handleVerPago
+        },
+        hasPedido && {
+            label: 'Ver Pedido',
+            icon: 'package',
+            disabled: loadingPedido,
+            onClick: handleVerPedido
+        },
+        (!isAnulado && !movimiento.movimiento_entrada_id) && {
+            label: 'Editar',
+            icon: 'edit',
+            onClick: () => {
+                onClose();
+                if (onEdit) onEdit(movimiento);
+            }
+        },
+        (!isAnulado && !movimiento.movimiento_entrada_id) && {
+            label: 'Anular',
+            icon: 'block',
+            onClick: () => setIsAnularOpen(true)
+        },
+        (isAnulado && !movimiento.movimiento_entrada_id) && {
+            label: 'Eliminar',
+            icon: 'trash',
+            onClick: () => setIsEliminarOpen(true)
+        }
+    ].filter(Boolean);
 
     return (
         <>
-        <ModalCentro
-            isOpen={isOpen && !isEliminarOpen && !isAnularOpen && !isPagoViewOpen && !isPedidoViewOpen}
-            onClose={onClose}
-            title=""
-            confirmText="Editar"
-            onConfirm={() => {
-                onClose();
-                if (onEdit) onEdit(movimiento);
-            }}
-            hideFooter={true}
-            width="450px"
-            receipt={true}
-        >
-                <InfoCard
-                    title={`${title}${movimiento.numero_orden ? ` (Nº ${movimiento.numero_orden})` : ''}`}
-                    subtitle={fechaLiteral}
-                    statusDot={movimiento.estado === 'anulado' ? 'error' : 'info'}
-                    icon="transfer"
-                    customBlock={
-                        <>
-                            <ColumnInfo 
-                                items={[
-                                    movimiento.codigo && { 
-                                        icon: 'hash', 
-                                        text: movimiento.codigo 
-                                    },
-                                    (movimiento.type === 'salida' && movimiento.metodo_pago) && { 
-                                        icon: 'credit-card', 
-                                        text: movimiento.metodo_pago.charAt(0).toUpperCase() + movimiento.metodo_pago.slice(1).toLowerCase() 
-                                    },
-                                    { 
-                                        icon: 'transfer', 
-                                        text: movimiento.type === 'entrada' ? 'Entrada' : movimiento.type === 'transferencia' ? 'Transferencia' : 'Salida' 
-                                    },
-                                    (movimiento.agrupado !== undefined && movimiento.agrupado !== null) && { 
-                                        icon: movimiento.agrupado ? 'layer' : 'box', 
-                                        text: movimiento.agrupado ? 'Grupos' : 'Unidades' 
-                                    }
-                                ].filter(Boolean)} 
-                            />
-                            <ColumnInfo 
-                                title="Detalles"
-                                items={[
-                                    clienteProveedorNombre && { 
-                                        clave: esProveedor ? 'Proveedor' : 'Cliente', 
-                                        valor: clienteProveedorNombre 
-                                    },
-                                    movimiento.precio?.name && { 
-                                        clave: 'Precio', 
-                                        valor: movimiento.precio.name 
-                                    },
-                                    { 
-                                        clave: 'Cantidad', 
-                                        valor: `${movimiento.quantity || '0'} ${movimiento.product?.type_measure?.code || ''}` 
-                                    },
-                                    observaciones && { 
-                                        clave: 'Observaciones', 
-                                        valor: observaciones 
-                                    }
-                                ].filter(Boolean)} 
-                            />
-                        </>
-                    }
-                    actionButton={
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
-                            {movimiento.movimiento_entrada_id && (
-                                <Mensaje 
-                                    type="info"
-                                    message="Este movimiento está asociado al consumo de receta de una entrada de productos."
-                                />
-                            )}
-                            <div style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
-                            {movimiento.gastos && (Array.isArray(movimiento.gastos) ? movimiento.gastos.length > 0 : Object.keys(movimiento.gastos).length > 0) && !hideGastos && (
-                                <BotonIcon
-                                    iconName="wallet"
-                                    className="btn-primary"
-                                    tooltip="Pago Registrado"
-                                    loading={loadingPago}
-                                    onClick={handleVerPago}
-                                />
-                            )}
-                            {((movimiento.pedidos_entrada && (Array.isArray(movimiento.pedidos_entrada) ? movimiento.pedidos_entrada.length > 0 : Object.keys(movimiento.pedidos_entrada).length > 0)) || (movimiento.pedidos_salida && (Array.isArray(movimiento.pedidos_salida) ? movimiento.pedidos_salida.length > 0 : Object.keys(movimiento.pedidos_salida).length > 0))) && (
-                                <BotonIcon
-                                    iconName="package"
-                                    className="btn-primary"
-                                    tooltip="Pedido Asociado"
-                                    loading={loadingPedido}
-                                    onClick={handleVerPedido}
-                                />
-                            )}
+            <ReceiptView
+                isOpen={isOpen && !isEliminarOpen && !isAnularOpen && !isPagoViewOpen && !isPedidoViewOpen}
+                onClose={onClose}
+                width="420px"
+                receipt={true}
+                statusText={isAnulado ? 'Anulado' : 'Finalizado'}
+                statusType={isAnulado ? 'error' : 'info'}
+                icon={isAnulado ? 'x' : 'check'}
+                title={`${title}${movimiento.numero_orden ? ` (Nº ${movimiento.numero_orden})` : ''}`}
+                subtitle={subtitleFormatted}
+                totalLabel={totalLabel}
+                totalValue={`${movimiento.quantity || '0'} ${movimiento.product?.type_measure?.code || ''}`.trim()}
+                badgeLabel={badgeLabel}
+                badgeIcon={badgeIcon}
+                receiptIdLabel="ID de Comprobante"
+                receiptId={receiptCode}
+                onCopy={() => showSuccess(null, 'ID de comprobante copiado')}
+                detailsTitle="Ver desglose y detalles"
+                detailsIcon="info-circle"
+                detailsContent={detailsContent}
+                downloadIcon={null}
+                showIconActions={menuOptions.length > 0}
+                menuIcon="dots-vertical-rounded"
+                menuOptions={menuOptions}
+                menuPosition="top"
+                menuAlign="end"
+                menuLoading={loadingPago || loadingPedido}
+            />
 
+            <EliminarMovimiento
+                isOpen={isEliminarOpen}
+                onClose={() => setIsEliminarOpen(false)}
+                movimientoSeleccionado={movimiento}
+                onEliminar={handleMovimientoEliminado}
+            />
 
-                            {movimiento.estado !== 'anulado' && !movimiento.movimiento_entrada_id && (
-                                <BotonIcon
-                                    iconName="edit"
-                                    className="btn-primary"
-                                    tooltip="Editar Movimiento"
-                                    onClick={() => {
-                                        onClose();
-                                        if (onEdit) onEdit(movimiento);
-                                    }}
-                                />
-                            )}
-                            {movimiento.estado !== 'anulado' && !movimiento.movimiento_entrada_id && (
-                                <BotonIcon
-                                    iconName="block"
-                                    className="btn-warning"
-                                    tooltip="Anular Movimiento"
-                                    tooltipAlign="end"
-                                    onClick={() => setIsAnularOpen(true)}
-                                />
-                            )}
-                            {movimiento.estado === 'anulado' && !movimiento.movimiento_entrada_id && (
-                                <BotonIcon
-                                    iconName="trash"
-                                    className="btn-error"
-                                    tooltip="Eliminar Movimiento"
-                                    tooltipAlign="end"
-                                    onClick={() => setIsEliminarOpen(true)}
-                                />
-                            )}
-                            </div>
-                        </div>
-                    }
-                />
-        </ModalCentro>
+            <AnularMovimiento
+                isOpen={isAnularOpen}
+                onClose={() => setIsAnularOpen(false)}
+                movimientoSeleccionado={movimiento}
+                onAnular={handleMovimientoAnulado}
+            />
 
-        <EliminarMovimiento
-            isOpen={isEliminarOpen}
-            onClose={() => setIsEliminarOpen(false)}
-            movimientoSeleccionado={movimiento}
-            onEliminar={handleMovimientoEliminado}
-        />
+            <ViewInfoPago
+                isOpen={isPagoViewOpen}
+                onClose={() => setIsPagoViewOpen(false)}
+                pago={selectedPago}
+                onEliminar={() => {
+                    setHideGastos(true);
+                }}
+            />
 
-        <AnularMovimiento
-            isOpen={isAnularOpen}
-            onClose={() => setIsAnularOpen(false)}
-            movimientoSeleccionado={movimiento}
-            onAnular={handleMovimientoAnulado}
-        />
-
-        <ViewInfoPago
-            isOpen={isPagoViewOpen}
-            onClose={() => setIsPagoViewOpen(false)}
-            pago={selectedPago}
-            onEliminar={(id) => {
-                setHideGastos(true);
-            }}
-        />
-
-        <ViewInfoPedidoAcopio
-            isOpen={isPedidoViewOpen}
-            setIsOpen={setIsPedidoViewOpen}
-            onClose={() => setIsPedidoViewOpen(false)}
-            pedido={selectedPedido}
-        />
+            <ViewInfoPedidoAcopio
+                isOpen={isPedidoViewOpen}
+                setIsOpen={setIsPedidoViewOpen}
+                onClose={() => setIsPedidoViewOpen(false)}
+                pedido={selectedPedido}
+            />
         </>
     );
 };

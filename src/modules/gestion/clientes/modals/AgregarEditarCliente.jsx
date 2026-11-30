@@ -34,6 +34,7 @@ const AgregarEditarCliente = ({ isOpen, onClose, clienteSeleccionado, onGuardar 
         phone: '',
         description: '',
         total_orders: '',
+        fee: '',
         location: '',
         description_location: '',
         is_active: true
@@ -45,11 +46,13 @@ const AgregarEditarCliente = ({ isOpen, onClose, clienteSeleccionado, onGuardar 
             setFieldErrors({ name: false });
             setIsMapModalOpen(false);
             if (clienteSeleccionado) {
+                const rawFee = clienteSeleccionado.fee ?? clienteSeleccionado.Fee;
                 setFormData({
                     name: clienteSeleccionado.name || '',
                     phone: clienteSeleccionado.phone || '',
                     description: clienteSeleccionado.description || '',
                     total_orders: clienteSeleccionado.total_orders !== undefined ? clienteSeleccionado.total_orders : '',
+                    fee: rawFee !== undefined && rawFee !== null ? String(rawFee) : '',
                     location: normalizeLocationValue(clienteSeleccionado.location),
                     description_location: clienteSeleccionado.description_location || '',
                     is_active: clienteSeleccionado.is_active !== undefined && clienteSeleccionado.is_active !== null ? Boolean(clienteSeleccionado.is_active) : true
@@ -60,6 +63,7 @@ const AgregarEditarCliente = ({ isOpen, onClose, clienteSeleccionado, onGuardar 
                     phone: '',
                     description: '',
                     total_orders: '',
+                    fee: '',
                     location: '',
                     description_location: '',
                     is_active: true
@@ -76,11 +80,18 @@ const AgregarEditarCliente = ({ isOpen, onClose, clienteSeleccionado, onGuardar 
 
         setFieldErrors({ name: false });
 
+        const parsedFee = formData.fee === '' ? 0 : Math.round(parseFloat(formData.fee) * 100) / 100;
+        if (isNaN(parsedFee) || parsedFee < 0 || parsedFee > 100) {
+            showWarning(null, 'La tarifa debe ser un porcentaje entre 0% y 100%');
+            return;
+        }
+
         const datosParaEnviar = {
             name: formData.name,
             phone: formData.phone,
             description: formData.description,
             total_orders: formData.total_orders === '' ? 0 : parseInt(formData.total_orders, 10),
+            fee: parsedFee,
             location: formData.location || null,
             description_location: formData.description_location || null,
             is_active: clienteSeleccionado ? formData.is_active : true
@@ -233,6 +244,20 @@ const AgregarEditarCliente = ({ isOpen, onClose, clienteSeleccionado, onGuardar 
                     label="Total de pedidos"
                     value={formData.total_orders}
                     onChange={(e) => setFormData({ ...formData, total_orders: e.target.value })}
+                    readOnly={loading}
+                />
+                <Input
+                    tipo="number"
+                    label="Tarifa / Descuento"
+                    suffix="%"
+                    placeholder="0"
+                    value={formData.fee}
+                    onChange={(e) => {
+                        const val = e.target.value;
+                        if (val !== '' && !/^\d{1,3}(\.\d{0,2})?$/.test(val)) return;
+                        if (val !== '' && parseFloat(val) > 100) return;
+                        setFormData({ ...formData, fee: val });
+                    }}
                     readOnly={loading}
                 />
                 <InputCall

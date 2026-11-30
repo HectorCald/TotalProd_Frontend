@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import styles from './Boton.module.css';
 import { BoxIcon } from 'boxicons-react';
 
-function Boton({ label, onClick, className, icon, loading, disabled, readOnly, style='', objeto, segundosDisabled, iconName, type = 'button' }) {
+function Boton({ label, onClick, className, icon, loading, disabled, readOnly, style='', objeto, segundosDisabled, iconName, type = 'button', uppercase = true }) {
   const [segundosRestantes, setSegundosRestantes] = useState(segundosDisabled && segundosDisabled > 0 ? segundosDisabled : 0);
   const [isDisabledPorSegundos, setIsDisabledPorSegundos] = useState(segundosDisabled && segundosDisabled > 0);
 
@@ -43,7 +43,7 @@ function Boton({ label, onClick, className, icon, loading, disabled, readOnly, s
         <div className={styles.spinner}></div>
       ) : (
         <span>
-          {typeof label === 'string' ? label.toUpperCase() : label}
+          {typeof label === 'string' ? (uppercase ? label.toUpperCase() : label) : label}
           {segundosRestantes > 0 && ` (${segundosRestantes}s)`}
         </span>
       )}

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import ModalLateral from '../../../../components/common/modals/ModalLateral';
 import Input from '../../../../components/common/inputs/Input';
+import InputCall from '../../../../components/common/inputs/InputCall';
 import SelectMetodoPago from '../../../../components/common/fast/SelectMetodoPago';
 import SelectCliente from '../../../../components/common/fast/SelectCliente';
 import useSessionCache from '../../../../hooks/useSessionCache';
 import { useToast } from '../../../../context/ToastContext';
 import movimientosAlmacenService from '../../../../services/movimientosAlmacenService';
 import clientService from '../../../../services/clientService';
-import { reverseGeocodeBolivia } from '../../../principal/ruta-comercial/modals/SeleccionarUbicacionModal';
+import SeleccionarUbicacionModal, { reverseGeocodeBolivia } from '../../../principal/ruta-comercial/modals/SeleccionarUbicacionModal';
 
 const normalizeMetodoPago = (val) => {
     if (!val) return '';
@@ -67,28 +68,73 @@ const EditarMovimiento = ({ isOpen, onClose, movimientoSeleccionado, onGuardar }
     });
 
     const [loading, setLoading] = useState(false);
+    const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+    const [isResolvingUbicacion, setIsResolvingUbicacion] = useState(false);
     const [fieldErrors, setFieldErrors] = useState({ metodo_pago: false });
     const [formData, setFormData] = useState({
         metodo_pago: '',
         cliente_id: '',
-        concepto: ''
+        concepto: '',
+        ubicacion: '',
+        description_location: ''
     });
 
     useEffect(() => {
-        if (isOpen && movimientoSeleccionado) {
-            setFieldErrors({ metodo_pago: false });
-            const clienteActual =
-                movimientoSeleccionado.cliente_id ||
-                movimientoSeleccionado.clients_id ||
-                movimientoSeleccionado.cliente?.id ||
-                '';
-
-            setFormData({
-                metodo_pago: normalizeMetodoPago(movimientoSeleccionado.metodo_pago),
-                cliente_id: clienteActual ? String(clienteActual) : '',
-                concepto: movimientoSeleccionado.concepto || ''
-            });
+        if (!isOpen || !movimientoSeleccionado) {
+            setIsResolvingUbicacion(false);
+            return;
         }
+
+        setFieldErrors({ metodo_pago: false });
+        setIsMapModalOpen(false);
+        const clienteActual =
+            movimientoSeleccionado.cliente_id ||
+            movimientoSeleccionado.clients_id ||
+            movimientoSeleccionado.cliente?.id ||
+            '';
+        const initialCoords = parseUbicacionCoords(movimientoSeleccionado.ubicacion);
+        const initialUbicacion = initialCoords ? `(${initialCoords.lat},${initialCoords.lng})` : '';
+        const initialDesc = hasDescriptionLocation(movimientoSeleccionado.description_location)
+            ? String(movimientoSeleccionado.description_location).trim()
+            : '';
+
+        setFormData({
+            metodo_pago: normalizeMetodoPago(movimientoSeleccionado.metodo_pago),
+            cliente_id: clienteActual ? String(clienteActual) : '',
+            concepto: movimientoSeleccionado.concepto || '',
+            ubicacion: initialUbicacion,
+            description_location: initialDesc
+        });
+
+        if (!initialCoords || initialDesc) {
+            setIsResolvingUbicacion(false);
+            return;
+        }
+
+        const controller = new AbortController();
+        setIsResolvingUbicacion(true);
+
+        reverseGeocodeBolivia(initialCoords.lat, initialCoords.lng, controller.signal)
+            .then((resolved) => {
+                if (controller.signal.aborted || !resolved) return;
+                setFormData((prev) =>
+                    prev.ubicacion === initialUbicacion && !prev.description_location
+                        ? { ...prev, description_location: resolved }
+                        : prev
+                );
+            })
+            .catch(() => {
+                // Si falla o se aborta, mantener el texto de respaldo
+            })
+            .finally(() => {
+                if (!controller.signal.aborted) {
+                    setIsResolvingUbicacion(false);
+                }
+            });
+
+        return () => {
+            controller.abort();
+        };
     }, [isOpen, movimientoSeleccionado]);
 
     // Si el cliente asignado/cambiado no tiene location ni description_location, asignarle la ubicación del movimiento actual
@@ -122,18 +168,20 @@ const EditarMovimiento = ({ isOpen, onClose, movimientoSeleccionado, onGuardar }
                 return { ok: true };
             }
 
-            const movCoords = parseUbicacionCoords(movimientoSeleccionado?.ubicacion);
+            const movCoords = parseUbicacionCoords(formData.ubicacion);
             if (!movCoords) {
                 return { ok: true };
             }
 
             const locationPoint = `(${movCoords.lat},${movCoords.lng})`;
 
-            let descriptionLocation = null;
-            try {
-                descriptionLocation = await reverseGeocodeBolivia(movCoords.lat, movCoords.lng);
-            } catch (_) {
-                descriptionLocation = 'Ubicación registrada, Bolivia, Bolivia';
+            let descriptionLocation = formData.description_location || null;
+            if (!descriptionLocation) {
+                try {
+                    descriptionLocation = await reverseGeocodeBolivia(movCoords.lat, movCoords.lng);
+                } catch (_) {
+                    descriptionLocation = 'Ubicación registrada, Bolivia, Bolivia';
+                }
             }
 
             const updateRes = await clientService.updateLocation(
@@ -204,14 +252,18 @@ const EditarMovimiento = ({ isOpen, onClose, movimientoSeleccionado, onGuardar }
             const updateData = {
                 metodo_pago: String(formData.metodo_pago).trim().toUpperCase(),
                 cliente_id: formData.cliente_id ? String(formData.cliente_id).trim() : null,
-                concepto: formData.concepto && formData.concepto.trim() !== '' ? formData.concepto.trim() : null
+                concepto: formData.concepto && formData.concepto.trim() !== '' ? formData.concepto.trim() : null,
+                ubicacion: formData.ubicacion || null
             };
 
             const response = await movimientosAlmacenService.update(movimientoSeleccionado.id, updateData);
 
             if (response.success) {
                 if (onGuardar) {
-                    onGuardar(response.data || updateData);
+                    onGuardar({
+                        ...(response.data || updateData),
+                        description_location: formData.ubicacion ? (formData.description_location || null) : null
+                    });
                 }
                 setLoading(false);
                 onClose();
@@ -235,45 +287,86 @@ const EditarMovimiento = ({ isOpen, onClose, movimientoSeleccionado, onGuardar }
         onClose();
     };
 
+    const ubicacionDisplayText =
+        formData.description_location ||
+        (isResolvingUbicacion
+            ? 'Obteniendo ubicación...'
+            : formData.ubicacion
+                ? 'Ubicación seleccionada en mapa'
+                : '');
+
     return (
-        <ModalLateral
-            isOpen={isOpen}
-            onClose={handleClose}
-            title="Editar movimiento"
-            confirmText="Actualizar"
-            onConfirm={handleConfirm}
-            loading={loading}
-            disableClose={loading}
-        >
-            <SelectMetodoPago
-                value={formData.metodo_pago}
-                onChange={(val) => {
-                    setFormData(prev => ({ ...prev, metodo_pago: val || '' }));
-                    setFieldErrors(prev => ({ ...prev, metodo_pago: false }));
+        <>
+            <ModalLateral
+                isOpen={isOpen}
+                onClose={handleClose}
+                title="Editar movimiento"
+                confirmText="Actualizar"
+                onConfirm={handleConfirm}
+                loading={loading}
+                disableClose={loading}
+            >
+                <SelectMetodoPago
+                    value={formData.metodo_pago}
+                    onChange={(val) => {
+                        setFormData(prev => ({ ...prev, metodo_pago: val || '' }));
+                        setFieldErrors(prev => ({ ...prev, metodo_pago: false }));
+                    }}
+                    disabled={loading}
+                    required={true}
+                    error={fieldErrors.metodo_pago}
+                    onClearError={() => setFieldErrors(prev => ({ ...prev, metodo_pago: false }))}
+                />
+
+                <SelectCliente
+                    value={formData.cliente_id}
+                    onChange={(val) => setFormData(prev => ({ ...prev, cliente_id: val || '' }))}
+                    disabled={loading}
+                    required={false}
+                    fetchTrigger={isOpen}
+                />
+
+                <Input
+                    tipo="text"
+                    label="Concepto"
+                    value={formData.concepto}
+                    onChange={(e) => setFormData(prev => ({ ...prev, concepto: e.target.value }))}
+                    readOnly={loading}
+                    required={false}
+                />
+
+                <InputCall
+                    label="Ubicación"
+                    placeholder="Seleccionar ubicación en el mapa"
+                    value={ubicacionDisplayText}
+                    onClick={() => setIsMapModalOpen(true)}
+                    onClear={() => {
+                        setIsResolvingUbicacion(false);
+                        setFormData((prev) => ({
+                            ...prev,
+                            ubicacion: '',
+                            description_location: ''
+                        }));
+                    }}
+                    readOnly={loading}
+                />
+            </ModalLateral>
+
+            <SeleccionarUbicacionModal
+                isOpen={isMapModalOpen}
+                onClose={() => setIsMapModalOpen(false)}
+                initialLocation={formData.ubicacion}
+                initialDescription={formData.description_location}
+                onSelectLocation={({ location, description_location }) => {
+                    setIsResolvingUbicacion(false);
+                    setFormData((prev) => ({
+                        ...prev,
+                        ubicacion: location,
+                        description_location
+                    }));
                 }}
-                disabled={loading}
-                required={true}
-                error={fieldErrors.metodo_pago}
-                onClearError={() => setFieldErrors(prev => ({ ...prev, metodo_pago: false }))}
             />
-
-            <SelectCliente
-                value={formData.cliente_id}
-                onChange={(val) => setFormData(prev => ({ ...prev, cliente_id: val || '' }))}
-                disabled={loading}
-                required={false}
-                fetchTrigger={isOpen}
-            />
-
-            <Input
-                tipo="text"
-                label="Concepto"
-                value={formData.concepto}
-                onChange={(e) => setFormData(prev => ({ ...prev, concepto: e.target.value }))}
-                readOnly={loading}
-                required={false}
-            />
-        </ModalLateral>
+        </>
     );
 };
 

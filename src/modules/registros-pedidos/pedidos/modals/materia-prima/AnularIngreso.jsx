@@ -62,16 +62,16 @@ const AnularIngreso = ({ isOpen, setIsOpen, pedido, onAnulado }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Anular Ingreso"
-            mensaje="¿Estás seguro que deseas anular el ingreso de este pedido? Esta acción anulará el movimiento en inventario."
+            mensaje="¿Anular el ingreso de este pedido?"
             detalle={
                 <div style={{ marginTop: '10px', width: '100%' }}>
                     <Mensaje 
                         type="warning" 
-                        message="Al anular, el pedido regresará al estado &quot;Entregado&quot; y el movimiento de entrada en almacén quedará anulado, descontando el stock ingresado." 
+                        message="El pedido volverá a &quot;Entregado&quot; y el movimiento de entrada quedará anulado, descontando el stock ingresado." 
                     />
                 </div>
             }
-            confirmText="Sí, anular ingreso"
+            confirmText="Anular ingreso"
             confirmColorClass="btn-warning"
             onConfirm={handleConfirm}
             loading={loading}

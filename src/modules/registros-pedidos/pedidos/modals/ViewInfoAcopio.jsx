@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
-import InfoCard from '../../../../components/common/information/InfoCard';
+import ReceiptView from '../../../../components/views/ReceiptView';
 import useFechaLiteral from '../../../../hooks/useFechaLiteral';
 import AnularEntregaAcopio from './materia-prima/AnularEntrega';
 import EliminarPedido from './EliminarPedido';
@@ -32,13 +30,14 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
     const [loadingPagoTransporte, setLoadingPagoTransporte] = useState(false);
 
     const [isConfirmacionEntradaOpen, setIsConfirmacionEntradaOpen] = useState(false);
-    
+
     const [isMovimientoOpen, setIsMovimientoOpen] = useState(false);
     const [selectedMovimiento, setSelectedMovimiento] = useState(null);
     const [loadingMovimiento, setLoadingMovimiento] = useState(false);
 
     const rawFechaStr = pedido?.fecha || pedido?.created_at || '';
     const fechaLiteral = useFechaLiteral(rawFechaStr, false, true) || (rawFechaStr ? new Date(rawFechaStr).toLocaleDateString() : '');
+    const subtitleFormatted = fechaLiteral ? fechaLiteral.replace(', ', ' • ') : '';
 
     const rawFechaEntregaStr = pedido?.fecha_entregado || '';
     const fechaEntregaLiteral = useFechaLiteral(rawFechaEntregaStr, false, true) || (rawFechaEntregaStr ? new Date(rawFechaEntregaStr).toLocaleDateString() : '');
@@ -117,254 +116,230 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
         }
     };
 
+    const handleCloseModal = () => {
+        if (setIsOpen) setIsOpen(false);
+        if (onClose) onClose();
+    };
+
     const solicitanteNombre = pedido.user?.name || pedido.personal?.name || '';
-    
-    let title = pedido.producto_acopio?.name || 'Producto desconocido';
+    const title = pedido.producto_acopio?.name || 'Producto desconocido';
 
     let statusDotColor = 'error';
-    if (pedido.estado === 'Completado') statusDotColor = 'info';
-    else if (pedido.estado === 'Entregado') statusDotColor = 'warning';
+    let heroIcon = 'time-five';
+    if (pedido.estado === 'Completado') {
+        statusDotColor = 'info';
+        heroIcon = 'check';
+    } else if (pedido.estado === 'Entregado') {
+        statusDotColor = 'warning';
+        heroIcon = 'package';
+    }
 
     const tieneTransporte = pedido.gasto_otros_id != null;
+    const rawReceiptCode = pedido.codigo
+        ? String(pedido.codigo).replace(/^#/, '')
+        : (pedido.numero_pedido ? String(pedido.numero_pedido) : `PED-${pedido.id}`);
+    const receiptCode = `#${rawReceiptCode.slice(0, 10)}`;
+
+    const detailsContent = (
+        <>
+            <ColumnInfo
+                title="Solicitado"
+                noScroll={true}
+                items={[
+                    pedido.numero_pedido && {
+                        clave: 'Nº de Pedido',
+                        valor: `#${pedido.numero_pedido}`
+                    },
+                    solicitanteNombre && {
+                        clave: 'Solicitante',
+                        valor: solicitanteNombre
+                    },
+                    {
+                        clave: 'Cantidad',
+                        valor: `${pedido.cantidad || '0'} ${pedido.tipo_medida || ''}`.trim()
+                    },
+                    pedido.observaciones && {
+                        clave: 'Observaciones',
+                        valor: pedido.observaciones
+                    }
+                ].filter(Boolean)}
+            />
+            {(pedido.estado === 'Entregado' || pedido.estado === 'Completado') && (
+                <ColumnInfo
+                    title="Entregado"
+                    noScroll={true}
+                    items={[
+                        pedido.cantidad_entregada && {
+                            clave: 'Peso',
+                            valor: `${pedido.cantidad_entregada} ${pedido.unidadEntregada || pedido.tipo_medida || ''}`.trim()
+                        },
+                        pedido.cantidad_entregada_ud && {
+                            clave: 'Piezas',
+                            valor: `${pedido.cantidad_entregada_ud} ${pedido.cantidad_entregada_medida || ''}`.trim()
+                        },
+                        pedido.estado_entrega && {
+                            clave: 'Llegada',
+                            valor: pedido.estado_entrega
+                        },
+                        pedido.fecha_entregado && {
+                            clave: 'F. Entrega',
+                            valor: fechaEntregaLiteral
+                        }
+                    ].filter(Boolean)}
+                />
+            )}
+        </>
+    );
+
+    const menuOptions = [
+        ((pedido.estado === 'Entregado' || pedido.estado === 'Completado') && pedido.gasto_id) && {
+            label: 'Pago Compra',
+            icon: 'wallet',
+            disabled: loadingPagoCompra,
+            onClick: handleVerPagoCompra
+        },
+        ((pedido.estado === 'Entregado' || pedido.estado === 'Completado') && tieneTransporte) && {
+            label: 'Pago Transporte',
+            icon: 'car',
+            disabled: loadingPagoTransporte,
+            onClick: handleVerPagoTransporte
+        },
+        (pedido.estado === 'Completado' && pedido.movimiento_entrada_id) && {
+            label: 'Ver Movimiento',
+            icon: 'package',
+            disabled: loadingMovimiento,
+            onClick: handleVerMovimiento
+        },
+        pedido.estado === 'Completado' && {
+            label: 'Anular Ingreso',
+            icon: 'undo',
+            onClick: () => setIsAnularIngresoOpen(true)
+        },
+        pedido.estado === 'Entregado' && {
+            label: 'Ingresar',
+            icon: 'log-in',
+            onClick: () => setIsConfirmacionEntradaOpen(true)
+        },
+        pedido.estado === 'Entregado' && {
+            label: 'Anular Entrega',
+            icon: 'block',
+            onClick: () => setIsAnularEntregaOpen(true)
+        },
+        pedido.estado === 'Pendiente' && {
+            label: 'Entregar',
+            icon: 'check',
+            onClick: () => setIsEntregarOpen(true)
+        },
+        pedido.estado === 'Pendiente' && {
+            label: 'Eliminar',
+            icon: 'trash',
+            onClick: () => setIsEliminarOpen(true)
+        }
+    ].filter(Boolean);
 
     return (
         <>
-        <ModalCentro
-            isOpen={isOpen && !isAnularEntregaOpen && !isAnularIngresoOpen && !isEliminarOpen && !isPagoCompraOpen && !isPagoTransporteOpen && !isEntregarOpen && !isConfirmacionEntradaOpen && !isMovimientoOpen}
-            onClose={() => {
-                if (setIsOpen) setIsOpen(false);
-                if (onClose) onClose();
-            }}
-            title=""
-            hideFooter={true}
-            width="450px"
-        >
-                <InfoCard
-                    title={`${title}${pedido.numero_pedido ? ` (Nº ${pedido.numero_pedido})` : ''}`}
-                    subtitle={fechaLiteral}
-                    description={pedido.observaciones}
-                    statusDot={statusDotColor}
-                    icon={'box'}
-                    customBlock={
-                        <>
-                            <ColumnInfo 
-                                items={[
-                                    pedido.codigo && { 
-                                        icon: 'hash', 
-                                        text: pedido.codigo 
-                                    },
-                                    solicitanteNombre && { 
-                                        icon: 'user', 
-                                        text: solicitanteNombre 
-                                    }
-                                ].filter(Boolean)} 
-                            />
-                            <ColumnInfo 
-                                title="Solicitado"
-                                items={[
-                                    { 
-                                        clave: 'Cantidad', 
-                                        valor: `${pedido.cantidad || '0'} ${pedido.tipo_medida || ''}` 
-                                    }
-                                ]}
-                            />
-                            {(pedido.estado === 'Entregado' || pedido.estado === 'Completado') && (
-                                <ColumnInfo 
-                                    title="Entregado"
-                                    items={[
-                                        pedido.cantidad_entregada && {
-                                            clave: 'Peso',
-                                            valor: `${pedido.cantidad_entregada} ${pedido.unidadEntregada || pedido.tipo_medida || ''}`.trim()
-                                        },
-                                        pedido.cantidad_entregada_ud && {
-                                            clave: 'Piezas',
-                                            valor: `${pedido.cantidad_entregada_ud} ${pedido.cantidad_entregada_medida || ''}`.trim()
-                                        },
-                                        pedido.estado_entrega && {
-                                            clave: 'Llegada',
-                                            valor: pedido.estado_entrega
-                                        },
-                                        pedido.fecha_entregado && {
-                                            clave: 'F. Entrega',
-                                            valor: fechaEntregaLiteral
-                                        }
-                                    ].filter(Boolean)}
-                                />
-                            )}
-                        </>
-                    }
-                    actionButton={
-                        <div style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
-                            {/* Botones compartidos para Entregado o Completado */}
-                            {(pedido.estado === 'Entregado' || pedido.estado === 'Completado') && (
-                                <>
-                                    {pedido.gasto_id && (
-                                        <BotonIcon
-                                            iconName="wallet"
-                                            className="btn-primary"
-                                            tooltip="Pago Compra"
-                                            loading={loadingPagoCompra}
-                                            onClick={handleVerPagoCompra}
-                                        />
-                                    )}
+            <ReceiptView
+                isOpen={isOpen && !isAnularEntregaOpen && !isAnularIngresoOpen && !isEliminarOpen && !isPagoCompraOpen && !isPagoTransporteOpen && !isEntregarOpen && !isConfirmacionEntradaOpen && !isMovimientoOpen}
+                onClose={handleCloseModal}
+                width="420px"
+                receipt={true}
+                statusText={pedido.estado || 'Pendiente'}
+                statusType={statusDotColor}
+                icon={heroIcon}
+                title={`${title}${pedido.numero_pedido ? ` (Nº ${pedido.numero_pedido})` : ''}`}
+                subtitle={subtitleFormatted}
+                totalLabel="CANTIDAD SOLICITADA"
+                totalValue={`${pedido.cantidad || '0'} ${pedido.tipo_medida || ''}`.trim()}
+                badgeLabel={solicitanteNombre || 'Materia Prima'}
+                badgeIcon={solicitanteNombre ? 'user' : 'box'}
+                receiptIdLabel="Código de Pedido"
+                receiptId={receiptCode}
+                onCopy={() => showSuccess(null, 'Código de pedido copiado')}
+                detailsTitle="Ver detalles del pedido"
+                detailsIcon="info-circle"
+                detailsContent={detailsContent}
+                downloadIcon={null}
+                menuIcon="dots-vertical-rounded"
+                menuOptions={menuOptions}
+                menuPosition="top"
+                menuAlign="end"
+                menuLoading={loadingPagoCompra || loadingPagoTransporte || loadingMovimiento}
+            />
 
-                                    {tieneTransporte && (
-                                        <BotonIcon
-                                            iconName="car"
-                                            className="btn-primary"
-                                            tooltip="Pago Transporte"
-                                            loading={loadingPagoTransporte}
-                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleVerPagoTransporte(); }}
-                                        />
-                                    )}
-                                </>
-                            )}
-
-                            {/* Botones cuando está Completado */}
-                            {pedido.estado === 'Completado' && (
-                                <>
-                                    {pedido.movimiento_entrada_id && (
-                                        <BotonIcon
-                                            key="btn-movimiento"
-                                            iconName="package"
-                                            className="btn-primary"
-                                            tooltip="Movimiento"
-                                            loading={loadingMovimiento}
-                                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleVerMovimiento(); }}
-                                        />
-                                    )}
-                                    <BotonIcon
-                                        key="btn-anular-ingreso"
-                                        iconName="undo"
-                                        className="btn-warning"
-                                        tooltip="Anular Ingreso"
-                                        tooltipAlign="end"
-                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsAnularIngresoOpen(true); }}
-                                    />
-                                </>
-                            )}
-
-                            {/* Botones al lado izquierdo cuando está entregado */}
-                            {pedido.estado === 'Entregado' && (
-                                <>
-                                    <BotonIcon
-                                        key="btn-realizar-ingreso"
-                                        iconName="log-in"
-                                        className="btn-primary"
-                                        tooltip="Realizar Ingreso"
-                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsConfirmacionEntradaOpen(true); }}
-                                    />
-
-                                    <BotonIcon
-                                        key="btn-anular-entrega"
-                                        iconName="block"
-                                        className="btn-warning"
-                                        tooltip="Anular Entrega"
-                                        tooltipAlign="end"
-                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setIsAnularEntregaOpen(true); }}
-                                    />
-                                </>
-                            )}
-
-                            {pedido.estado === 'Pendiente' && (
-                                <BotonIcon
-                                    key="btn-entregar"
-                                    iconName="check"
-                                    className="btn-primary"
-                                    tooltip="Entregar Pedido"
-                                    onClick={() => setIsEntregarOpen(true)}
-                                />
-                            )}
-
-                            {pedido.estado === 'Pendiente' && (
-                                <BotonIcon
-                                    iconName="trash"
-                                    className="btn-error"
-                                    tooltip="Eliminar Pedido"
-                                    tooltipAlign="end"
-                                    onClick={() => setIsEliminarOpen(true)}
-                                />
-                            )}
-                        </div>
-                    }
-                />
-           
-        </ModalCentro>
-
-        <AnularEntregaAcopio
-            isOpen={isAnularEntregaOpen}
-            setIsOpen={setIsAnularEntregaOpen}
-            pedido={pedido}
-            onAnulado={(updatedPedido) => {
-                if (onEdit) onEdit(updatedPedido);
-            }}
-        />
-
-        <AnularIngreso
-            isOpen={isAnularIngresoOpen}
-            setIsOpen={setIsAnularIngresoOpen}
-            pedido={pedido}
-            onAnulado={(updatedPedido) => {
-                if (onEdit) onEdit(updatedPedido);
-            }}
-        />
-
-        <EliminarPedido
-            isOpen={isEliminarOpen}
-            setIsOpen={setIsEliminarOpen}
-            pedido={pedido}
-            isAcopio={true}
-            onDeleted={(id) => {
-                if (setIsOpen) setIsOpen(false);
-                if (onClose) onClose();
-                if (onEliminar) onEliminar(id);
-            }}
-        />
-
-        <EntregarPedidoAcopio
-            isOpen={isEntregarOpen}
-            onClose={() => setIsEntregarOpen(false)}
-            pedido={pedido}
-            onEntregado={(updatedPedido) => {
-                setIsEntregarOpen(false);
-                if (onEdit) onEdit(updatedPedido);
-            }}
-        />
-
-        <ViewInfoPago
-            isOpen={isPagoCompraOpen}
-            onClose={() => setIsPagoCompraOpen(false)}
-            pago={selectedPagoCompra}
-        />
-
-        <ViewInfoPago
-            isOpen={isPagoTransporteOpen}
-            onClose={() => setIsPagoTransporteOpen(false)}
-            pago={selectedPagoTransporte}
-        />
-
-        <ConfirmacionEntrada
-            isOpen={isConfirmacionEntradaOpen}
-            onClose={() => setIsConfirmacionEntradaOpen(false)}
-            producto={pedido.producto_acopio}
-            pedidoId={pedido.id}
-            hideGastosRecetas={true}
-            defaultCantidad={pedido.cantidad_entregada || pedido.cantidad}
-            onSuccess={handleSuccessIngreso}
-        />
-
-        {isMovimientoOpen && selectedMovimiento && (
-            <ViewInfoMovimiento
-                isOpen={isMovimientoOpen}
-                onClose={() => setIsMovimientoOpen(false)}
-                movimiento={selectedMovimiento}
-                onAnular={(updatedMovimiento) => {
-                    setIsMovimientoOpen(false);
-                    onClose();
-                    if (onEdit) onEdit({ ...pedido, estado: 'Entregado', movimiento_entrada_id: null });
+            <AnularEntregaAcopio
+                isOpen={isAnularEntregaOpen}
+                setIsOpen={setIsAnularEntregaOpen}
+                pedido={pedido}
+                onAnulado={(updatedPedido) => {
+                    if (onEdit) onEdit(updatedPedido);
                 }}
             />
-        )}
+
+            <AnularIngreso
+                isOpen={isAnularIngresoOpen}
+                setIsOpen={setIsAnularIngresoOpen}
+                pedido={pedido}
+                onAnulado={(updatedPedido) => {
+                    if (onEdit) onEdit(updatedPedido);
+                }}
+            />
+
+            <EliminarPedido
+                isOpen={isEliminarOpen}
+                setIsOpen={setIsEliminarOpen}
+                pedido={pedido}
+                isAcopio={true}
+                onDeleted={(id) => {
+                    handleCloseModal();
+                    if (onEliminar) onEliminar(id);
+                }}
+            />
+
+            <EntregarPedidoAcopio
+                isOpen={isEntregarOpen}
+                onClose={() => setIsEntregarOpen(false)}
+                pedido={pedido}
+                onEntregado={(updatedPedido) => {
+                    setIsEntregarOpen(false);
+                    if (onEdit) onEdit(updatedPedido);
+                }}
+            />
+
+            <ViewInfoPago
+                isOpen={isPagoCompraOpen}
+                onClose={() => setIsPagoCompraOpen(false)}
+                pago={selectedPagoCompra}
+            />
+
+            <ViewInfoPago
+                isOpen={isPagoTransporteOpen}
+                onClose={() => setIsPagoTransporteOpen(false)}
+                pago={selectedPagoTransporte}
+            />
+
+            <ConfirmacionEntrada
+                isOpen={isConfirmacionEntradaOpen}
+                onClose={() => setIsConfirmacionEntradaOpen(false)}
+                producto={pedido.producto_acopio}
+                pedidoId={pedido.id}
+                hideGastosRecetas={true}
+                defaultCantidad={pedido.cantidad_entregada || pedido.cantidad}
+                onSuccess={handleSuccessIngreso}
+            />
+
+            {isMovimientoOpen && selectedMovimiento && (
+                <ViewInfoMovimiento
+                    isOpen={isMovimientoOpen}
+                    onClose={() => setIsMovimientoOpen(false)}
+                    movimiento={selectedMovimiento}
+                    onAnular={() => {
+                        setIsMovimientoOpen(false);
+                        onClose();
+                        if (onEdit) onEdit({ ...pedido, estado: 'Entregado', movimiento_entrada_id: null });
+                    }}
+                />
+            )}
         </>
     );
 };

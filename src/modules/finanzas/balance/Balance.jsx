@@ -4,10 +4,9 @@ import SideBar from '../../../components/essentials/SideBar';
 import NavBar from '../../../components/essentials/NavBar';
 import MenuSide from '../../../components/essentials/MenuSide';
 import viewStyles from '../../../modules/home/View.module.css';
-import ColumnInfo from '../../../components/common/outputs/ColumnInfo';
+import styles from './Balance.module.css';
 import Link from '../../../components/common/outputs/Link';
 import DateRibbon from '../../../components/common/widgets/DateRibbon/DateRibbon';
-import LayoutGrid from '../../../components/layout/LayoutGrid';
 import Skeleton from '../../../components/common/widgets/Skeleton';
 import NoData from '../../../components/common/widgets/NoData';
 import movimientosAlmacenService from '../../../services/movimientosAlmacenService';
@@ -31,11 +30,11 @@ const formatPrecio = (val) => {
 };
 
 const metodosPago = [
-    { value: 'qr', label: 'QR' },
-    { value: 'transferencia', label: 'Transferencia' },
-    { value: 'efectivo', label: 'Efectivo' },
-    { value: 'credito', label: 'Crédito' },
-    { value: 'otros', label: 'Otros' }
+    { value: 'qr', label: 'QR', icon: 'qr', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.12)' },
+    { value: 'transferencia', label: 'Transferencia', icon: 'transfer', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.12)' },
+    { value: 'efectivo', label: 'Efectivo', icon: 'money', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
+    { value: 'credito', label: 'Crédito', icon: 'credit-card', color: '#f97316', bg: 'rgba(249, 115, 22, 0.12)' },
+    { value: 'otros', label: 'Otros', icon: 'dots-horizontal-rounded', color: '#71717a', bg: 'rgba(113, 113, 122, 0.12)' }
 ];
 
 // Dado un valor de fecha de la cinta y el tipo, calcula inicio y fin del periodo
@@ -116,15 +115,18 @@ const Balance = () => {
       const today = new Date();
       return today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
   });
-  const [movimientos, setMovimientos] = useState([]);
+  const [resumenVentas, setResumenVentas] = useState({ total: 0, porMetodo: {} });
   const [loading, setLoading] = useState(false);
   const [deudasSaldoTotal, setDeudasSaldoTotal] = useState(0);
   const [loadingDeudas, setLoadingDeudas] = useState(false);
-  const [gastos, setGastos] = useState([]);
+  const [resumenGastos, setResumenGastos] = useState({ total: 0, porMetodo: {} });
   const [loadingGastos, setLoadingGastos] = useState(false);
   const [topProductos, setTopProductos] = useState([]);
   const [loadingTopProductos, setLoadingTopProductos] = useState(false);
+  const [topClientes, setTopClientes] = useState([]);
+  const [loadingTopClientes, setLoadingTopClientes] = useState(false);
   const [isTop10Open, setIsTop10Open] = useState(false);
+  const [isTop10ClientesOpen, setIsTop10ClientesOpen] = useState(false);
 
   const filtroFecha = useMemo(() => calcFiltroFecha(selectedDate, tipoBalance), [selectedDate, tipoBalance]);
 
@@ -132,22 +134,25 @@ const Balance = () => {
       let isMounted = true;
       const fetchIngresos = async () => {
           if (!filtroFecha) {
-              setMovimientos([]);
+              setResumenVentas({ total: 0, porMetodo: {} });
               return;
           }
           setLoading(true);
           try {
-              const res = await movimientosAlmacenService.getAllSinLimite('salida', filtroFecha, 'finalizado');
+              const res = await movimientosAlmacenService.getResumenBalance(filtroFecha, 'salida', 'finalizado');
               if (isMounted) {
                   if (res && res.success && res.data) {
-                      setMovimientos(res.data);
+                      setResumenVentas({
+                          total: parseNum(res.data.total),
+                          porMetodo: res.data.porMetodo || {}
+                      });
                   } else {
-                      setMovimientos([]);
+                      setResumenVentas({ total: 0, porMetodo: {} });
                   }
               }
           } catch (error) {
               console.error('Error al obtener ingresos:', error);
-              if (isMounted) setMovimientos([]);
+              if (isMounted) setResumenVentas({ total: 0, porMetodo: {} });
           } finally {
               if (isMounted) setLoading(false);
           }
@@ -163,22 +168,25 @@ const Balance = () => {
       let isMounted = true;
       const fetchGastos = async () => {
           if (!filtroFecha) {
-              setGastos([]);
+              setResumenGastos({ total: 0, porMetodo: {} });
               return;
           }
           setLoadingGastos(true);
           try {
-              const res = await gastosService.getAllSinLimite(null, filtroFecha);
+              const res = await gastosService.getResumenBalance(filtroFecha);
               if (isMounted) {
                   if (res && res.success && res.data) {
-                      setGastos(res.data);
+                      setResumenGastos({
+                          total: parseNum(res.data.total),
+                          porMetodo: res.data.porMetodo || {}
+                      });
                   } else {
-                      setGastos([]);
+                      setResumenGastos({ total: 0, porMetodo: {} });
                   }
               }
           } catch (error) {
               console.error('Error al obtener gastos:', error);
-              if (isMounted) setGastos([]);
+              if (isMounted) setResumenGastos({ total: 0, porMetodo: {} });
           } finally {
               if (isMounted) setLoadingGastos(false);
           }
@@ -199,11 +207,10 @@ const Balance = () => {
           }
           setLoadingDeudas(true);
           try {
-              const res = await deudasService.getAllSinLimite(null, filtroFecha);
+              const res = await deudasService.getResumenBalance(filtroFecha);
               if (isMounted) {
                   if (res && res.success && res.data) {
-                      const totalSaldo = res.data.reduce((sum, d) => sum + parseNum(d.saldo_pendiente), 0);
-                      setDeudasSaldoTotal(totalSaldo);
+                      setDeudasSaldoTotal(parseNum(res.data.saldoTotal));
                   } else {
                       setDeudasSaldoTotal(0);
                   }
@@ -253,45 +260,110 @@ const Balance = () => {
       };
   }, [filtroFecha]);
 
-  const ingresosTotales = useMemo(() => {
-      return (movimientos || []).reduce((sum, mov) => {
-          return sum + parseNum(mov.total);
-      }, 0);
-  }, [movimientos]);
+  useEffect(() => {
+      let isMounted = true;
+      const fetchTopClientes = async () => {
+          if (!filtroFecha) {
+              setTopClientes([]);
+              return;
+          }
+          setLoadingTopClientes(true);
+          try {
+              const res = await movimientosAlmacenService.getTopClientesCompradores(filtroFecha, 'finalizado');
+              if (isMounted) {
+                  if (res && res.success && res.data) {
+                      setTopClientes(res.data);
+                  } else {
+                      setTopClientes([]);
+                  }
+              }
+          } catch (error) {
+              console.error('Error al obtener top clientes compradores:', error);
+              if (isMounted) setTopClientes([]);
+          } finally {
+              if (isMounted) setLoadingTopClientes(false);
+          }
+      };
 
-  const ventasPorMetodo = useMemo(() => {
-      const totales = {};
-      
-      (movimientos || []).forEach(mov => {
-          const raw = (mov.metodo_pago || '').toLowerCase().trim();
-          const metodo = ['qr', 'transferencia', 'efectivo', 'credito'].includes(raw) ? raw : 'otros';
-          totales[metodo] = (totales[metodo] || 0) + parseNum(mov.total);
-      });
-      return totales;
-  }, [movimientos]);
+      fetchTopClientes();
+      return () => {
+          isMounted = false;
+      };
+  }, [filtroFecha]);
 
-  const { gastosPorMetodo, egresosTotales } = useMemo(() => {
-      const totales = {};
-      let sumaTotal = 0;
-      
-      (gastos || []).forEach(gasto => {
-          const valor = parseNum(gasto.valor);
-          const raw = (gasto.metodo_pago || '').toLowerCase().trim();
-          const metodo = ['qr', 'transferencia', 'efectivo', 'credito'].includes(raw) ? raw : 'otros';
-          totales[metodo] = (totales[metodo] || 0) + valor;
-          sumaTotal += valor;
-      });
-      return { gastosPorMetodo: totales, egresosTotales: sumaTotal };
-  }, [gastos]);
-
-  const costosProduccionTotal = useMemo(() => {
-      return (movimientos || []).reduce((sum, mov) => {
-          return sum + (parseFloat(mov.costo_produccion) || 0);
-      }, 0);
-  }, [movimientos]);
+  const ingresosTotales = resumenVentas.total || 0;
+  const ventasPorMetodo = resumenVentas.porMetodo || {};
+  const egresosTotales = resumenGastos.total || 0;
+  const gastosPorMetodo = resumenGastos.porMetodo || {};
 
   const totalGeneral = (ingresosTotales || 0) - (egresosTotales || 0);
   const totalGanancias = (totalGeneral || 0) - (deudasSaldoTotal || 0);
+
+  const kpiCards = [
+      {
+          key: 'ingresos',
+          title: 'Ingresos Totales',
+          value: ingresosTotales || 0,
+          icon: 'trending-up',
+          color: '#10b981',
+          bg: 'rgba(16, 185, 129, 0.12)',
+          loadingCard: loading,
+          footer: <span style={{ color: '#16a34a', fontWeight: 600 }}>Ventas</span>
+      },
+      {
+          key: 'egresos',
+          title: 'Egresos Totales',
+          value: egresosTotales || 0,
+          icon: 'receipt',
+          color: '#ef4444',
+          bg: 'rgba(239, 68, 68, 0.12)',
+          loadingCard: loadingGastos,
+          footer: <span style={{ color: '#dc2626', fontWeight: 600 }}>Pagos</span>
+      },
+      {
+          key: 'totalGeneral',
+          title: 'Total General',
+          value: totalGeneral || 0,
+          icon: 'bar-chart-alt-2',
+          color: '#3b82f6',
+          bg: 'rgba(59, 130, 246, 0.12)',
+          loadingCard: loading || loadingGastos,
+          footer: (
+              <>
+                  <span style={{ color: '#16a34a', fontWeight: 600 }}>Ingresos</span>
+                  {' − '}
+                  <span style={{ color: '#dc2626', fontWeight: 600 }}>Egresos</span>
+              </>
+          )
+      },
+      {
+          key: 'deudas',
+          title: 'Deudas Pendientes',
+          value: deudasSaldoTotal || 0,
+          icon: 'time-five',
+          color: '#f97316',
+          bg: 'rgba(249, 115, 22, 0.12)',
+          loadingCard: loadingDeudas,
+          footer: <span style={{ color: '#ea580c', fontWeight: 600 }}>Total Deudas</span>
+      },
+      {
+          key: 'ganancias',
+          title: 'Total Ganancias',
+          value: totalGanancias || 0,
+          icon: 'wallet',
+          color: '#6366f1',
+          bg: 'rgba(99, 102, 241, 0.12)',
+          loadingCard: loading || loadingGastos || loadingDeudas,
+          fullMobile: true,
+          footer: (
+              <>
+                  <span style={{ color: '#2563eb', fontWeight: 600 }}>Total General</span>
+                  {' − '}
+                  <span style={{ color: '#ea580c', fontWeight: 600 }}>Deudas</span>
+              </>
+          )
+      }
+  ];
 
   return (
     <>
@@ -307,169 +379,219 @@ const Balance = () => {
                 onDateSelected={setSelectedDate} 
             />
 
-            <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: isLargeScreen ? 'repeat(5, minmax(0, 1fr))' : 'repeat(2, minmax(0, 1fr))', 
-                gap: '10px', 
-                marginBottom: '10px',
-                width: '100%',
-                boxSizing: 'border-box'
-            }}>
-                <div style={{ background: 'white', borderRadius: '12px', padding: '12px 15px', minHeight: '110px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
-                    {loading ? (
-                        <>
-                            <Skeleton width="70%" height="16px" style={{ marginBottom: '6px', maxWidth: '120px' }} />
-                            <Skeleton width="85%" height="22px" style={{ marginBottom: '4px', maxWidth: '140px' }} />
-                            <Skeleton width="40%" height="14px" style={{ maxWidth: '60px' }} />
-                        </>
-                    ) : (
-                        <>
-                            <span style={{ fontSize: '12px', fontWeight: '650', textTransform: 'uppercase', color: '#666', marginBottom: '4px', wordBreak: 'break-word', maxWidth: '100%' }}>Ingresos Totales</span>
-                            <span style={{ fontSize: isLargeScreen ? '21px' : '18px', fontWeight: 'bold', color: '#28a745', wordBreak: 'break-all', maxWidth: '100%' }}>Bs. {formatPrecio(ingresosTotales || 0)}</span>
-                            <span style={{ fontSize: '13px', textTransform: 'none', fontWeight: '600', color: '#28a745', marginTop: '4px' }}>Ventas</span>
-                        </>
-                    )}
-                </div>
-                <div style={{ background: 'white', borderRadius: '12px', padding: '12px 15px', minHeight: '110px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
-                    {loadingGastos ? (
-                        <>
-                            <Skeleton width="70%" height="16px" style={{ marginBottom: '6px', maxWidth: '120px' }} />
-                            <Skeleton width="85%" height="22px" style={{ marginBottom: '4px', maxWidth: '140px' }} />
-                            <Skeleton width="40%" height="14px" style={{ maxWidth: '60px' }} />
-                        </>
-                    ) : (
-                        <>
-                            <span style={{ fontSize: '12px', fontWeight: '650', textTransform: 'uppercase', color: '#666', marginBottom: '4px', wordBreak: 'break-word', maxWidth: '100%' }}>Egresos Totales</span>
-                            <span style={{ fontSize: isLargeScreen ? '21px' : '18px', fontWeight: 'bold', color: '#dc3545', wordBreak: 'break-all', maxWidth: '100%' }}>Bs. {formatPrecio(egresosTotales || 0)}</span>
-                            <span style={{ fontSize: '13px', textTransform: 'none', fontWeight: '600', color: '#dc3545', marginTop: '4px' }}>Pagos</span>
-                        </>
-                    )}
-                </div>
-                <div style={{ background: 'white', borderRadius: '12px', padding: '12px 15px', minHeight: '110px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
-                    {loading || loadingGastos ? (
-                        <>
-                            <Skeleton width="70%" height="16px" style={{ marginBottom: '6px', maxWidth: '120px' }} />
-                            <Skeleton width="85%" height="22px" style={{ marginBottom: '4px', maxWidth: '140px' }} />
-                            <Skeleton width="60%" height="14px" style={{ maxWidth: '110px' }} />
-                        </>
-                    ) : (
-                        <>
-                            <span style={{ fontSize: '12px', fontWeight: '650', textTransform: 'uppercase', color: '#666', marginBottom: '4px', wordBreak: 'break-word', maxWidth: '100%' }}>Total General</span>
-                            <span style={{ fontSize: isLargeScreen ? '21px' : '18px', fontWeight: 'bold', color: 'var(--info-color)', wordBreak: 'break-all', maxWidth: '100%' }}>Bs. {formatPrecio(totalGeneral || 0)}</span>
-                            <span style={{ fontSize: '13px', textTransform: 'none', fontWeight: 'normal', color: '#888', marginTop: '4px' }}><span style={{ color: '#28a745', fontWeight: '600' }}>Ingresos</span> - <span style={{ color: '#dc3545', fontWeight: '600' }}>Egresos</span></span>
-                        </>
-                    )}
-                </div>
-                <div style={{ background: 'white', borderRadius: '12px', padding: '12px 15px', minHeight: '110px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
-                    {loadingDeudas ? (
-                        <>
-                            <Skeleton width="70%" height="16px" style={{ marginBottom: '6px', maxWidth: '120px' }} />
-                            <Skeleton width="85%" height="22px" style={{ marginBottom: '4px', maxWidth: '140px' }} />
-                            <Skeleton width="40%" height="14px" style={{ maxWidth: '60px' }} />
-                        </>
-                    ) : (
-                        <>
-                            <span style={{ fontSize: '12px', fontWeight: '650', textTransform: 'uppercase', color: '#666', marginBottom: '4px', wordBreak: 'break-word', maxWidth: '100%' }}>Deudas Pendientes</span>
-                            <span style={{ fontSize: isLargeScreen ? '21px' : '18px', fontWeight: 'bold', color: 'var(--warning-color)', wordBreak: 'break-all', maxWidth: '100%' }}>Bs. {formatPrecio(deudasSaldoTotal || 0)}</span>
-                            <span style={{ fontSize: '13px', textTransform: 'none', fontWeight: '600', color: 'var(--warning-color)', marginTop: '4px' }}>Total Deudas</span>
-                        </>
-                    )}
-                </div>
-                <div style={{ gridColumn: isLargeScreen ? 'auto' : '1 / -1', background: 'white', borderRadius: '12px', padding: '12px 15px', minHeight: '110px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', minWidth: 0, width: '100%', boxSizing: 'border-box' }}>
-                    {loading || loadingGastos || loadingDeudas ? (
-                        <>
-                            <Skeleton width="70%" height="16px" style={{ marginBottom: '6px', maxWidth: '120px' }} />
-                            <Skeleton width="85%" height="22px" style={{ marginBottom: '4px', maxWidth: '140px' }} />
-                            <Skeleton width="60%" height="14px" style={{ maxWidth: '110px' }} />
-                        </>
-                    ) : (
-                        <>
-                            <span style={{ fontSize: '12px', fontWeight: '650', textTransform: 'uppercase', color: '#666', marginBottom: '4px', wordBreak: 'break-word', maxWidth: '100%' }}>Total Ganancias</span>
-                            <span style={{ fontSize: isLargeScreen ? '21px' : '18px', fontWeight: 'bold', color: 'var(--primary-color)', wordBreak: 'break-all', maxWidth: '100%' }}>Bs. {formatPrecio(totalGanancias || 0)}</span>
-                            <span style={{ fontSize: '13px', textTransform: 'none', fontWeight: 'normal', color: '#888', marginTop: '4px' }}><span style={{ color: 'var(--info-color)', fontWeight: '600' }}>Total General</span> - <span style={{ color: 'var(--warning-color)', fontWeight: '600' }}>Deudas</span></span>
-                        </>
-                    )}
-                </div>
+            <div className={styles.kpiGrid}>
+                {kpiCards.map(card => (
+                    <div
+                        key={card.key}
+                        className={`${styles.card} ${card.fullMobile ? styles.kpiCardFullMobile : ''}`}
+                    >
+                        {card.loadingCard ? (
+                            <>
+                                <div className={styles.kpiHeader}>
+                                    <Skeleton width="32px" height="32px" borderRadius="9px" />
+                                    <Skeleton width="65%" height="14px" />
+                                </div>
+                                <Skeleton width="80%" height="24px" />
+                                <div className={styles.kpiFooter}>
+                                    <Skeleton width="55%" height="12px" />
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className={styles.kpiHeader}>
+                                    <span
+                                        className={styles.iconSquircle}
+                                        style={{ backgroundColor: card.bg, color: card.color }}
+                                    >
+                                        <i className={`bx bx-${card.icon}`} />
+                                    </span>
+                                    <h3 className={styles.kpiTitle}>{card.title}</h3>
+                                </div>
+                                <span className={styles.kpiValue}>Bs. {formatPrecio(card.value)}</span>
+                                <div className={styles.kpiFooter}>{card.footer}</div>
+                            </>
+                        )}
+                    </div>
+                ))}
             </div>
 
-            <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b', marginBlock: '15px', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Resumen por Método de Pago</h3>
-            
-            <LayoutGrid columns={5}>
-                {loading || loadingGastos ? (
-                     Array.from({ length: 5 }).map((_, idx) => (
-                         <div key={idx} style={{ background: 'white', borderRadius: '12px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
-                             <Skeleton width="60%" height="24px" style={{ marginBottom: '15px' }} />
-                             <Skeleton width="100%" height="20px" style={{ marginBottom: '10px' }} />
-                             <Skeleton width="100%" height="20px" style={{ marginBottom: '10px' }} />
-                             <Skeleton width="100%" height="20px" />
-                         </div>
-                     ))
-                ) : (
-                    metodosPago.map(method => {
-                        const ventasM = ventasPorMetodo[method.value] || 0;
-                        const gastosM = gastosPorMetodo[method.value] || 0;
-                        const balanceM = ventasM - gastosM;
-                        
-                        return (
-                            <ColumnInfo 
-                                key={method.value}
-                                title={method.label}
-                                finance={true}
-                                financeTotal={`Bs. ${formatPrecio(balanceM)}`}
-                                items={[
-                                    { clave: 'Ventas', valor: `Bs. ${formatPrecio(ventasM)}`, colorValor: '#28a745' },
-                                    { clave: 'Gastos', valor: `Bs. ${formatPrecio(gastosM)}`, colorValor: '#dc3545' },
-                                    { clave: 'Balance Total', valor: `Bs. ${formatPrecio(balanceM)}`, colorValor: '#007bff' }
-                                ]}
-                            />
-                        );
-                    })
-                )}
-            </LayoutGrid>
+            <div className={styles.mainSplitGrid}>
+                <div className={`${styles.splitCol} ${styles.colResumenMetodos}`}>
+                    <div className={styles.sectionHeader}>
+                        <h3 className={styles.sectionTitle}>Resumen por Método de Pago</h3>
+                    </div>
+                    <div className={styles.metodosGrid}>
+                        {loading || loadingGastos ? (
+                            Array.from({ length: 5 }).map((_, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`${styles.card} ${idx === 4 ? styles.metodoCardFull : ''}`}
+                                >
+                                    <div className={styles.metodoHeader}>
+                                        <Skeleton width="32px" height="32px" borderRadius="9px" />
+                                        <Skeleton width="55%" height="16px" />
+                                    </div>
+                                    <div className={styles.metodoFilas}>
+                                        <Skeleton width="100%" height="16px" />
+                                        <Skeleton width="100%" height="16px" />
+                                    </div>
+                                    <div className={styles.metodoBalance}>
+                                        <Skeleton width="100%" height="18px" />
+                                    </div>
+                                </div>
+                            ))
+                        ) : (
+                            metodosPago.map((method, idx) => {
+                                const ventasM = ventasPorMetodo[method.value] || 0;
+                                const gastosM = gastosPorMetodo[method.value] || 0;
+                                const balanceM = ventasM - gastosM;
+                                
+                                return (
+                                    <div
+                                        key={method.value}
+                                        className={`${styles.card} ${idx === metodosPago.length - 1 ? styles.metodoCardFull : ''}`}
+                                    >
+                                        <div className={styles.metodoHeader}>
+                                            <span
+                                                className={styles.iconSquircle}
+                                                style={{ backgroundColor: method.bg, color: method.color }}
+                                            >
+                                                <i className={`bx bx-${method.icon}`} />
+                                            </span>
+                                            <h4 className={styles.metodoNombre}>{method.label}</h4>
+                                        </div>
+                                        <div className={styles.metodoFilas}>
+                                            <div className={styles.metodoFila}>
+                                                <span className={styles.metodoLabel}>Ventas</span>
+                                                <span className={styles.metodoValor} style={{ color: '#16a34a' }}>
+                                                    Bs. {formatPrecio(ventasM)}
+                                                </span>
+                                            </div>
+                                            <div className={styles.metodoFila}>
+                                                <span className={styles.metodoLabel}>Gastos</span>
+                                                <span className={styles.metodoValor} style={{ color: '#dc2626' }}>
+                                                    Bs. {formatPrecio(gastosM)}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div className={styles.metodoBalance}>
+                                            <span className={styles.metodoBalanceLabel}>Balance</span>
+                                            <span
+                                                className={styles.metodoBalanceValor}
+                                                style={{ color: balanceM < 0 ? '#dc2626' : '#18181b' }}
+                                            >
+                                                Bs. {formatPrecio(balanceM)}
+                                            </span>
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+                </div>
 
-            <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b', marginBlock: '15px', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Otros Detalles</h3>
-
-            <LayoutGrid columns={5}>
-                {loadingTopProductos ? (
-                    <div style={{ background: 'white', borderRadius: '12px', padding: '20px', boxShadow: '0 2px 8px rgba(0,0,0,0.05)', border: '1px solid #eee' }}>
-                        <Skeleton width="60%" height="24px" style={{ marginBottom: '15px' }} />
-                        <Skeleton width="100%" height="20px" style={{ marginBottom: '10px' }} />
-                        <Skeleton width="100%" height="20px" style={{ marginBottom: '10px' }} />
-                        <Skeleton width="100%" height="20px" style={{ marginBottom: '10px' }} />
-                        <Skeleton width="100%" height="20px" />
+                <div className={`${styles.splitCol} ${styles.colOtrosDetalles}`}>
+                    <div className={styles.sectionHeader}>
+                        <h3 className={styles.sectionTitle}>Otros Detalles</h3>
                     </div>
-                ) : topProductos.length > 0 ? (
-                    <div>
-                        <ColumnInfo 
-                            title="Top 5 Productos Más Vendidos"
-                            noScroll={true}
-                            items={topProductos.slice(0, 5).map((prod, idx) => ({
-                                clave: `${idx + 1}. ${prod.name}`,
-                                valor: `${prod.cantidad} uds.`,
-                                colorValor: '#28a745'
-                            }))}
-                        />
-                        <div style={{ marginBottom: '15px' }}>
-                            <Link 
-                                text="Mostrar top 10" 
-                                iconEnd="right-arrow-alt" 
-                                onClick={() => setIsTop10Open(true)} 
-                            />
-                        </div>
+                    <div className={styles.topsStack}>
+                        {[
+                            {
+                                key: 'productos',
+                                title: 'Top 5 Productos Más Vendidos',
+                                icon: 'trophy',
+                                color: '#f59e0b',
+                                bg: 'rgba(245, 158, 11, 0.12)',
+                                loadingCard: loadingTopProductos,
+                                items: topProductos,
+                                emptyIcon: 'box',
+                                emptyDetail: 'No hay información para mostrar',
+                                formatValue: (prod) => `${prod.cantidad} uds.`,
+                                valueColor: '#16a34a',
+                                onShowAll: () => setIsTop10Open(true)
+                            },
+                            {
+                                key: 'clientes',
+                                title: 'Top 5 Mejores Clientes',
+                                icon: 'user-check',
+                                color: '#6366f1',
+                                bg: 'rgba(99, 102, 241, 0.12)',
+                                loadingCard: loadingTopClientes,
+                                items: topClientes,
+                                emptyIcon: 'user',
+                                emptyDetail: 'No hay compras de clientes en este periodo',
+                                formatValue: (cliente) => `Bs. ${formatPrecio(cliente.total)}`,
+                                valueColor: '#6366f1',
+                                onShowAll: () => setIsTop10ClientesOpen(true)
+                            }
+                        ].map(ranking => (
+                            ranking.loadingCard ? (
+                                <div key={ranking.key} className={`${styles.card} ${styles.topCard}`}>
+                                    <div className={styles.metodoHeader}>
+                                        <Skeleton width="32px" height="32px" borderRadius="9px" />
+                                        <Skeleton width="55%" height="16px" />
+                                    </div>
+                                    <Skeleton width="100%" height="18px" />
+                                    <Skeleton width="100%" height="18px" />
+                                    <Skeleton width="100%" height="18px" />
+                                    <Skeleton width="100%" height="18px" />
+                                </div>
+                            ) : ranking.items.length > 0 ? (
+                                <div key={ranking.key} className={`${styles.card} ${styles.topCard}`}>
+                                    <div className={styles.metodoHeader}>
+                                        <span
+                                            className={styles.iconSquircle}
+                                            style={{ backgroundColor: ranking.bg, color: ranking.color }}
+                                        >
+                                            <i className={`bx bx-${ranking.icon}`} />
+                                        </span>
+                                        <h4 className={styles.metodoNombre}>{ranking.title}</h4>
+                                    </div>
+                                    <div className={styles.topList}>
+                                        {ranking.items.slice(0, 5).map((item, idx) => (
+                                            <div key={item.id || idx} className={styles.topRow}>
+                                                <div className={styles.topLeft}>
+                                                    <span className={styles.rankBadge}>{idx + 1}</span>
+                                                    <span className={styles.topName}>{item.name}</span>
+                                                </div>
+                                                <span className={styles.topQty} style={{ color: ranking.valueColor }}>
+                                                    {ranking.formatValue(item)}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className={styles.topFooter}>
+                                        <Link 
+                                            text="Mostrar top 10" 
+                                            iconEnd="right-arrow-alt" 
+                                            onClick={ranking.onShowAll} 
+                                        />
+                                    </div>
+                                </div>
+                            ) : (
+                                <div key={ranking.key} className={`${styles.card} ${styles.topCard}`}>
+                                    <div className={styles.metodoHeader}>
+                                        <span
+                                            className={styles.iconSquircle}
+                                            style={{ backgroundColor: ranking.bg, color: ranking.color }}
+                                        >
+                                            <i className={`bx bx-${ranking.icon}`} />
+                                        </span>
+                                        <h4 className={styles.metodoNombre}>{ranking.title}</h4>
+                                    </div>
+                                    <NoData
+                                        icon={ranking.emptyIcon}
+                                        title="Sin ventas registradas"
+                                        detail={ranking.emptyDetail}
+                                        transparent={true}
+                                        minHeight="130px"
+                                    />
+                                </div>
+                            )
+                        ))}
                     </div>
-                ) : (
-                    <div style={{ marginBottom: '15px' }}>
-                        <h4 style={{ fontSize: '11px', fontWeight: 750, color: 'var(--dark-color)', margin: '0 0 12px 0', textTransform: 'uppercase' }}>Top 5 Productos Más Vendidos</h4>
-                        <NoData
-                            icon="box"
-                            title="Sin ventas registradas"
-                            detail="No hay información para mostrar"
-                            transparent={false}
-                            minHeight="140px"
-                        />
-                    </div>
-                )}
-            </LayoutGrid>
+                </div>
+            </div>
         
         </div>
       
@@ -481,6 +603,20 @@ const Balance = () => {
           isOpen={isTop10Open}
           onClose={() => setIsTop10Open(false)}
           productos={topProductos}
+      />
+
+      <Top10MasVendidos
+          isOpen={isTop10ClientesOpen}
+          onClose={() => setIsTop10ClientesOpen(false)}
+          title="Top 10 Mejores Clientes"
+          mensaje="Clientes con mayor monto total comprado en el periodo seleccionado."
+          emptyIcon="user"
+          emptyDetail="No hay compras de clientes en este periodo"
+          items={topClientes.slice(0, 10).map((cli, idx) => ({
+              clave: `${idx + 1}. ${cli.name}`,
+              valor: `Bs. ${formatPrecio(cli.total)}`,
+              colorValor: '#6366f1'
+          }))}
       />
     </>
   );

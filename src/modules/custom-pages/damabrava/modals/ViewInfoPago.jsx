@@ -1,15 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import InfoCard from '../../../../components/common/information/InfoCard';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
+import ReceiptView from '../../../../components/views/ReceiptView';
 import useFechaLiteral from '../../../../hooks/useFechaLiteral';
-import Boton from '../../../../components/common/botones/Boton';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import MarcarPago from './MarcarPago';
 import AnularPago from './AnularPago';
 import EliminarPago from './EliminarPago';
 import RegistrosPago from './RegistrosPago';
-import styles from '../../../../styles/view.module.css';
 import { useToast } from '../../../../context/ToastContext';
 import pagosDamabravaService from '../../../../services/pagosDamabravaService';
 import reglasProduccionDamabravaService from '../../../../services/reglasProduccionDamabravaService';
@@ -151,94 +147,90 @@ const ViewInfoPago = ({
         }
     };
 
-    return (
+    const isPagado = estadoActual === 'pagado';
+    const detailsContent = (
         <>
-        <ModalCentro
-            isOpen={isOpen && !isMarcarOpen && !isAnularOpen && !isEliminarOpen && !isRegistrosOpen}
-            onClose={onClose}
-            title=""
-            confirmText="Cerrar"
-            onConfirm={onClose}
-            hideFooter={true}
-            width="450px"
-            receipt={true}
-        >
-            {detallePago && (
-                <InfoCard
-                    title="Pago Registrado"
-                    subtitle={fechaCreacion}
-                    statusDot={estadoActual === 'pendiente' ? 'error' : 'success'}
-                    icon="wallet"
-                    customBlock={
-                        <>
-                            <ColumnInfo 
-                                items={[
-                                    { icon: 'check-circle', text: estadoActual === 'pagado' ? 'Pagado' : 'Pendiente' },
-                                    periodoTexto && { icon: 'calendar', text: periodoTexto }
-                                ].filter(Boolean)} 
-                            />
-                            <ColumnInfo 
-                                title="Personal"
-                                items={[
-                                    responsableNombre && { clave: 'Responsable', valor: responsableNombre },
-                                    registradoPorNombre && { clave: 'Registrado por', valor: registradoPorNombre }
-                                ].filter(Boolean)}
-                            />
-                            <ColumnInfo 
-                                title="Detalles"
-                                items={[
-                                    { clave: 'Cernido', valor: `Bs. ${formatNumber(detallePago?.cernido, 2)}` },
-                                    { clave: 'Sellado', valor: `Bs. ${formatNumber(detallePago?.sellado, 2)}` },
-                                    { clave: 'Envasado', valor: `Bs. ${formatNumber(detallePago?.envasado, 2)}` },
-                                    { clave: 'Etiquetado', valor: `Bs. ${formatNumber(detallePago?.etiquetado, 2)}` }
-                                ]}
-                            />
-                            <ColumnInfo 
-                                title="Finanzas"
-                                items={financeItems}
-                                finance={true}
-                                financeTotal={`Bs. ${formatNumber(totalConAjustes)}`}
-                            />
-                        </>
-                    }
-                    actionButton={
-                        <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
-                            <Boton
-                                label="Ver Registros"
-                                iconName="list-ul"
-                                className="btn-primary"
-                                style={{ flex: 1 }}
-                                onClick={handleVerRegistros}
-                                loading={loadingRegistros}
-                                disabled={loadingRegistros}
-                            />
-                            {estadoActual !== 'pagado' ? (
-                                <BotonIcon
-                                    iconName="check-circle"
-                                    className="btn-primary"
-                                    tooltip="Marcar como pagado"
-                                    onClick={() => setIsMarcarOpen(true)}
-                                />
-                            ) : (
-                                <BotonIcon
-                                    iconName="undo"
-                                    className="btn-warning"
-                                    tooltip="Anular pagado"
-                                    onClick={() => setIsAnularOpen(true)}
-                                />
-                            )}
-                            <BotonIcon
-                                iconName="trash"
-                                className="btn-error"
-                                tooltip="Eliminar pago"
-                                tooltipAlign='end'
-                                onClick={() => setIsEliminarOpen(true)}
-                            />
-                        </div>
-                    }
+            {periodoTexto && (
+                <ColumnInfo
+                    title="Periodo"
+                    noScroll={true}
+                    items={[
+                        { icon: 'calendar', text: periodoTexto }
+                    ]}
                 />
             )}
-        </ModalCentro>
+            <ColumnInfo
+                title="Detalles"
+                noScroll={true}
+                items={[
+                    { clave: 'Cernido', valor: `Bs. ${formatNumber(detallePago?.cernido, 2)}` },
+                    { clave: 'Sellado', valor: `Bs. ${formatNumber(detallePago?.sellado, 2)}` },
+                    { clave: 'Envasado', valor: `Bs. ${formatNumber(detallePago?.envasado, 2)}` },
+                    { clave: 'Etiquetado', valor: `Bs. ${formatNumber(detallePago?.etiquetado, 2)}` }
+                ]}
+            />
+            <ColumnInfo
+                title="Finanzas"
+                noScroll={true}
+                items={financeItems}
+                finance={true}
+                financeTotal={`Bs. ${formatNumber(totalConAjustes)}`}
+            />
+        </>
+    );
+
+    const menuOptions = [
+        !isPagado
+            ? {
+                label: 'Marcar pagado',
+                icon: 'check-circle',
+                onClick: () => setIsMarcarOpen(true)
+            }
+            : {
+                label: 'Anular',
+                icon: 'undo',
+                onClick: () => setIsAnularOpen(true)
+            },
+        {
+            label: 'Eliminar',
+            icon: 'trash',
+            onClick: () => setIsEliminarOpen(true)
+        }
+    ];
+
+    return (
+        <>
+        <ReceiptView
+            isOpen={Boolean(detallePago) && isOpen && !isMarcarOpen && !isAnularOpen && !isEliminarOpen && !isRegistrosOpen}
+            onClose={onClose}
+            width="420px"
+            receipt={true}
+            statusText={isPagado ? 'Pagado' : 'Pendiente'}
+            statusType={isPagado ? 'success' : 'error'}
+            icon={isPagado ? 'check' : 'time-five'}
+            title="Pago Registrado"
+            subtitle={fechaCreacion}
+            totalLabel={isPagado ? 'TOTAL PAGADO' : 'TOTAL A PAGAR'}
+            totalValue={`Bs. ${formatNumber(totalConAjustes)}`}
+            badgeLabel={responsableNombre}
+            badgeIcon="user"
+            receiptIdLabel="Registrado por"
+            receiptId={registradoPorNombre}
+            copyable={false}
+            detailsTitle="Ver detalles y finanzas"
+            detailsIcon="info-circle"
+            detailsContent={detailsContent}
+            primaryButtonLabel="VER REGISTROS"
+            primaryButtonIcon="list-ul"
+            primaryButtonLoading={loadingRegistros}
+            primaryButtonDisabled={loadingRegistros}
+            onPrimaryClick={handleVerRegistros}
+            downloadIcon={null}
+            menuIcon="dots-vertical-rounded"
+            menuOptions={menuOptions}
+            menuPosition="top"
+            menuAlign="end"
+        />
 
         <MarcarPago
             isOpen={isMarcarOpen}

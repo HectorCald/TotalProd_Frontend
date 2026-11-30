@@ -30,12 +30,20 @@ const SelectCliente = ({ value, onChange, error, label = "Cliente", required = f
         .filter(c => c.is_active !== false)
         .map(c => ({ value: String(c.id), label: c.name }));
 
+    const handleSelectChange = (val) => {
+        if (!onChange) return;
+        const selectedClient = val
+            ? (clientes || []).find((c) => String(c.id) === String(val)) || null
+            : null;
+        onChange(val, selectedClient);
+    };
+
     return (
         <>
             <InputSelectBox
                 label={label}
                 value={value}
-                onChange={onChange}
+                onChange={handleSelectChange}
                 options={options}
                 error={error}
                 required={required}
@@ -55,7 +63,7 @@ const SelectCliente = ({ value, onChange, error, label = "Cliente", required = f
                         if (clienteConEstado.is_active !== false) {
                             setClientes(prev => [...(prev || []), clienteConEstado]);
                         }
-                        if (onChange) onChange(String(clienteConEstado.id));
+                        if (onChange) onChange(String(clienteConEstado.id), clienteConEstado);
                         setIsAgregarOpen(false);
                     }}
                 />

@@ -15,7 +15,7 @@ import BotonFlotante from '../../../components/common/botones/BotonFlotante';
 import CanastaAlmacen from './canasta/CanastaAlmacen';
 import { useCanasta } from './hooks/useCanasta';
 import { useToast } from '../../../context/ToastContext';
-import ViewInfoMovimiento from '../../../modules/registros-pedidos/movimientos/modals/ViewInfo';
+import ViewInfoMovimiento from '../../../modules/registros-pedidos/movimientos/modals-alm/ViewInfo';
 import useSound from 'use-sound';
 import { cashSound } from '../../../assets/sounds/cashBase64';
 

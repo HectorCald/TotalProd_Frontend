@@ -3,8 +3,17 @@ import ModalCentro from '../../../../components/common/modals/ModalCentro';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import NoData from '../../../../components/common/widgets/NoData';
 
-const Top10MasVendidos = ({ isOpen, onClose, productos = [] }) => {
-    const items = productos.slice(0, 10).map((prod, idx) => ({
+const Top10MasVendidos = ({
+    isOpen,
+    onClose,
+    productos = [],
+    items: customItems = null,
+    title = 'Top 10 Productos Más Vendidos',
+    mensaje = 'Productos con mayor cantidad de unidades vendidas en el periodo seleccionado.',
+    emptyIcon = 'box',
+    emptyDetail = 'No hay productos vendidos en este periodo'
+}) => {
+    const items = customItems || productos.slice(0, 10).map((prod, idx) => ({
         clave: `${idx + 1}. ${prod.name}`,
         valor: `${prod.cantidad} uds.`,
         colorValor: '#28a745'
@@ -14,12 +23,10 @@ const Top10MasVendidos = ({ isOpen, onClose, productos = [] }) => {
         <ModalCentro
             isOpen={isOpen}
             onClose={onClose}
-            title="Top 10 Productos Más Vendidos"
-            mensaje="Productos con mayor cantidad de unidades vendidas en el periodo seleccionado."
-            hideCancel={true}
-            confirmText="Cerrar"
-            onConfirm={onClose}
-            contentStyle={{ paddingBlock: 0 }}
+            title={title}
+            mensaje={mensaje}
+            hideFooter={true}
+            contentStyle={{ paddingTop: '4px', paddingBottom: '20px' }}
         >
             <div style={{ marginTop: '10px' }}>
                 {items.length > 0 ? (
@@ -29,9 +36,9 @@ const Top10MasVendidos = ({ isOpen, onClose, productos = [] }) => {
                     />
                 ) : (
                     <NoData
-                        icon="box"
+                        icon={emptyIcon}
                         title="Sin ventas registradas"
-                        detail="No hay productos vendidos en este periodo"
+                        detail={emptyDetail}
                         transparent={true}
                         minHeight="140px"
                     />

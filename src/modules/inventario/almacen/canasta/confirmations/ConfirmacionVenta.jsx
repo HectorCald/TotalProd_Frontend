@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import useFormatNumber from '../../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../../hooks/useFormatNumberPrice';
 import useSessionCache from '../../../../../hooks/useSessionCache';
@@ -15,6 +15,7 @@ import clientService from '../../../../../services/clientService';
 import { reverseGeocodeBolivia } from '../../../../principal/ruta-comercial/modals/SeleccionarUbicacionModal';
 import { verifyLocationPermissionActive } from '../../../../../utils/locationPermission';
 import { useToast } from '../../../../../context/ToastContext';
+import { applyClienteDiscount } from './clienteDiscountHelper';
 
 const hasClientLocation = (loc) => {
   if (!loc) return false;
@@ -66,6 +67,7 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
   const [esPorcentaje, setEsPorcentaje] = useState(false);
   const [fechaRegistro, setFechaRegistro] = useState('');
   const [errors, setErrors] = useState({});
+  const clienteSelectionSeqRef = useRef(0);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -385,7 +387,18 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
         />
         <SelectCliente
           value={cliente}
-          onChange={(val) => { setCliente(val); setErrors(prev => ({ ...prev, cliente: false })); }}
+          onChange={(val, selectedClient) => {
+            setCliente(val);
+            setErrors(prev => ({ ...prev, cliente: false }));
+            const seq = ++clienteSelectionSeqRef.current;
+            applyClienteDiscount({
+              clienteId: val,
+              selectedClient,
+              setDescuento,
+              setEsPorcentaje,
+              isStale: () => clienteSelectionSeqRef.current !== seq
+            });
+          }}
           required={metodoPago === 'credito'}
           error={errors.cliente}
           fetchTrigger={isOpen}

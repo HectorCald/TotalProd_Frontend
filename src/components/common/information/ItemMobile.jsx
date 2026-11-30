@@ -99,6 +99,7 @@ const ItemMobile = ({
   icon = 'box',
   iconType = 'default',
   title = '',
+  rightTitle = '',
   subtitle = '',
   status = '',
   statusType = 'default',
@@ -130,7 +131,12 @@ const ItemMobile = ({
         <BoxIcon name={icon} className={styles.icon} />
       </div>
       <div className={styles.content}>
-        <h4 className={styles.title}>{title}</h4>
+        <div className={styles.titleRow}>
+          <h4 className={styles.title}>{title}</h4>
+          {rightTitle !== '' && rightTitle !== null && rightTitle !== undefined && (
+            <span className={styles.rightTitle}>{rightTitle}</span>
+          )}
+        </div>
         <div className={styles.footer}>
           <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
             {status && (

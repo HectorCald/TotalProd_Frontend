@@ -46,8 +46,9 @@ const EliminarPago = ({ isOpen, onClose, pago, onEliminar }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar Pago"
-            mensaje="¿Estás seguro que deseas eliminar este pago? Esta acción no se puede deshacer y removerá también los registros asociados."
-            confirmText="Sí, eliminar"
+            mensaje="¿Eliminar este pago?"
+            detalle="Esta acción no se puede deshacer."
+            confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}
             loading={loading}
@@ -56,8 +57,7 @@ const EliminarPago = ({ isOpen, onClose, pago, onEliminar }) => {
         >
             <Mensaje
                 type="error"
-                title="Atención"
-                message="Al eliminar el pago, la información y los registros de producción asociados se perderán."
+                message="Se perderán los datos del pago y sus registros de producción asociados."
             />
         </ModalCentro>
     );

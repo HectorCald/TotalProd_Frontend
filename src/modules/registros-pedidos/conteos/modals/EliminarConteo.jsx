@@ -51,8 +51,8 @@ const EliminarConteo = ({ isOpen, onClose, conteoSeleccionado, onEliminar }) => 
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar conteo"
-            mensaje={`¿Estás seguro de que deseas eliminar el conteo ${itemConcepto}?`}
-            detalle="Esta acción es irreversible y no podrás recuperar la información de este conteo una vez eliminado."
+            mensaje={`¿Eliminar el conteo ${itemConcepto}?`}
+            detalle="Esta acción no se puede deshacer."
             confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}

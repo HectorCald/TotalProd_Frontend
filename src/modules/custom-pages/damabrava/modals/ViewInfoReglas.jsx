@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import ModalCentro from '../../../../components/common/modals/ModalCentro';
 import InfoCard from '../../../../components/common/information/InfoCard';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
+import Boton from '../../../../components/common/botones/Boton';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import EliminarRegla from './EliminarRegla';
 
@@ -70,22 +70,24 @@ const ViewInfoReglas = ({ isOpen, onClose, regla, onReglaEliminada }) => {
                 <InfoCard
                     title={tituloRegla}
                     subtitle={detalleRegla}
-                    icon="book"
+                    icon={null}
                     customBlock={
                         <>
                             <ColumnInfo 
+                                noScroll={true}
                                 items={[
-                                    { icon: 'category', text: `Tipo: ${tipoRegla}` },
-                                    regla.general === true && { icon: 'info-circle', text: 'Contiene: No aplica' },
-                                    regla.general === true && { icon: 'package', text: 'Producto: No aplica' },
-                                    regla.general === false && { icon: 'filter', text: `Contiene: ${regla.contiene || '--'}` },
-                                    regla.general === false && { icon: 'package', text: `Producto: ${regla.producto_almacen?.name || 'No encontrado'}` },
-                                    (regla.general !== true && regla.general !== false) && { icon: 'sort-down', text: `Desde gramaje: ${formatNumber(regla.desde_gramaje)} gr` },
-                                    (regla.general !== true && regla.general !== false) && { icon: 'sort-up', text: `Hasta gramaje: ${formatNumber(regla.hasta_gramaje)} gr` }
+                                    { clave: 'Tipo', valor: tipoRegla },
+                                    regla.general === true && { clave: 'Contiene', valor: 'No aplica' },
+                                    regla.general === true && { clave: 'Producto', valor: 'No aplica' },
+                                    regla.general === false && { clave: 'Contiene', valor: regla.contiene || '--' },
+                                    regla.general === false && { clave: 'Producto', valor: regla.producto_almacen?.name || 'No encontrado' },
+                                    (regla.general !== true && regla.general !== false) && { clave: 'Desde gramaje', valor: `${formatNumber(regla.desde_gramaje)} gr` },
+                                    (regla.general !== true && regla.general !== false) && { clave: 'Hasta gramaje', valor: `${formatNumber(regla.hasta_gramaje)} gr` }
                                 ].filter(Boolean)} 
                             />
                             <ColumnInfo 
                                 title="Procesos (Bs.)"
+                                noScroll={true}
                                 items={[
                                     { clave: 'Cernido', valor: formatNumber(regla.cernido) },
                                     { clave: 'Sellado', valor: formatNumber(regla.sellado) },
@@ -96,14 +98,13 @@ const ViewInfoReglas = ({ isOpen, onClose, regla, onReglaEliminada }) => {
                         </>
                     }
                     actionButton={
-                        <div style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
-                            <BotonIcon
-                                iconName="trash"
-                                className="btn-error"
-                                tooltip="Eliminar Regla"
-                                onClick={handleDeleteClick}
-                            />
-                        </div>
+                        <Boton
+                            label="Eliminar"
+                            iconName="trash"
+                            className="btn-error"
+                            style={{ width: '100%' }}
+                            onClick={handleDeleteClick}
+                        />
                     }
                 />
             </ModalCentro>

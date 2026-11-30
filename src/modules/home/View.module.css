@@ -7,7 +7,7 @@
 
 .contentArea {
   width: 100%;
-  height: calc(100vh - 80px);
+  height: calc(100vh - 45px);
   margin-top: 60px;
   overflow: auto;
   background-color: white;
@@ -53,4 +53,79 @@
   .itemsGrid {
     grid-template-columns: 1fr;
   }
+}
+
+.mobileSectionCard {
+  background-color: #f8f8fa;
+  border: none;
+  border-radius: 13px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobileSectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 2px 0;
+}
+
+.mobileSectionHeader .title {
+  padding: 4px 0;
+  margin: 0;
+}
+
+.mobileHoyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.mobileHoyCard {
+  background-color: #ffffff;
+  border: none;
+  border-radius: 11px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 3px 10px rgba(0, 0, 0, 0.025);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.mobileHoyHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobileHoyIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.mobileHoyLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #71717a;
+}
+
+.mobileHoyValor {
+  font-size: 17px;
+  font-weight: 700;
+  color: #18181b;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  word-break: break-word;
 }

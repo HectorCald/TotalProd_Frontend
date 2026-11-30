@@ -106,6 +106,23 @@ class proveedorService {
       throwOnError: true
     });
   }
+
+  // Contar productos diferentes comprados a un proveedor según pedidos de acopio
+  static async getCantidadProductosByProveedor(id) {
+    if (!id) {
+      return {
+        success: false,
+        message: 'ID del proveedor es requerido',
+        data: { cantidad_productos: 0 }
+      };
+    }
+
+    return proveedorService._request(`/proveedores/${id}/productos-cantidad`, { method: 'GET' }, {
+      requireSucuId: false,
+      returnErrorObject: true,
+      defaultData: { cantidad_productos: 0 }
+    });
+  }
 }
 
 export default proveedorService;

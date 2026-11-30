@@ -208,7 +208,7 @@ const MateriaPrima = () => {
       render: (row) => row.description || '--'
     },
     {
-      header: 'Cantidad',
+      header: 'Stock',
       accessor: 'quantity',
       width: '15%',
       isMobileStatus: true,

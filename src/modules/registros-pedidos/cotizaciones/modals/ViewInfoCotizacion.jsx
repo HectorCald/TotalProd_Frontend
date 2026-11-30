@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Boton from '../../../../components/common/botones/Boton';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
-import InfoCard from '../../../../components/common/information/InfoCard';
+import ReceiptView from '../../../../components/views/ReceiptView';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import useFormatNumber from '../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../hooks/useFormatNumberPrice';
@@ -15,17 +12,18 @@ import CompletarCotizacion from './CompletarCotizacion';
 import AnularCompletado from './AnularCompletado';
 import EliminarCotizacion from './EliminarCotizacion';
 import DescargarDatos from '../../../../components/ui/DescargarDatos';
-import Link from '../../../../components/common/outputs/Link';
 import Skeleton from '../../../../components/common/widgets/Skeleton';
 import cotizacionesService from '../../../../services/cotizacionesService';
+import { useToast } from '../../../../context/ToastContext';
 
-const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEdit, onUpdate, onEliminar }) => {
+const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUpdate, onEliminar }) => {
     const navigate = useNavigate();
     const { formatPrice } = useFormatNumber();
     const { calculateSubtotal, calculateSpecialPrice } = useFormatNumberPrice();
+    const { showSuccess } = useToast();
     const [isProductosOpen, setIsProductosOpen] = useState(false);
     const [isDescargaOpen, setIsDescargaOpen] = useState(false);
-    
+
     // Estados para modales de workflow
     const [isAprobarOpen, setIsAprobarOpen] = useState(false);
     const [isAnularAprobacionOpen, setIsAnularAprobacionOpen] = useState(false);
@@ -49,7 +47,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
             setIsLoadingDetails(true);
 
             cotizacionesService.getProductos(propsCotizacion.id)
-                .then(res => {
+                .then((res) => {
                     if (res && res.success && res.data) {
                         const prods = res.data;
                         prods._id = propsCotizacion.id;
@@ -72,6 +70,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
 
     const rawFechaStr = cotizacion?.fecha || cotizacion?.date || cotizacion?.created_at || '';
     const fechaLiteral = useFechaLiteral(rawFechaStr, false, true) || rawFechaStr;
+    const subtitleFormatted = fechaLiteral ? fechaLiteral.replace(', ', ' • ') : '';
 
     const rawFechaVencimiento = cotizacion?.fecha_vencimiento || '';
     const fechaVencimientoLiteral = useFechaLiteral(rawFechaVencimiento, false, true) || rawFechaVencimiento;
@@ -93,25 +92,25 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
     // Cálculos para el bloque de finanzas
     let subtotalNum = (cotizacion.productos || []).reduce((sum, p) => sum + calculateSubtotal(p.cantidad, p.precio_unitario || p.precio, p.producto?.grup, cotizacion?.agrupado, true), 0);
     subtotalNum = Math.round(subtotalNum * 10) / 10;
-    
-    let descValNum = parseFloat(cotizacion.descuento) || 0;
-    let aumValNum = parseFloat(cotizacion.aumento) || 0;
-    let esPorcentaje = cotizacion.porcentaje;
-    
-    let descCalculadoNum = esPorcentaje ? subtotalNum * (descValNum / 100) : descValNum;
-    let aumCalculadoNum = esPorcentaje ? subtotalNum * (aumValNum / 100) : aumValNum;
-    
-    let totalFinalNum = (cotizacion.total !== undefined && cotizacion.total !== null)
+
+    const descValNum = parseFloat(cotizacion.descuento) || 0;
+    const aumValNum = parseFloat(cotizacion.aumento) || 0;
+    const esPorcentaje = cotizacion.porcentaje;
+
+    const descCalculadoNum = esPorcentaje ? subtotalNum * (descValNum / 100) : descValNum;
+    const aumCalculadoNum = esPorcentaje ? subtotalNum * (aumValNum / 100) : aumValNum;
+
+    const totalFinalNum = (cotizacion.total !== undefined && cotizacion.total !== null)
         ? (parseFloat(cotizacion.total) || 0)
         : (propsCotizacion?.total !== undefined && propsCotizacion?.total !== null)
             ? (parseFloat(propsCotizacion.total) || 0)
             : Math.round((subtotalNum - descCalculadoNum + aumCalculadoNum) * 10) / 10;
 
-    const descPerc = esPorcentaje 
-        ? descValNum 
+    const descPerc = esPorcentaje
+        ? descValNum
         : (subtotalNum > 0 ? (descValNum / subtotalNum) * 100 : 0);
-    const aumPerc = esPorcentaje 
-        ? aumValNum 
+    const aumPerc = esPorcentaje
+        ? aumValNum
         : (subtotalNum > 0 ? (aumValNum / subtotalNum) * 100 : 0);
 
     const informacionSuperiorDescarga = {
@@ -136,17 +135,17 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
     informacionSuperiorDescarga['Total'] = `Bs. ${formatPrice(totalFinalNum)}`;
 
     const tablaHeadersDescarga = ['Producto', 'Cantidad', 'Precio Unitario', 'Subtotal'];
-    const tablaValoresDescarga = (cotizacion?.productos || []).map(p => {
+    const tablaValoresDescarga = (cotizacion?.productos || []).map((p) => {
         const cant = Number(p.cantidad ?? 0);
         const prec = Number(p.precio_unitario ?? p.precio ?? 0);
         const name = p.name || p.producto?.name || 'Desconocido';
         const code = p.type_measure?.code || p.producto?.type_measure?.code || '';
-        
+
         const grup = Number(p.producto?.grup ?? 0);
         const esAgrupado = cotizacion?.agrupado && grup > 0;
-        
+
         let cantidadStr = `${cant}`;
-        let precioDescarga = calculateSpecialPrice(prec, grup, esAgrupado, true);
+        const precioDescarga = calculateSpecialPrice(prec, grup, esAgrupado, true);
         const subt = calculateSubtotal(cant, prec, grup, cotizacion?.agrupado, true);
 
         if (esAgrupado) {
@@ -155,7 +154,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
         } else {
             cantidadStr = `${cant} ${code}`.trim();
         }
-        
+
         return [
             name,
             cantidadStr,
@@ -172,7 +171,17 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
             case 'aprobada': return 'success';
             case 'anulado': return 'error';
             case 'completado': return 'info';
-            default: return 'gray';
+            default: return 'info';
+        }
+    };
+
+    const getStatusIcon = (estado) => {
+        switch (estado) {
+            case 'pendiente': return 'time-five';
+            case 'aprobada': return 'check';
+            case 'anulado': return 'x';
+            case 'completado': return 'check';
+            default: return 'file';
         }
     };
 
@@ -180,7 +189,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
         const ventaData = {
             prices_types_id: cotizacion.prices_types_id || cotizacion.precio?.id,
             modalidad: cotizacion.agrupado ? 'grupos' : 'unidades',
-            productos_lista: (cotizacion.productos || []).map(p => {
+            productos_lista: (cotizacion.productos || []).map((p) => {
                 const grup = parseFloat(p.producto?.grup) || 0;
                 const cantidadUD = parseFloat(p.cantidad) || 1;
                 const esPorGrupo = cotizacion.agrupado && grup > 0;
@@ -205,7 +214,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
         const ventaData = {
             prices_types_id: cotizacion.prices_types_id || cotizacion.precio?.id,
             modalidad: cotizacion.agrupado ? 'grupos' : 'unidades',
-            productos_lista: (cotizacion.productos || []).map(p => {
+            productos_lista: (cotizacion.productos || []).map((p) => {
                 const grup = parseFloat(p.producto?.grup) || 0;
                 const cantidadUD = parseFloat(p.cantidad) || 1;
                 const esPorGrupo = cotizacion.agrupado && grup > 0;
@@ -227,252 +236,223 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onEd
         navigate('/almacen/cotizar/copia');
     };
 
+    const estadoActual = cotizacion.estado || 'pendiente';
+    const statusText = estadoActual.charAt(0).toUpperCase() + estadoActual.slice(1);
+    const receiptCode = cotizacion.codigo
+        ? (String(cotizacion.codigo).startsWith('#') ? cotizacion.codigo : `#${cotizacion.codigo}`)
+        : (cotizacion.numero_cotizacion ? `#${cotizacion.numero_cotizacion}` : `#COT-${cotizacion.id}`);
+
+    const badgeLabel = cotizacion.metodo_pago
+        ? (cotizacion.metodo_pago.charAt(0).toUpperCase() + cotizacion.metodo_pago.slice(1))
+        : ((cotizacion.agrupado !== undefined && cotizacion.agrupado !== null) ? (cotizacion.agrupado ? 'Grupos' : 'Unidades') : 'Cotización');
+    const badgeIcon = cotizacion.metodo_pago ? 'credit-card' : (cotizacion.agrupado ? 'layer' : 'box');
+
+    const detailsContent = (
+        <>
+            <ColumnInfo
+                noScroll={true}
+                items={[
+                    cotizacion.numero_cotizacion && {
+                        clave: 'Nº de Cotización',
+                        valor: `#${cotizacion.numero_cotizacion}`
+                    },
+                    (cotizacion.agrupado !== undefined && cotizacion.agrupado !== null) && {
+                        clave: 'Modalidad',
+                        valor: cotizacion.agrupado ? 'Grupos' : 'Unidades'
+                    },
+                    clienteNombre && {
+                        clave: 'Cliente',
+                        valor: clienteNombre
+                    },
+                    cotizacion.precio?.name && {
+                        clave: 'Tipo de Precio',
+                        valor: cotizacion.precio.name
+                    },
+                    responsableNombre && {
+                        clave: 'Responsable',
+                        valor: responsableNombre
+                    },
+                    rawFechaVencimiento && {
+                        clave: 'Vencimiento',
+                        valor: fechaVencimientoLiteral
+                    },
+                    cotizacion.observaciones && {
+                        clave: 'Observaciones',
+                        valor: cotizacion.observaciones
+                    }
+                ].filter(Boolean)}
+            />
+            <ColumnInfo
+                title="Finanzas"
+                noScroll={true}
+                items={[
+                    {
+                        clave: 'Subtotal',
+                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `Bs. ${formatPrice(subtotalNum)}`
+                    },
+                    descValNum > 0 && {
+                        clave: `Descuento ${esPorcentaje ? `(${formatPrice(descPerc)}%)` : '(Bs.)'}`,
+                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `- Bs. ${formatPrice(descCalculadoNum)}`,
+                        colorValor: 'var(--error-color)'
+                    },
+                    aumValNum > 0 && {
+                        clave: `Aumento ${esPorcentaje ? `(${formatPrice(aumPerc)}%)` : '(Bs.)'}`,
+                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `+ Bs. ${formatPrice(aumCalculadoNum)}`,
+                        colorValor: 'var(--success-color)'
+                    }
+                ].filter(Boolean)}
+                finance={true}
+                financeTotal={`Bs. ${formatPrice(totalFinalNum)}`}
+            />
+        </>
+    );
+
+    const menuOptions = [
+        cotizacion.estado === 'pendiente' && {
+            label: 'Aprobar',
+            icon: 'like',
+            onClick: () => setIsAprobarOpen(true)
+        },
+        cotizacion.estado === 'aprobada' && {
+            label: 'Anular Aprobación',
+            icon: 'undo',
+            onClick: () => setIsAnularAprobacionOpen(true)
+        },
+        cotizacion.estado === 'aprobada' && {
+            label: 'Completar',
+            icon: 'check',
+            onClick: () => setIsCompletarOpen(true)
+        },
+        cotizacion.estado === 'aprobada' && {
+            label: 'Realizar Venta',
+            icon: 'cart',
+            onClick: handleRealizarVenta
+        },
+        cotizacion.estado === 'completado' && {
+            label: 'Anular Completado',
+            icon: 'undo',
+            onClick: () => setIsAnularCompletadoOpen(true)
+        },
+        {
+            label: 'Copiar',
+            icon: 'copy',
+            onClick: handleCopiarCotizacion
+        },
+        cotizacion.estado === 'pendiente' && {
+            label: 'Eliminar',
+            icon: 'trash',
+            onClick: () => setIsEliminarOpen(true)
+        }
+    ].filter(Boolean);
+
     return (
         <>
-        <ModalCentro
-            isOpen={isOpen && !isProductosOpen && !isAprobarOpen && !isAnularAprobacionOpen && !isCompletarOpen && !isAnularCompletadoOpen && !isEliminarOpen && !isDescargaOpen}
-            onClose={onClose}
-            title=""
-            confirmText="Editar"
-            onConfirm={() => {
-                onClose();
-                if (onEdit) onEdit(cotizacion);
-            }}
-            hideFooter={true}
-            width="450px"
-            receipt={true}
-        >
-                <InfoCard
-                    title={`${title}${cotizacion.numero_cotizacion ? ` (Nº ${cotizacion.numero_cotizacion})` : ''}`}
-                    subtitle={fechaLiteral}
-                    description={cotizacion.observaciones || ''}
-                    statusDot={getStatusColor(cotizacion.estado)}
-                    icon="file"
-                    customBlock={
-                        <>
-                            <div style={{ marginBottom: '15px' }}>
-                                <Link 
-                                    text="Descargar Cotización" 
-                                    iconEnd="right-arrow-alt" 
-                                    onClick={handleDescargar} 
-                                    readOnly={isLoadingDetails}
-                                />
-                            </div>
-                            <ColumnInfo 
-                                items={[
-                                    cotizacion.codigo && {
-                                        icon: 'hash',
-                                        text: cotizacion.codigo
-                                    },
-                                    cotizacion.metodo_pago && {
-                                        icon: 'credit-card',
-                                        text: cotizacion.metodo_pago.charAt(0).toUpperCase() + cotizacion.metodo_pago.slice(1)
-                                    },
-                                    (cotizacion.agrupado !== undefined && cotizacion.agrupado !== null) && {
-                                        icon: cotizacion.agrupado ? 'layer' : 'box',
-                                        text: cotizacion.agrupado ? 'Grupos' : 'Unidades'
-                                    }
-                                ].filter(Boolean)} 
-                            />
-                            <ColumnInfo 
-                                title="Detalles"
-                                items={[
-                                    clienteNombre && {
-                                        clave: 'Cliente',
-                                        valor: clienteNombre,
-                                        icon: 'id-card'
-                                    },
-                                    cotizacion.precio?.name && {
-                                        clave: 'Precio',
-                                        valor: cotizacion.precio.name,
-                                        icon: 'dollar'
-                                    },
-                                    responsableNombre && {
-                                        clave: 'Responsable',
-                                        valor: responsableNombre,
-                                        icon: 'user'
-                                    },
-                                    rawFechaVencimiento && {
-                                        clave: 'Vencimiento',
-                                        valor: fechaVencimientoLiteral,
-                                        icon: 'calendar'
-                                    }
-                                ].filter(Boolean)}
-                            />
-                            <ColumnInfo 
-                                title="Finanzas"
-                                items={[
-                                    { 
-                                        clave: 'Subtotal', 
-                                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `Bs. ${formatPrice(subtotalNum)}` 
-                                    },
-                                    descValNum > 0 && {
-                                        clave: `Descuento ${esPorcentaje ? `(${formatPrice(descPerc)}%)` : '(Bs.)'}`,
-                                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `- Bs. ${formatPrice(descCalculadoNum)}`,
-                                        colorValor: 'var(--error-color)'
-                                    },
-                                    aumValNum > 0 && {
-                                        clave: `Aumento ${esPorcentaje ? `(${formatPrice(aumPerc)}%)` : '(Bs.)'}`,
-                                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `+ Bs. ${formatPrice(aumCalculadoNum)}`,
-                                        colorValor: 'var(--success-color)'
-                                    }
-                                ].filter(Boolean)}
-                                finance={true}
-                                financeTotal={`Bs. ${formatPrice(totalFinalNum)}`}
-                            />
-                        </>
-                    }
-                    actionButton={
-                        isLoadingDetails ? (
-                            <Skeleton width="100%" height="44px" style={{ borderRadius: '8px' }} />
-                        ) : (
-                            <div style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
-                                <Boton
-                                    label="Productos"
-                                    iconName={cotizacion.estado === 'aprobada' ? "" : "box"}
-                                    className="btn-primary"
-                                    style={{ flex: 1 }}
-                                    onClick={() => setIsProductosOpen(true)}
-                                />
+            <ReceiptView
+                isOpen={isOpen && !isProductosOpen && !isAprobarOpen && !isAnularAprobacionOpen && !isCompletarOpen && !isAnularCompletadoOpen && !isEliminarOpen && !isDescargaOpen}
+                onClose={onClose}
+                width="420px"
+                receipt={true}
+                loading={isLoadingDetails && propsCotizacion?.total === undefined}
+                statusText={statusText}
+                statusType={getStatusColor(cotizacion.estado)}
+                icon={getStatusIcon(cotizacion.estado)}
+                title={`${title}${cotizacion.numero_cotizacion ? ` (Nº ${cotizacion.numero_cotizacion})` : ''}`}
+                subtitle={subtitleFormatted}
+                totalLabel="TOTAL COTIZADO"
+                totalValue={`Bs. ${formatPrice(totalFinalNum)}`}
+                badgeLabel={badgeLabel}
+                badgeIcon={badgeIcon}
+                receiptIdLabel="Código de Cotización"
+                receiptId={receiptCode}
+                onCopy={() => showSuccess(null, 'Código de cotización copiado')}
+                detailsTitle="Ver desglose y detalles financieros"
+                detailsIcon="info-circle"
+                detailsContent={detailsContent}
+                primaryButtonLabel="VER ARTÍCULOS"
+                primaryButtonIcon="shopping-bag"
+                onPrimaryClick={() => setIsProductosOpen(true)}
+                primaryButtonLoading={isLoadingDetails}
+                downloadIcon="download"
+                onDownload={handleDescargar}
+                downloadDisabled={isLoadingDetails}
+                menuIcon="dots-vertical-rounded"
+                menuOptions={menuOptions}
+                menuPosition="top"
+                menuAlign="end"
+                menuDisabled={isLoadingDetails}
+            />
 
-                                {/* Workflow Buttons */}
-                                {cotizacion.estado === 'pendiente' && (
-                                    <BotonIcon
-                                        iconName="like"
-                                        className="btn-primary"
-                                        tooltip="Aprobar Cotización"
-                                        onClick={() => setIsAprobarOpen(true)}
-                                    />
-                                )}
-                                
-                                {cotizacion.estado === 'aprobada' && (
-                                    <>
-                                        <BotonIcon
-                                            iconName="undo"
-                                            className="btn-warning"
-                                            tooltip="Anular Aprobación"
-                                            onClick={() => setIsAnularAprobacionOpen(true)}
-                                        />
-                                        <BotonIcon
-                                            iconName="check"
-                                            className="btn-primary"
-                                            tooltip="Completar Cotización"
-                                            onClick={() => setIsCompletarOpen(true)}
-                                        />
-                                        <BotonIcon
-                                            iconName="cart"
-                                            className="btn-primary"
-                                            tooltip="Realizar venta"
-                                            tooltipAlign='end'
-                                            onClick={handleRealizarVenta}
-                                        />
-                                    </>
-                                )}
-                                
-                                {cotizacion.estado === 'completado' && (
-                                    <BotonIcon
-                                        iconName="undo"
-                                        className="btn-warning"
-                                        tooltip="Anular Completado"
-                                        tooltipAlign="end"
-                                        onClick={() => setIsAnularCompletadoOpen(true)}
-                                    />
-                                )}
+            <ProductosMovimiento
+                isOpen={isProductosOpen}
+                onClose={() => setIsProductosOpen(false)}
+                cotizacionActual={cotizacion}
+                cotizacion={cotizacion}
+            />
 
-                                <BotonIcon
-                                    iconName="copy"
-                                    className="btn-primary"
-                                    tooltip="Copiar Cotización"
-                                    tooltipAlign="end"
-                                    onClick={handleCopiarCotizacion}
-                                />
+            {/* Workflow Modals */}
+            <AprobarCotizacion
+                isOpen={isAprobarOpen}
+                onClose={() => setIsAprobarOpen(false)}
+                cotizacionSeleccionada={cotizacion}
+                onAprobar={(id, nuevoEstado) => {
+                    if (onUpdate) onUpdate(id, nuevoEstado);
+                }}
+            />
 
-                                {cotizacion.estado === 'pendiente' && (
-                                    <BotonIcon
-                                        iconName="trash"
-                                        className="btn-error"
-                                        tooltip="Eliminar Cotización"
-                                        tooltipAlign="end"
-                                        onClick={() => setIsEliminarOpen(true)}
-                                    />
-                                )}
-                            </div>
-                        )
-                    }
-                />
-        </ModalCentro>
+            <AnularAprobacion
+                isOpen={isAnularAprobacionOpen}
+                onClose={() => setIsAnularAprobacionOpen(false)}
+                cotizacionSeleccionada={cotizacion}
+                onAnular={(id, nuevoEstado) => {
+                    if (onUpdate) onUpdate(id, nuevoEstado);
+                }}
+            />
 
-        <ProductosMovimiento
-            isOpen={isProductosOpen}
-            onClose={() => setIsProductosOpen(false)}
-            cotizacionActual={cotizacion}
-            cotizacion={cotizacion}
-        />
+            <CompletarCotizacion
+                isOpen={isCompletarOpen}
+                onClose={() => setIsCompletarOpen(false)}
+                cotizacionSeleccionada={cotizacion}
+                onCompletar={(id, nuevoEstado) => {
+                    if (onUpdate) onUpdate(id, nuevoEstado);
+                }}
+            />
 
-        {/* Workflow Modals */}
-        <AprobarCotizacion
-            isOpen={isAprobarOpen}
-            onClose={() => setIsAprobarOpen(false)}
-            cotizacionSeleccionada={cotizacion}
-            onAprobar={(id, nuevoEstado) => {
-                if (onUpdate) onUpdate(id, nuevoEstado);
-            }}
-        />
+            <AnularCompletado
+                isOpen={isAnularCompletadoOpen}
+                onClose={() => setIsAnularCompletadoOpen(false)}
+                cotizacionSeleccionada={cotizacion}
+                onAnular={(id, nuevoEstado) => {
+                    if (onUpdate) onUpdate(id, nuevoEstado);
+                }}
+            />
 
-        <AnularAprobacion
-            isOpen={isAnularAprobacionOpen}
-            onClose={() => setIsAnularAprobacionOpen(false)}
-            cotizacionSeleccionada={cotizacion}
-            onAnular={(id, nuevoEstado) => {
-                if (onUpdate) onUpdate(id, nuevoEstado);
-            }}
-        />
+            <EliminarCotizacion
+                isOpen={isEliminarOpen}
+                onClose={() => setIsEliminarOpen(false)}
+                cotizacionSeleccionada={cotizacion}
+                onEliminar={(id) => {
+                    if (onEliminar) onEliminar(id);
+                    onClose();
+                }}
+            />
 
-        <CompletarCotizacion
-            isOpen={isCompletarOpen}
-            onClose={() => setIsCompletarOpen(false)}
-            cotizacionSeleccionada={cotizacion}
-            onCompletar={(id, nuevoEstado) => {
-                if (onUpdate) onUpdate(id, nuevoEstado);
-            }}
-        />
-
-        <AnularCompletado
-            isOpen={isAnularCompletadoOpen}
-            onClose={() => setIsAnularCompletadoOpen(false)}
-            cotizacionSeleccionada={cotizacion}
-            onAnular={(id, nuevoEstado) => {
-                if (onUpdate) onUpdate(id, nuevoEstado);
-            }}
-        />
-
-        <EliminarCotizacion
-            isOpen={isEliminarOpen}
-            onClose={() => setIsEliminarOpen(false)}
-            cotizacionSeleccionada={cotizacion}
-            onEliminar={(id) => {
-                if (onEliminar) onEliminar(id);
-                onClose();
-            }}
-        />
-
-        <DescargarDatos
-            isOpen={isDescargaOpen}
-            setIsOpen={setIsDescargaOpen}
-            titulo="Descargar Cotización"
-            subtitulo="SELECCIONA EL FORMATO QUE PREFIERAS PARA DESCARGAR."
-            informacionSuperior={informacionSuperiorDescarga}
-            tablaHeaders={tablaHeadersDescarga}
-            tablaValores={tablaValoresDescarga}
-            nombreArchivo={`COTIZACION_${cotizacion.codigo || cotizacion.id || ''}`}
-            tituloDocumento="COTIZACIÓN"
-            esMovimiento={true}
-            fechaMovimiento={rawFechaStr}
-            clienteInfo={{
-                nombre: clienteNombre || '',
-                numeroOrden: cotizacion.numero_cotizacion || ''
-            }}
-        />
+            <DescargarDatos
+                isOpen={isDescargaOpen}
+                setIsOpen={setIsDescargaOpen}
+                titulo="Descargar Cotización"
+                subtitulo="SELECCIONA EL FORMATO QUE PREFIERAS PARA DESCARGAR."
+                informacionSuperior={informacionSuperiorDescarga}
+                tablaHeaders={tablaHeadersDescarga}
+                tablaValores={tablaValoresDescarga}
+                nombreArchivo={`COTIZACION_${cotizacion.codigo || cotizacion.id || ''}`}
+                tituloDocumento="COTIZACIÓN"
+                esMovimiento={true}
+                fechaMovimiento={rawFechaStr}
+                clienteInfo={{
+                    nombre: clienteNombre || '',
+                    numeroOrden: cotizacion.numero_cotizacion || ''
+                }}
+            />
         </>
     );
 };

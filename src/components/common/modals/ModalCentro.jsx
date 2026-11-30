@@ -25,7 +25,8 @@ const ModalCentro = ({
     visibleOverflow = false,
     contentStyle = {},
     receipt = false,
-    hideCancel = false
+    hideCancel = false,
+    modalClassName = ''
 }) => {
     const { registerModal, unregisterModal } = useModalStack();
     const modalIdRef = useRef(null);
@@ -58,7 +59,7 @@ const ModalCentro = ({
     return createPortal(
         <div className={styles.overlay} onClick={disableClose ? undefined : onClose}>
             <div 
-                className={`${styles.modal} ${isOpen ? styles.open : ''} ${receipt ? styles.receiptModal : ''}`} 
+                className={`${styles.modal} ${isOpen ? styles.open : ''} ${receipt ? styles.receiptModal : ''} ${modalClassName}`} 
                 onClick={(e) => e.stopPropagation()}
                 style={width ? { width: width, maxWidth: '90vw' } : {}}
             >
@@ -87,7 +88,7 @@ const ModalCentro = ({
                             {!hideCancel && (
                                 <Boton 
                                     label="Cancelar" 
-                                    className="btn-cancel" 
+                                    className="btn-input" 
                                     onClick={disableClose ? undefined : onClose} 
                                     disabled={disableClose}
                                 />

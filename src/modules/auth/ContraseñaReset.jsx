@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import styles from '../../../styles/view.module.css';
-import ModalCentro from '../../common/modals/ModalCentro';
-import Input from '../../common/inputs/Input';
-import Boton from '../../common/botones/Boton';
-import Mensaje from '../../common/outputs/Mensaje';
-import UserService from '../../../services/userService';
+import styles from '../../styles/view.module.css';
+import ModalCentro from '../../components/common/modals/ModalCentro';
+import Input from '../../components/common/inputs/Input';
+import Boton from '../../components/common/botones/Boton';
+import Mensaje from '../../components/common/outputs/Mensaje';
+import UserService from '../../services/userService';
 
 function ContraseñaReset({ isOpen, setIsOpen }) {
     const [email, setEmail] = useState('');

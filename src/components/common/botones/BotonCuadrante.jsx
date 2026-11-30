@@ -80,13 +80,13 @@ const BotonCuadrante = ({
     );
   }
 
-  const displayTitle = typeof title === 'string' ? title.toUpperCase() : title;
-
   return (
     <div className={styles.menuItem} onClick={onClick} ref={containerRef}>
       {isNew && <span className={styles.newBadge}>NEW</span>}
       {isBuilding && <span className={styles.buildingBadge}><i className='bx bx-wrench'></i></span>}
-      <i className={`bx bx-${icon} ${styles.icon}`}></i>
+      <div className={styles.iconWrapper}>
+        <i className={`bx bx-${icon} ${styles.icon}`}></i>
+      </div>
       <div style={{ width: '100%', overflow: 'hidden', display: 'flex', justifyContent: 'center' }}>
 
         <span 
@@ -99,7 +99,7 @@ const BotonCuadrante = ({
             display: 'inline-block'
           }}
         >
-          {displayTitle}
+          {title}
         </span>
       </div>
     </div>

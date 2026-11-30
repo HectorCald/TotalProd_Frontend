@@ -51,7 +51,9 @@ const MenuSide = () => {
 
       availableLeftItems.push({ id: 'home', title: 'Inicio', icon: 'home', route: '/home' });
 
-      const hasBalance = usuario.modules.some(m => m.modulos?.clave === 'balance');
+      const hasBalance = usuario.modules.some(m =>
+        m.modulos?.clave === 'balance' && (!m.name || m.name === 'ver_balance')
+      );
       if (hasBalance) {
         availableLeftItems.push({ id: 'balance', title: 'Balance', icon: 'bar-chart-alt', route: '/balance' });
       }

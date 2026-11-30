@@ -12,7 +12,6 @@ import clientService from '../../../services/clientService';
 import proveedorService from '../../../services/proveedorService';
 import categoryAcopioService from '../../../services/categoryAcopioService';
 import categoryAlmacenService from '../../../services/categoryAlmacenService';
-import { useLayout } from '../../../context/LayoutContext';
 import BotonIcon from '../botones/BotonIcon';
 
 const PREDEFINED_FILTERS = {
@@ -110,7 +109,6 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [selectedFilters, setSelectedFilters] = useState({});
     const [calendarOpen, setCalendarOpen] = useState(null); // { filterId, key: 'inicio' | 'fin' }
-    const { isLargeScreen } = useLayout();
 
     const normalizedFilters = useMemo(() => {
         return (filters || []).map(filter => {
@@ -304,28 +302,16 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
 
     return (
         <div className={styles.filterContainer}>
-            {isLargeScreen ? (
-                <button className={styles.filterButton} onClick={handleToggle}>
-                    <div className={styles.filterIcon}>
-                        <BoxIcon name="filter-alt" color="#4a5568" />
-                    </div>
-                    <span>Filtros</span>
-                    {totalSelected > 0 && (
-                        <div className={styles.badge}>{totalSelected}</div>
-                    )}
-                </button>
-            ) : (
-                <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                    <BotonIcon 
-                        className="btn-cancel" 
-                        iconName="filter-alt" 
-                        onClick={handleToggle} 
-                    />
-                    {totalSelected > 0 && (
-                        <div className={styles.badge} style={{ position: 'absolute', top: '-5px', right: '-5px' }}>{totalSelected}</div>
-                    )}
-                </div>
-            )}
+            <div className={styles.mobileButtonWrapper}>
+                <BotonIcon 
+                    className="btn-input" 
+                    iconName="filter-alt" 
+                    onClick={handleToggle} 
+                />
+                {totalSelected > 0 && (
+                    <div className={`${styles.badge} ${styles.mobileBadge}`}>{totalSelected}</div>
+                )}
+            </div>
 
             {isOpen && createPortal(
                 <div className={styles.dropdownOverlay} onClick={handleToggle}>

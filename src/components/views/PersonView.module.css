@@ -1,0 +1,739 @@
+.personModalCard {
+    border-radius: 10px !important;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14) !important;
+}
+
+/* Hero centrado (consistente con ReceiptView) */
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.avatarWrapper {
+    position: relative;
+    flex-shrink: 0;
+    margin-bottom: 12px;
+}
+
+.avatarBox {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.avatarBox.success {
+    background-color: color-mix(in srgb, var(--success-color, rgb(92, 189, 70)) 14%, transparent);
+    color: var(--success-color, rgb(92, 189, 70));
+}
+
+.avatarBox.error {
+    background-color: color-mix(in srgb, var(--error-color, #ff4c4c) 14%, transparent);
+    color: var(--error-color, #ff4c4c);
+}
+
+.avatarBox.warning {
+    background-color: color-mix(in srgb, var(--warning-color, #fb8713) 14%, transparent);
+    color: var(--warning-color, #fb8713);
+}
+
+.avatarBox.info {
+    background-color: color-mix(in srgb, var(--info-color, #468cfd) 14%, transparent);
+    color: var(--info-color, #468cfd);
+}
+
+.avatarBox.primary {
+    background-color: var(--primary-color-light, rgba(45, 190, 161, 0.15));
+    color: var(--primary-color-dark, #29a990);
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 4px;
+    background-color: transparent;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-top: 6px;
+}
+
+.statusDot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.statusBadge.success {
+    color: var(--success-color, rgb(92, 189, 70));
+}
+
+.statusBadge.success .statusDot {
+    background-color: var(--success-color, rgb(92, 189, 70));
+}
+
+.statusBadge.error {
+    color: var(--error-color, #ff4c4c);
+}
+
+.statusBadge.error .statusDot {
+    background-color: var(--error-color, #ff4c4c);
+}
+
+.statusBadge.warning {
+    color: var(--warning-color, #fb8713);
+}
+
+.statusBadge.warning .statusDot {
+    background-color: var(--warning-color, #fb8713);
+}
+
+.statusBadge.info {
+    color: var(--info-color, #468cfd);
+}
+
+.statusBadge.info .statusDot {
+    background-color: var(--info-color, #468cfd);
+}
+
+.statusBadge.primary {
+    color: var(--primary-color, #2dbea1);
+}
+
+.statusBadge.primary .statusDot {
+    background-color: var(--primary-color, #2dbea1);
+}
+
+.avatarStatusRing {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
+}
+
+.avatarStatusRing.success {
+    background-color: var(--success-color, #22c55e);
+}
+
+.avatarStatusRing.error {
+    background-color: var(--error-color, #ff4c4c);
+}
+
+.avatarStatusRing.warning {
+    background-color: var(--warning-color, #fb8713);
+}
+
+.avatarStatusRing.info {
+    background-color: var(--info-color, #468cfd);
+}
+
+.avatarStatusRing.primary {
+    background-color: var(--primary-color, #2dbea1);
+}
+
+.titleRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.title {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.inlineBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.3;
+    flex-shrink: 0;
+}
+
+.inlineBadge.primary {
+    background-color: color-mix(in srgb, var(--primary-color, #2dbea1) 14%, transparent);
+    color: var(--primary-color-dark, #0f766e);
+}
+
+.inlineBadge.success {
+    background-color: color-mix(in srgb, var(--success-color, #22c55e) 14%, transparent);
+    color: #15803d;
+}
+
+.inlineBadge.warning {
+    background-color: color-mix(in srgb, var(--warning-color, #fb8713) 14%, transparent);
+    color: #c2410c;
+}
+
+.inlineBadge.error {
+    background-color: color-mix(in srgb, var(--error-color, #ff4c4c) 14%, transparent);
+    color: #b91c1c;
+}
+
+.inlineBadge.info {
+    background-color: color-mix(in srgb, var(--info-color, #468cfd) 14%, transparent);
+    color: #1d4ed8;
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 450;
+    color: #64748b;
+    line-height: 1.35;
+}
+
+/* Metrics / Highlights Grid */
+.metricsGrid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.metricCard {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 8px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    min-width: 0;
+    width: 100%;
+}
+
+.metricCardClickable {
+    cursor: pointer;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    user-select: none;
+}
+
+.metricCardClickable:hover {
+    background-color: #f8fafc;
+    box-shadow: inset 0 0 0 1px var(--quinary-color, #e2e8f0);
+}
+
+.metricCardClickable:active {
+    transform: scale(0.985);
+}
+
+.metricCardClickable:focus-visible {
+    outline: 2px solid var(--primary-color, #2dbea1);
+    outline-offset: 2px;
+}
+
+.metricLabel {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--secondary-color, #3c3c3c);
+    line-height: 1.2;
+}
+
+.metricValue {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    min-height: 20px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.metricValueWrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.metricValueInner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.metricValue.mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}
+
+.metricValue.primary,
+.metricCaption.primary {
+    color: var(--primary-color, #2dbea1);
+}
+
+.metricValue.success,
+.metricCaption.success {
+    color: #16a34a;
+}
+
+.metricValue.warning,
+.metricCaption.warning {
+    color: var(--warning-color, #fb8713);
+}
+
+.metricValue.error,
+.metricCaption.error {
+    color: var(--error-color, #ff4c4c);
+}
+
+.metricValue.info,
+.metricCaption.info {
+    color: var(--info-color, #468cfd);
+}
+
+.metricCaption {
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+    line-height: 1.25;
+}
+
+.metricCaption.muted {
+    color: #94a3b8;
+}
+
+/* Section Cards */
+.sectionsStack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sectionCard {
+    background-color: #ffffff;
+    border: 1px solid #eef2f6;
+    border-radius: 11px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.sectionTitleGroup {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.sectionTitleIcon {
+    color: var(--primary-color-dark, #0d9488);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.sectionBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.sectionBadge.primary {
+    color: var(--primary-color, #2dbea1);
+}
+
+.sectionBadge.success {
+    color: #16a34a;
+}
+
+.sectionBadge.warning {
+    color: var(--warning-color, #fb8713);
+}
+
+.sectionBadge.error {
+    color: var(--error-color, #ff4c4c);
+}
+
+.sectionBadge.muted {
+    color: #94a3b8;
+}
+
+/* Contact Rows */
+.contactList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.combinedLocationBlock {
+    margin-top: 12px;
+}
+
+.contactRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.contactLeft {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1;
+}
+
+.contactIconBox {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: #f8fafc;
+    border: 1px solid #eef2f6;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.contactText {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.fieldLabel {
+    font-size: 11px;
+    font-weight: 500;
+    color: #94a3b8;
+    line-height: 1.25;
+}
+
+.contactValue {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.3;
+    word-break: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.contactActions {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.squareActionBtn {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+    padding: 0;
+}
+
+.squareActionBtn:hover {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.squareActionBtn:active {
+    transform: scale(0.94);
+}
+
+.squareActionBtn.copied {
+    color: #16a34a;
+    border-color: rgba(22, 163, 74, 0.35);
+    background-color: rgba(22, 163, 74, 0.08);
+}
+
+.contactActionBtn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.2s, transform 0.15s, opacity 0.2s;
+    white-space: nowrap;
+}
+
+.contactActionBtn:hover:not(:disabled) {
+    filter: brightness(0.95);
+}
+
+.contactActionBtn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.contactActionBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.contactActionBtn.whatsapp {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+.contactActionBtn.iconOnly {
+    width: 34px;
+    padding: 0;
+}
+
+.contactActionBtn.primary {
+    background-color: var(--primary-color, #2dbea1);
+    color: #ffffff;
+}
+
+.contactActionBtn.soft {
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+/* Location Grid & Detail Box */
+.locationFieldsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.locationFieldsGrid:last-child {
+    margin-bottom: 0;
+}
+
+.locationFieldItem {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.locationFieldValue {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.detailBoxGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.softDetailBox {
+    background-color: #f8fafc;
+    border: 1px solid #eef2f6;
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.softDetailText {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #334155;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.softDetailText.muted {
+    color: #94a3b8;
+    font-weight: 450;
+}
+
+.softDetailIcon {
+    color: #94a3b8;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Notes */
+.notesText {
+    margin: 0;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 450;
+    color: #475569;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.notesText.empty {
+    color: #94a3b8;
+}
+
+/* Permission / Status Groups */
+.permissionGroupsStack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.permissionGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.permissionChipsGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.permissionChip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 7px 8px;
+    border-radius: 7px;
+    background-color: #f8fafc;
+    border: 1px solid #eef2f6;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.permissionChipLabel {
+    font-weight: 500;
+    color: #94a3b8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.permissionChip.active {
+    background-color: var(--primary-color-light, color-mix(in srgb, var(--primary-color, #2dbea1) 14%, #ffffff));
+    border-color: color-mix(in srgb, var(--primary-color, #2dbea1) 35%, transparent);
+}
+
+.permissionChip.active .permissionChipLabel {
+    color: var(--primary-color-dark, #0f766e);
+    font-weight: 650;
+}
+
+.permissionChip.inactive {
+    background-color: #f8fafc;
+    border-color: #eef2f6;
+    opacity: 0.65;
+}
+
+.permissionChip.inactive .permissionChipLabel {
+    color: #94a3b8;
+}
+
+/* Botones de acción (consistente con ReceiptView) */
+.actionsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.primaryRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.secondaryGrid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+}
+
+@media (max-width: 520px) {
+    .metricsGrid {
+        gap: 8px;
+    }
+
+    .metricCard {
+        padding: 10px 8px;
+    }
+
+    .metricLabel {
+        font-size: 9.5px;
+    }
+
+    .metricValue {
+        font-size: 14px;
+    }
+
+    .locationFieldsGrid {
+        grid-template-columns: 1fr;
+    }
+}

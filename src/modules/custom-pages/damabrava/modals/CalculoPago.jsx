@@ -52,9 +52,7 @@ const CalculoPago = ({ isOpen, onClose, resultadoPago, reglaAplicada }) => {
             <InfoCard
                 title="Cálculo de Pago"
                 subtitle={getSubtitle()}
-                description={`Base: ${resultadoPago?.cantidad || 0} ${resultadoPago?.cantidadLabel === 'Cantidad verificada' ? 'ud verificadas' : 'ud terminadas'}`}
-                statusDot={totalFinalNum > 0 ? "success" : "warning"}
-                icon="calculator"
+                icon={null}
                 customBlock={
                     resultadoPago && (
                         <>
@@ -64,6 +62,7 @@ const CalculoPago = ({ isOpen, onClose, resultadoPago, reglaAplicada }) => {
                                     items={financeItems}
                                     finance={true}
                                     financeTotal={`Bs. ${formatPrice(totalFinalNum)}`}
+                                    noScroll={true}
                                 />
                             ) : (
                                 <div style={{ padding: '20px', textAlign: 'center', color: 'var(--secondary-color)' }}>

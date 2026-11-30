@@ -8,10 +8,13 @@ import useFechaLiteral from '../../../hooks/useFechaLiteral';
 const RegisterRow = ({ item, onDelete, isDeleting }) => {
     const { formatPrice } = useFormatNumber();
     const fechaStr = typeof item.fecha === 'string' && item.fecha.length > 10 ? item.fecha.substring(0, 10) : item.fecha;
-    const literalDate = useFechaLiteral(fechaStr, false);
+    const literalDate = useFechaLiteral(fechaStr, true);
 
     return (
         <div className={styles.item}>
+            <div className={styles.itemIconWrap}>
+                <BoxIcon name="wallet" className={styles.itemIcon} />
+            </div>
             <div className={styles.itemContent}>
                 <div className={styles.itemHeader}>
                     <span className={styles.itemAmount}>
@@ -37,7 +40,7 @@ const RegisterRow = ({ item, onDelete, isDeleting }) => {
                     className={styles.deleteButton}
                     title="Eliminar"
                 >
-                    <BoxIcon name={isDeleting ? "loader-alt" : "trash"} className={isDeleting ? "bx-spin" : ""} size="sm" />
+                    <BoxIcon name={isDeleting ? "loader-alt" : "trash"} className={`${styles.deleteIcon} ${isDeleting ? "bx-spin" : ""}`} />
                 </button>
             )}
         </div>
@@ -54,11 +57,18 @@ const RegisterBlock = ({
     emptyDetail = 'Esta deuda no tiene pagos registrados aún',
     onDelete,
     deletingId = null,
-    maxHeight = '300px'
+    maxHeight = '240px'
 }) => {
     return (
         <div className={styles.container}>
-            {title && <p className={styles.title}>{title}</p>}
+            {title && (
+                <div className={styles.header}>
+                    <p className={styles.title}>{title}</p>
+                    {!loading && items.length > 0 && (
+                        <span className={styles.count}>{items.length}</span>
+                    )}
+                </div>
+            )}
             <div className={styles.list} style={{ maxHeight }}>
                 {loading ? (
                     <NoData

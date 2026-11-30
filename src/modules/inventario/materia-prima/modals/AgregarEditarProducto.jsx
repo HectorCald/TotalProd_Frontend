@@ -245,7 +245,7 @@ const AgregarEditarProducto = ({
                     <Input
                         tipo="number"
                         required={true}
-                        label="Cantidad"
+                        label="Stock"
                         value={formData.quantity}
                         onChange={(e) => {
                             setFormData({ ...formData, quantity: e.target.value });

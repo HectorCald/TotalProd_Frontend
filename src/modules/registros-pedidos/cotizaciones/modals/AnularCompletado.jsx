@@ -46,10 +46,10 @@ const AnularCompletado = ({ isOpen, onClose, cotizacionSeleccionada, onAnular })
         <ModalCentro
             isOpen={isOpen}
             onClose={handleClose}
-            title="Anular estado completado"
-            mensaje={`¿Estás seguro de que deseas anular el estado completado de la cotización #${cotizacionSeleccionada?.numero_cotizacion || 'Sin número'}?`}
-            detalle="Esta cotización volverá a estado aprobada."
-            confirmText="Anular Completado"
+            title="Anular completado"
+            mensaje={`¿Anular el completado de la cotización #${cotizacionSeleccionada?.numero_cotizacion || 'Sin número'}?`}
+            detalle="Volverá a estado aprobada."
+            confirmText="Anular"
             confirmColorClass="btn-warning"
             onConfirm={handleConfirm}
             loading={loading}

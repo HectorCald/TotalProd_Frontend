@@ -33,14 +33,21 @@ const Proveedores = () => {
 
   const [search, setSearch] = useState('');
 
+  const mappedProveedores = React.useMemo(() => {
+    return (proveedores || []).map(p => ({
+      ...p,
+      estado_texto: p.is_active !== false ? 'Activo' : 'Inactivo'
+    }));
+  }, [proveedores]);
+
   const filteredProveedores = React.useMemo(() => {
-    if (!search) return proveedores;
+    if (!search) return mappedProveedores;
     const s = search.toLowerCase();
-    return proveedores.filter(p => 
+    return mappedProveedores.filter(p => 
       (p.name && p.name.toLowerCase().includes(s)) ||
       (p.phone && p.phone.toLowerCase().includes(s))
     );
-  }, [proveedores, search]);
+  }, [mappedProveedores, search]);
 
   const { visibleItems, hasMore, loadMore } = useVirtualPagination(filteredProveedores, 30);
 
@@ -70,23 +77,32 @@ const Proveedores = () => {
       accessor: 'name',
       style: { fontWeight: 600, color: '#333' },
       hasIcon: true,
-      width: '20%'
+      width: '20%',
+      isMobileMain: true
     },
     {
       header: 'Descripción',
       accessor: 'description',
       truncate: true,
-      width: '30%'
+      width: '25%'
     },
     {
       header: 'Teléfono',
       accessor: 'phone',
-      width: '25%'
+      width: '20%'
     },
     {
       header: 'Total Pedidos',
       accessor: 'total_orders',
-      width: '25%'
+      width: '20%'
+    },
+    {
+      header: 'Estado',
+      accessor: 'estado_texto',
+      hasStatusDot: true,
+      statusType: (row) => row.is_active !== false ? 'success' : 'error',
+      width: '15%',
+      isMobileStatus: true
     }
   ];
 
@@ -161,6 +177,11 @@ const Proveedores = () => {
           setReturnToViewOnDeleteClose(true);
           setIsViewModalOpen(false);
           setIsDeleteModalOpen(true);
+        }}
+        onProveedorUpdated={(proveedorActualizado) => {
+          if (!proveedorActualizado?.id) return;
+          setProveedores(prev => prev.map(p => p.id === proveedorActualizado.id ? { ...p, ...proveedorActualizado } : p));
+          setProveedorSeleccionado(prev => (prev?.id === proveedorActualizado.id ? { ...prev, ...proveedorActualizado } : prev));
         }}
       />
       <FetchData

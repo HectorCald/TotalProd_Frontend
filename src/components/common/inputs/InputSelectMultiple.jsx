@@ -138,7 +138,6 @@ const InputSelectMultiple = ({
               minHeight: '41.6px',
               alignItems: 'center',
               cursor: isLocked ? 'not-allowed' : 'text',
-              background: 'none',
             }}
             onClick={() => {
               if (!isLocked && inputRef.current) {
@@ -197,7 +196,7 @@ const InputSelectMultiple = ({
               style={{
                 border: 'none',
                 outline: 'none',
-                background: 'none',
+                background: 'transparent',
                 flex: '1 1 60px',
                 minWidth: '60px',
                 fontSize: '13px',

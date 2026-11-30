@@ -24,6 +24,7 @@ const AgregarEditarPersonal = ({ isOpen, onClose, personalSeleccionado, onGuarda
     const [formData, setFormData] = useState({
         first_name: '',
         last_name: '',
+        phone: '',
         email: '',
         cargo_id: '',
         sucursal_id: '',
@@ -79,6 +80,7 @@ const AgregarEditarPersonal = ({ isOpen, onClose, personalSeleccionado, onGuarda
                 setFormData({
                     first_name: personalSeleccionado.first_name || '',
                     last_name: personalSeleccionado.last_name || '',
+                    phone: personalSeleccionado.phone || '',
                     email: personalSeleccionado.email || '',
                     cargo_id: personalSeleccionado.cargo_id || '',
                     sucursal_id: personalSeleccionado.sucursal_id || '',
@@ -97,6 +99,7 @@ const AgregarEditarPersonal = ({ isOpen, onClose, personalSeleccionado, onGuarda
                 setFormData({
                     first_name: '',
                     last_name: '',
+                    phone: '',
                     email: '',
                     cargo_id: '',
                     sucursal_id: '',
@@ -150,6 +153,7 @@ const AgregarEditarPersonal = ({ isOpen, onClose, personalSeleccionado, onGuarda
         const datosParaEnviar = {
             first_name: formData.first_name.trim(),
             last_name: formData.last_name.trim(),
+            phone: formData.phone.trim() || null,
             email: emailFinal,
             cargo_id: formData.cargo_id,
             cargo: selectedCargo ? selectedCargo.name : '',
@@ -256,6 +260,14 @@ const AgregarEditarPersonal = ({ isOpen, onClose, personalSeleccionado, onGuarda
                     value={formData.email}
                     readOnly={true}
                     error={fieldErrors.email}
+                />
+
+                <Input
+                    tipo="tel"
+                    label="Teléfono"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    readOnly={loading}
                 />
 
                 <InputSelect

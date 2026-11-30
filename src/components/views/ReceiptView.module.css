@@ -1,0 +1,297 @@
+.receiptModalCard {
+    border-radius: 10px !important;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14) !important;
+}
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 4px;
+    background-color: transparent;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-top: 6px;
+}
+
+.statusDot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.statusBadge.success {
+    color: var(--success-color, rgb(92, 189, 70));
+}
+.statusBadge.success .statusDot {
+    background-color: var(--success-color, rgb(92, 189, 70));
+}
+
+.statusBadge.error {
+    color: var(--error-color, #ff4c4c);
+}
+.statusBadge.error .statusDot {
+    background-color: var(--error-color, #ff4c4c);
+}
+
+.statusBadge.warning {
+    color: var(--warning-color, #fb8713);
+}
+.statusBadge.warning .statusDot {
+    background-color: var(--warning-color, #fb8713);
+}
+
+.statusBadge.info {
+    color: var(--info-color, #468cfd);
+}
+.statusBadge.info .statusDot {
+    background-color: var(--info-color, #468cfd);
+}
+
+.statusBadge.primary {
+    color: var(--primary-color, #2dbea1);
+}
+.statusBadge.primary .statusDot {
+    background-color: var(--primary-color, #2dbea1);
+}
+
+/* Hero */
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.heroIconCircle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.heroIconCircle.success {
+    background-color: color-mix(in srgb, var(--success-color, rgb(92, 189, 70)) 14%, transparent);
+    color: var(--success-color, rgb(92, 189, 70));
+}
+
+.heroIconCircle.error {
+    background-color: color-mix(in srgb, var(--error-color, #ff4c4c) 14%, transparent);
+    color: var(--error-color, #ff4c4c);
+}
+
+.heroIconCircle.warning {
+    background-color: color-mix(in srgb, var(--warning-color, #fb8713) 14%, transparent);
+    color: var(--warning-color, #fb8713);
+}
+
+.heroIconCircle.info {
+    background-color: color-mix(in srgb, var(--info-color, #468cfd) 14%, transparent);
+    color: var(--info-color, #468cfd);
+}
+
+.heroIconCircle.primary {
+    background-color: var(--primary-color-light, rgba(45, 190, 161, 0.15));
+    color: var(--primary-color-dark, #29a990);
+}
+
+.heroIcon {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 24px !important;
+}
+
+.title {
+    margin: 0 0 4px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 450;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+/* Caja de Total con transición sincronizada al acordeón */
+.amountCollapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: 10px;
+    transition: grid-template-rows 0.3s ease-in-out, opacity 0.25s ease-in-out, margin-bottom 0.3s ease-in-out;
+}
+
+.amountCollapse.amountCollapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    pointer-events: none;
+}
+
+.amountInner {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.amountBox {
+    background-color: transparent;
+    padding: 8px 12px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.totalLabel {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.totalValue {
+    font-size: 30px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.methodPill {
+    margin-top: 4px;
+    background-color: #ffffff;
+    border-radius: 5px;
+    padding: 5px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #334155;
+}
+
+.methodIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color, #2dbea1);
+    font-size: 14px !important;
+}
+
+.methodIcon svg,
+.methodIcon i {
+    width: 14px;
+    height: 14px;
+    font-size: 14px !important;
+}
+
+/* ID de Comprobante */
+.receiptIdRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 2px 12px 2px;
+    border-bottom: 1px solid #f1f5f9;
+    gap: 10px;
+}
+
+.receiptIdLabel {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.receiptIdRight {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.receiptIdCode {
+    background-color: #f1f5f9;
+    color: #454545;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 4/*  */px;
+    letter-spacing: 0.02em;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+.copyBtn {
+    border: none;
+    background: transparent;
+    color: var(--primary-color, #0d9488);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.15s;
+    padding: 0;
+}
+
+.copyBtn:hover {
+    background-color: var(--primary-color-light, rgba(45, 190, 161, 0.12));
+}
+
+.copyBtn:active {
+    transform: scale(0.92);
+}
+
+.copyBtn svg,
+.copyBtn i {
+    width: 14px;
+    height: 14px;
+    font-size: 14px !important;
+}
+
+/* Acordeón de detalles */
+.detailsSection {
+    margin-top: 2px;
+    margin-bottom: 10px;
+}
+
+.detailsInner {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Botones de acción */
+.actionsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.primaryRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.secondaryGrid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+}

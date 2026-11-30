@@ -12,7 +12,7 @@ import movimientosAcopioService from '../../../services/movimientosAcopioService
 import movimientosAlmacenService from '../../../services/movimientosAlmacenService';
 import useFormatNumber from '../../../hooks/useFormatNumber';
 import useFechaLiteral from '../../../hooks/useFechaLiteral';
-import ViewInfo from './modals/ViewInfo';
+import ViewInfo from './modals-alm/ViewInfo';
 import ViewInfoAcopio from './modals/ViewInfoAcopio';
 
 const LiteralDateCell = ({ dateStr, abbreviate = false }) => {
@@ -329,7 +329,9 @@ const Movimientos = () => {
       header: 'Fecha',
       accessor: 'fecha',
       width: '15%',
-      render: (row) => <LiteralDateCell dateStr={row.fecha} />
+      render: (row) => <LiteralDateCell dateStr={row.fecha} />,
+      isMobileSubtitle: true,
+      mobileRender: (row) => <LiteralDateCell dateStr={row.fecha} abbreviate={true} />
     },
     {
       header: 'Cliente',
@@ -345,15 +347,7 @@ const Movimientos = () => {
         const total = (row.total !== undefined && row.total !== null) ? (parseFloat(row.total) || 0) : 0;
         return `Bs. ${formatPrice(total)}`;
       },
-      isMobileSubtitle: true,
-      mobileRender: (row) => {
-        const total = (row.total !== undefined && row.total !== null) ? (parseFloat(row.total) || 0) : 0;
-        return (
-          <>
-            Bs. {formatPrice(total)} • <LiteralDateCell dateStr={row.fecha} abbreviate={true} />
-          </>
-        );
-      }
+      isMobileRight: true
     },
      {
       header: 'Estado',

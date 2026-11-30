@@ -83,6 +83,24 @@ class deudasService {
     });
   }
 
+  // Obtener solo el saldo pendiente total de deudas para Balance
+  static async getResumenBalance(filtroFecha = null) {
+    const params = new URLSearchParams();
+    if (filtroFecha) {
+      const inicio = filtroFecha.fechaStrInicio || filtroFecha.inicio || filtroFecha.fecha_inicio;
+      const fin = filtroFecha.fechaStrFin || filtroFecha.fin || filtroFecha.fecha_fin;
+      if (inicio) params.append('fecha_inicio', String(inicio).split('T')[0]);
+      if (fin) params.append('fecha_fin', String(fin).split('T')[0]);
+    }
+    params.append('_t', Date.now().toString());
+
+    return deudasService._request(`/deudas/resumen-balance?${params}`, { method: 'GET' }, {
+      requireSucuId: true,
+      requireEmpresaId: false,
+      returnErrorObject: true
+    });
+  }
+
   // Obtener todas las deudas con paginación y filtros
   static async getAll(page = 1, limit = 10, search = '', estado = null, cliente = null, ordenamiento = 'fecha_desc', sucuIdParam = null, filtroFecha = null) {
     const params = new URLSearchParams({
@@ -155,6 +173,24 @@ class deudasService {
     return deudasService._request(endpoint, { method: 'GET' }, {
       requireSucuId: !sucuIdParam,
       throwOnError: true
+    });
+  }
+
+  // Obtener únicamente el saldo pendiente sumado de un cliente por su ID
+  static async getSaldoPendienteByCliente(clienteId) {
+    if (!clienteId) {
+      return {
+        success: false,
+        message: 'ID del cliente es requerido',
+        data: { saldo_pendiente: 0 }
+      };
+    }
+
+    return deudasService._request(`/deudas/cliente/${clienteId}/saldo-pendiente`, { method: 'GET' }, {
+      requireSucuId: false,
+      requireEmpresaId: false,
+      returnErrorObject: true,
+      defaultData: { cliente_id: clienteId, saldo_pendiente: 0 }
     });
   }
 

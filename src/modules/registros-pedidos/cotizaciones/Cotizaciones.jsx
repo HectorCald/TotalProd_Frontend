@@ -171,18 +171,19 @@ const Cotizaciones = () => {
       accessor: 'total',
       width: '15%',
       render: (row) => `Bs. ${formatPrice(parseFloat(row.total) || 0)}`,
-      isMobileSubtitle: true,
-      mobileRender: (row) => (
-        <>
-          Nº {row.numero_cotizacion || '--'} • Bs. {formatPrice(parseFloat(row.total) || 0)} • <LiteralDateCell dateStr={row.fecha} abbreviate={true} />
-        </>
-      )
+      isMobileRight: true
     },
     {
       header: 'Fecha',
       accessor: 'fecha',
       width: '20%',
-      render: (row) => <LiteralDateCell dateStr={row.fecha} />
+      render: (row) => <LiteralDateCell dateStr={row.fecha} />,
+      isMobileSubtitle: true,
+      mobileRender: (row) => (
+        <>
+          Nº {row.numero_cotizacion || '--'} • <LiteralDateCell dateStr={row.fecha} abbreviate={true} />
+        </>
+      )
     },
     {
       header: 'Método de pago',

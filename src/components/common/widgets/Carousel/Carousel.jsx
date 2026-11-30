@@ -29,7 +29,11 @@ const Carousel = ({ items, itemsPerPage = 4, renderItem }) => {
         onScroll={handleScroll}
       >
         {pages.map((page, pageIndex) => (
-          <div key={pageIndex} className={styles.carouselPage}>
+          <div
+            key={pageIndex}
+            className={styles.carouselPage}
+            style={{ gridTemplateColumns: `repeat(${itemsPerPage}, minmax(0, 1fr))` }}
+          >
             {page.map((item, index) => renderItem(item, index))}
           </div>
         ))}

@@ -47,8 +47,8 @@ const EliminarCargo = ({ isOpen, onClose, cargoSeleccionado, onEliminar }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar Cargo"
-            mensaje={`¿Estás seguro de que deseas eliminar el cargo ${cargoSeleccionado?.name || cargoSeleccionado?.nombre}?`}
-            detalle="Esta acción es irreversible y no podrás recuperar la información de este cargo una vez eliminada."
+            mensaje={`¿Eliminar el cargo ${cargoSeleccionado?.name || cargoSeleccionado?.nombre}?`}
+            detalle="Esta acción no se puede deshacer."
             confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}

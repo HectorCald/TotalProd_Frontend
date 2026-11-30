@@ -50,8 +50,9 @@ const EliminarRegistro = ({ isOpen, onClose, registro, onEliminar }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar Registro"
-            mensaje={`¿Estás seguro que deseas eliminar el registro de producción del lote ${registro?.lote}? Esta acción no se puede deshacer.`}
-            confirmText="Sí, eliminar"
+            mensaje={`¿Eliminar el registro del lote ${registro?.lote}?`}
+            detalle="Esta acción no se puede deshacer."
+            confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}
             loading={loading}
@@ -60,8 +61,7 @@ const EliminarRegistro = ({ isOpen, onClose, registro, onEliminar }) => {
         >
             <Mensaje
                 type="error"
-                title="Atención"
-                message={`Al eliminar el registro de producción se devolverá el peso total de la materia prima de la receta del producto según terminados hayan (${terminados}).`}
+                message={`Se devolverá la materia prima de la receta según los ${terminados} terminados.`}
             />
         </ModalCentro>
     );

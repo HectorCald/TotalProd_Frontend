@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { BoxIcon } from 'boxicons-react';
 import ModalLateral from '../../../../components/common/modals/ModalLateral';
 import Input from '../../../../components/common/inputs/Input';
+import inputStyles from '../../../../components/common/inputs/Input.module.css';
 import Boton from '../../../../components/common/botones/Boton';
 import { useToast } from '../../../../context/ToastContext';
 import { useLayout } from '../../../../context/LayoutContext';
@@ -15,7 +17,8 @@ const AgregarEditarProveedor = ({ isOpen, onClose, proveedorSeleccionado, onGuar
     const [formData, setFormData] = useState({
         name: '',
         phone: '',
-        description: ''
+        description: '',
+        calification: 1
     });
 
     // Limpiar o llenar campos cuando se abre/cierra el modal o cambia el proveedor
@@ -26,13 +29,17 @@ const AgregarEditarProveedor = ({ isOpen, onClose, proveedorSeleccionado, onGuar
                 setFormData({
                     name: proveedorSeleccionado.name || '',
                     phone: proveedorSeleccionado.phone || '',
-                    description: proveedorSeleccionado.description || ''
+                    description: proveedorSeleccionado.description || '',
+                    calification: proveedorSeleccionado.calification !== undefined && proveedorSeleccionado.calification !== null
+                        ? Math.max(0, Math.min(5, Math.round(Number(proveedorSeleccionado.calification) || 0)))
+                        : 1
                 });
             } else {
                 setFormData({
                     name: '',
                     phone: '',
-                    description: ''
+                    description: '',
+                    calification: 1
                 });
             }
         }
@@ -49,7 +56,8 @@ const AgregarEditarProveedor = ({ isOpen, onClose, proveedorSeleccionado, onGuar
         const datosParaEnviar = {
             name: formData.name,
             phone: formData.phone,
-            description: formData.description
+            description: formData.description,
+            calification: Math.max(0, Math.min(5, Math.round(Number(formData.calification) || 0)))
         };
 
         setLoading(true);
@@ -189,6 +197,58 @@ const AgregarEditarProveedor = ({ isOpen, onClose, proveedorSeleccionado, onGuar
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 readOnly={loading}
             />
+            <div className={inputStyles.root}>
+                <label className={inputStyles.label}>CALIFICACIÓN</label>
+                <div
+                    className={inputStyles.input}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        opacity: loading ? 0.6 : 1
+                    }}
+                >
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        {[1, 2, 3, 4, 5].map((starValue) => {
+                            const isFilled = starValue <= formData.calification;
+                            return (
+                                <button
+                                    key={starValue}
+                                    type="button"
+                                    disabled={loading}
+                                    onClick={() => {
+                                        if (loading) return;
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            calification: prev.calification === starValue ? 0 : starValue
+                                        }));
+                                    }}
+                                    style={{
+                                        border: 'none',
+                                        background: 'transparent',
+                                        padding: 0,
+                                        cursor: loading ? 'not-allowed' : 'pointer',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        lineHeight: 1
+                                    }}
+                                    aria-label={`Calificar con ${starValue} estrellas`}
+                                >
+                                    <BoxIcon
+                                        name="star"
+                                        solid={isFilled}
+                                        size={20}
+                                        color={isFilled ? 'var(--warning-color, #fb8713)' : '#cbd5e1'}
+                                    />
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--tertiary-color, #888)' }}>
+                        {formData.calification} / 5
+                    </span>
+                </div>
+            </div>
         </ModalLateral>
     );
 };

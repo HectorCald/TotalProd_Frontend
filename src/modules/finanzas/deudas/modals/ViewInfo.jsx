@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Boton from '../../../../components/common/botones/Boton';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
-import InfoCard from '../../../../components/common/information/InfoCard';
+import ReceiptView from '../../../../components/views/ReceiptView';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import useFormatNumber from '../../../../hooks/useFormatNumber';
 import useFechaLiteral from '../../../../hooks/useFechaLiteral';
@@ -11,9 +8,8 @@ import deudasService from '../../../../services/deudasService';
 import RegisterBlock from '../../../../components/common/widgets/RegisterBlock';
 import AgregarPagoParcial from './AgregarPagoParcial';
 import movimientosAlmacenService from '../../../../services/movimientosAlmacenService';
-import ViewInfoMovimiento from '../../../registros-pedidos/movimientos/modals/ViewInfo';
+import ViewInfoMovimiento from '../../../registros-pedidos/movimientos/modals-alm/ViewInfo';
 import EliminarDeuda from './EliminarDeuda';
-
 
 const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onEliminar }) => {
     const { formatPrice } = useFormatNumber();
@@ -77,7 +73,7 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
         try {
             const response = await deudasService.deletePagoParcial(deuda.id, pagoId);
             if (response.success) {
-                setPagos(prev => prev.filter(p => p.id !== pagoId));
+                setPagos((prev) => prev.filter((p) => p.id !== pagoId));
                 if (onDeudaActualizada && response.data) {
                     onDeudaActualizada(response.data);
                 }
@@ -98,7 +94,7 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
             onDeudaActualizada(data.deuda);
         }
         if (data?.pago) {
-            setPagos(prev => {
+            setPagos((prev) => {
                 const updated = [...prev, data.pago];
                 return updated.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
             });
@@ -114,101 +110,102 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
     if (!deuda) return null;
 
     const totalPagado = Math.max(0, (parseFloat(deuda.monto_total) || 0) - (parseFloat(deuda.saldo_pendiente) || 0));
+    const estadoLower = (deuda.estado || '').toLowerCase();
+    const statusType = estadoLower.startsWith('pagad') ? 'success' : estadoLower.startsWith('vencid') ? 'error' : 'warning';
+    const statusText = deuda.estado ? (deuda.estado.charAt(0).toUpperCase() + deuda.estado.slice(1)) : 'Pendiente';
+    const heroIcon = statusType === 'success' ? 'check' : statusType === 'error' ? 'x' : 'time-five';
+
+    const detailsContent = (
+        <>
+            <ColumnInfo
+                title="Detalles"
+                noScroll={true}
+                items={[
+                    deuda.cliente && {
+                        clave: 'Cliente',
+                        valor: deuda.cliente.name || 'Cliente'
+                    },
+                    deuda.observaciones && {
+                        clave: 'Observaciones',
+                        valor: deuda.observaciones
+                    }
+                ].filter(Boolean)}
+            />
+            <ColumnInfo
+                title="Finanzas"
+                noScroll={true}
+                items={[
+                    { clave: 'Monto Total', valor: `Bs. ${formatPrice(deuda.monto_total)}` },
+                    { clave: 'Total Pagado', valor: `Bs. ${formatPrice(totalPagado)}` }
+                ]}
+                finance={true}
+                financeLabel="Saldo Pendiente:"
+                financeTotal={`Bs. ${formatPrice(deuda.saldo_pendiente)}`}
+            />
+            <RegisterBlock
+                title="Historial de Pagos"
+                items={pagos}
+                loading={loadingPagos}
+                onDelete={handleEliminarPago}
+                deletingId={deletingPagoId}
+            />
+        </>
+    );
+
+    const menuOptions = [
+        deuda.movimiento_salida_id && {
+            label: 'Ver Movimiento',
+            icon: 'file',
+            disabled: loadingMovimiento,
+            onClick: handleVerMovimiento
+        },
+        {
+            label: 'Editar',
+            icon: 'edit',
+            onClick: () => {
+                if (onEdit) onEdit(deuda);
+            }
+        },
+        {
+            label: 'Eliminar',
+            icon: 'trash',
+            onClick: () => setIsEliminarOpen(true)
+        }
+    ].filter(Boolean);
 
     return (
         <>
-            <ModalCentro
+            <ReceiptView
                 isOpen={isOpen && !isViewMovimientoOpen && !isEliminarOpen}
                 onClose={onClose}
-                title=""
-                confirmText="Editar"
-                onConfirm={() => {
-                    if (onEdit) onEdit(deuda);
-                }}
-                hideFooter={true}
-            >
-                    <InfoCard
-                        title={deuda.concepto || 'Sin concepto'}
-                        subtitle={fechaDeudaLiteral}
-                        description={deuda.observaciones || ''}
-                        statusDot={(deuda.estado || '').toLowerCase().startsWith('pagad') ? 'success' : (deuda.estado || '').toLowerCase().startsWith('vencid') ? 'error' : 'warning'}
-                        icon="credit-card"
-                        customBlock={
-                            <>
-                                <ColumnInfo 
-                                    items={[
-                                        deuda.cliente && { 
-                                            icon: 'user', 
-                                            text: deuda.cliente.name || 'Cliente' 
-                                        }
-                                    ].filter(Boolean)} 
-                                />
-                                {fechaVencimientoLiteral && (
-                                    <ColumnInfo 
-                                        title="Detalles"
-                                        items={[
-                                            { clave: 'Vencimiento', valor: fechaVencimientoLiteral }
-                                        ]}
-                                    />
-                                )}
-                                <ColumnInfo 
-                                    title="Finanzas"
-                                    items={[
-                                        { clave: 'Monto Total', valor: `Bs. ${formatPrice(deuda.monto_total)}` },
-                                        { clave: 'Total Pagado', valor: `Bs. ${formatPrice(totalPagado)}` }
-                                    ]}
-                                    finance={true}
-                                    financeLabel="Saldo Pendiente:"
-                                    financeTotal={`Bs. ${formatPrice(deuda.saldo_pendiente)}`}
-                                />
-                                <RegisterBlock
-                                    title="Historial de Pagos"
-                                    items={pagos}
-                                    loading={loadingPagos}
-                                    onDelete={handleEliminarPago}
-                                    deletingId={deletingPagoId}
-                                />
-                            </>
-                        }
-                        actionButton={
-                            <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
-                                <Boton
-                                    label="Nuevo pago"
-                                    iconName="plus"
-                                    className="btn-primary"
-                                    style={{ flex: 1 }}
-                                    onClick={() => setIsAgregarOpen(true)}
-                                    disabled={parseFloat(deuda.saldo_pendiente) <= 0}
-                                />
-                                {deuda.movimiento_salida_id && (
-                                    <BotonIcon
-                                        iconName="file"
-                                        className="btn-primary"
-                                        onClick={handleVerMovimiento}
-                                        loading={loadingMovimiento}
-                                        disabled={loadingMovimiento}
-                                        tooltip="Movimiento de Salida"
-                                    />
-                                )}
-                                <BotonIcon
-                                    iconName="edit"
-                                    className="btn-primary"
-                                    tooltip="Editar Deuda"
-                                    onClick={() => {
-                                        if (onEdit) onEdit(deuda);
-                                    }}
-                                />
-                                <BotonIcon
-                                    iconName="trash"
-                                    className="btn-error"
-                                    tooltipAlign="end"
-                                    tooltip="Eliminar Deuda"
-                                    onClick={() => setIsEliminarOpen(true)}
-                                />
-                            </div>
-                        }
-                    />
-            </ModalCentro>
+                width="420px"
+                receipt={true}
+                statusText={statusText}
+                statusType={statusType}
+                icon={heroIcon}
+                title={deuda.concepto || 'Sin concepto'}
+                subtitle={fechaDeudaLiteral}
+                totalLabel="SALDO PENDIENTE"
+                totalValue={`Bs. ${formatPrice(deuda.saldo_pendiente)}`}
+                badgeLabel={deuda.cliente?.name || 'Deuda'}
+                badgeIcon={deuda.cliente ? 'user' : 'credit-card'}
+                receiptIdLabel={fechaVencimientoLiteral ? 'Vencimiento' : undefined}
+                receiptId={fechaVencimientoLiteral || undefined}
+                copyable={false}
+                detailsTitle="Ver desglose y pagos"
+                detailsIcon="info-circle"
+                detailsContent={detailsContent}
+                primaryButtonLabel="NUEVO PAGO"
+                primaryButtonIcon="plus"
+                onPrimaryClick={() => setIsAgregarOpen(true)}
+                primaryButtonDisabled={parseFloat(deuda.saldo_pendiente) <= 0}
+                downloadIcon={null}
+                menuIcon="dots-vertical-rounded"
+                menuOptions={menuOptions}
+                menuPosition="top"
+                menuAlign="end"
+                menuLoading={loadingMovimiento}
+            />
 
             {isAgregarOpen && (
                 <AgregarPagoParcial
@@ -225,7 +222,7 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
                     onClose={() => setIsViewMovimientoOpen(false)}
                     movimiento={selectedMovimiento}
                     onActualizar={(updatedMovimiento) => {
-                        setSelectedMovimiento(prev => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
+                        setSelectedMovimiento((prev) => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
                     }}
                     onAnular={() => {
                         setIsViewMovimientoOpen(false);

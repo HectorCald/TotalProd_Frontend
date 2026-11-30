@@ -36,7 +36,7 @@ const EliminarRegla = ({ isOpen, onClose, regla, onReglaEliminada }) => {
             isOpen={isOpen}
             onClose={onClose}
             title="Eliminar Regla"
-            confirmText="Sí, eliminar"
+            confirmText="Eliminar"
             cancelText="Cancelar"
             onConfirm={handleConfirm}
             onCancel={onClose}
@@ -46,7 +46,7 @@ const EliminarRegla = ({ isOpen, onClose, regla, onReglaEliminada }) => {
         >
             <div style={{ padding: '20px', textAlign: 'center' }}>
                 <p style={{ margin: 0, fontSize: '15px', color: 'var(--text-color)' }}>
-                    ¿Estás seguro que deseas eliminar esta regla? Esta acción es irreversible.
+                    ¿Eliminar esta regla? Esta acción no se puede deshacer.
                 </p>
             </div>
         </ModalCentro>

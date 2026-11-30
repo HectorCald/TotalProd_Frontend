@@ -58,8 +58,9 @@ const AnularVerificacion = ({ isOpen, onClose, registro, onAnular }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Anular Verificación"
-            mensaje="¿Estás seguro que deseas anular la verificación de este registro? Esta acción no se puede deshacer."
-            confirmText="Sí, Anular"
+            mensaje="¿Anular la verificación de este registro?"
+            detalle="Esta acción no se puede deshacer."
+            confirmText="Anular"
             confirmColorClass="btn-warning"
             onConfirm={handleConfirm}
             loading={loading}
@@ -68,10 +69,9 @@ const AnularVerificacion = ({ isOpen, onClose, registro, onAnular }) => {
         >
             <Mensaje
                 type="error"
-                title="Atención"
                 message={diferencia !== 0 
-                    ? `Al anular la verificación se regresará o restará la materia prima de la receta según el monto verificado. Si terminados es ${terminados} y se verificó ${cantidadVerificada}, se ajustará la materia prima por la diferencia de ${Math.abs(diferencia)}.`
-                    : `Al anular la verificación, el estado regresará a pendiente.`
+                    ? `Se ajustará la materia prima de la receta por la diferencia de ${Math.abs(diferencia)} (terminados: ${terminados}, verificado: ${cantidadVerificada}).`
+                    : `El estado volverá a pendiente.`
                 }
             />
         </ModalCentro>

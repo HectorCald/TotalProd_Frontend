@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import useFormatNumber from '../../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../../hooks/useFormatNumberPrice';
 import ModalCentro from '../../../../../components/common/modals/ModalCentro';
@@ -10,6 +10,7 @@ import InputFecha from '../../../../../components/common/inputs/InputFecha';
 import { getFullTimestamp } from '../../../../../utils/dateUtils';
 import cotizacionesService from '../../../../../services/cotizacionesService';
 import { useToast } from '../../../../../context/ToastContext';
+import { applyClienteDiscount } from './clienteDiscountHelper';
 
 const ConfirmacionCotizacion = ({ isOpen, onClose, totalBase, canasta, precioSeleccionado, vaciarCanasta, modoAgrupacion, cotizacionDefaults, onSuccess }) => {
   const { showSuccess, showDanger } = useToast();
@@ -37,6 +38,7 @@ const ConfirmacionCotizacion = ({ isOpen, onClose, totalBase, canasta, precioSel
   const [esPorcentaje, setEsPorcentaje] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const clienteSelectionSeqRef = useRef(0);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -175,7 +177,18 @@ const ConfirmacionCotizacion = ({ isOpen, onClose, totalBase, canasta, precioSel
         />
         <SelectCliente 
           value={cliente}
-          onChange={(val) => { setCliente(val); setErrors(prev => ({ ...prev, cliente: false })); }}
+          onChange={(val, selectedClient) => {
+            setCliente(val);
+            setErrors(prev => ({ ...prev, cliente: false }));
+            const seq = ++clienteSelectionSeqRef.current;
+            applyClienteDiscount({
+              clienteId: val,
+              selectedClient,
+              setDescuento,
+              setEsPorcentaje,
+              isStale: () => clienteSelectionSeqRef.current !== seq
+            });
+          }}
           required={true}
           error={errors.cliente}
           fetchTrigger={isOpen}

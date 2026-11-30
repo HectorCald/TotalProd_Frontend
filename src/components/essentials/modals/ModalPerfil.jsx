@@ -419,7 +419,7 @@ const ModalPerfil = ({ isOpen, onClose }) => {
           {renderUbicacionSwitch('emp')}
           <Boton 
             label="Organigrama"
-            className="btn-cancel"
+            className="btn-input"
             iconName="sitemap"
             onClick={() => {
               onClose();
@@ -428,7 +428,7 @@ const ModalPerfil = ({ isOpen, onClose }) => {
           />
           <Boton 
             label="Detalles de la versión"
-            className="btn-cancel"
+            className="btn-input"
             iconName="info-circle"
             onClick={() => setIsVersionDetailsOpen(true)}
           />
@@ -446,8 +446,9 @@ const ModalPerfil = ({ isOpen, onClose }) => {
 
   const renderUserContent = () => {
     return (
-      <div style={{ paddingBottom: '20px' }}>
-        <Accordion title="Detalles de la cuenta">
+      <div style={{ paddingBottom: '20px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+        {renderUbicacionSwitch('user')}
+        <Accordion title="Detalles de la cuenta" variant="input">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <h3 style={{ marginBlock: '5px', fontSize: '12px', color: 'var(--black-color)' }}>INFORMACIÓN DEL USUARIO</h3>
             <Input 
@@ -498,31 +499,28 @@ const ModalPerfil = ({ isOpen, onClose }) => {
             />
           </div>
         </Accordion>
-        <div style={{ marginTop: '15px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-          {renderUbicacionSwitch('user')}
-          <Boton 
-            label="Organigrama"
-            className="btn-cancel"
-            iconName="sitemap"
-            onClick={() => {
-              onClose();
-              navigate('/recursos-humanos/organigrama', { state: { fromPerfilModal: true, readOnly: true } });
-            }}
-          />
-          <Boton 
-            label="Detalles de la versión"
-            className="btn-cancel"
-            iconName="info-circle"
-            onClick={() => setIsVersionDetailsOpen(true)}
-          />
-          <Link 
-            text="Términos y Condiciones" 
-            iconEnd="right-arrow-alt" 
-            onClick={() => showDanger(null, 'Los términos y condiciones no están disponibles por el momento')} 
-            align="center"
-          />
-          <p style={{ fontSize: '11px', color: '#a0aec0', textAlign: 'center', margin: '0' }}>Versión {currentVersion}</p>
-        </div>
+        <Boton 
+          label="Organigrama"
+          className="btn-input"
+          iconName="sitemap"
+          onClick={() => {
+            onClose();
+            navigate('/recursos-humanos/organigrama', { state: { fromPerfilModal: true, readOnly: true } });
+          }}
+        />
+        <Boton 
+          label="Detalles de la versión"
+          className="btn-input"
+          iconName="info-circle"
+          onClick={() => setIsVersionDetailsOpen(true)}
+        />
+        <Link 
+          text="Términos y Condiciones" 
+          iconEnd="right-arrow-alt" 
+          onClick={() => showDanger(null, 'Los términos y condiciones no están disponibles por el momento')} 
+          align="center"
+        />
+        <p style={{ fontSize: '11px', color: '#a0aec0', textAlign: 'center', margin: '0' }}>Versión {currentVersion}</p>
       </div>
     );
   };
@@ -590,10 +588,10 @@ const ModalPerfil = ({ isOpen, onClose }) => {
                 <img 
                   src={currentLogo} 
                   alt="Logo" 
-                  style={{ width: '100%', height: '100%', borderRadius: '12px', objectFit: 'cover', border: '1px solid var(--primary-color)' }} 
+                  style={{ width: '100%', height: '100%', borderRadius: '12px', objectFit: 'cover' }} 
                 />
               ) : (
-                <div style={{ width: '100%', height: '100%', borderRadius: '12px', backgroundColor: 'var(--primary-color-light, #e6f0fa)', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--primary-color)' }}>
+                <div style={{ width: '100%', height: '100%', borderRadius: '12px', backgroundColor: 'var(--primary-color-light, #e6f0fa)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <i className='bx bxs-building' style={{ color: 'var(--primary-color, #3182ce)', fontSize: '44px' }}></i>
                 </div>
               )}

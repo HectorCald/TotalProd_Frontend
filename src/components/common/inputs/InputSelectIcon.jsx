@@ -19,8 +19,18 @@ const InputSelectIcon = ({ label, options, value, onChange }) => {
             } : {}}
             onClick={() => onChange(option.value)}
           >
+            {option.badge && (
+              <span className={styles.optionBadge}>
+                {option.badge}
+              </span>
+            )}
             <BoxIcon name={option.icon} className={styles.selectIcon} type={option.iconType || 'regular'} />
-            <span className={styles.optionLabel}>{option.label}</span>
+            <div className={styles.optionText}>
+              <span className={styles.optionLabel}>{option.label}</span>
+              {option.description && (
+                <span className={styles.optionDescription}>{option.description}</span>
+              )}
+            </div>
           </button>
         ))}
       </div>

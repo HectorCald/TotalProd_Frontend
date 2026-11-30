@@ -225,7 +225,7 @@ function InputSearch({
               placeholder={placeholder}
               disabled={disabled}
               autoComplete="off"
-              className={`${styles.input} ${error ? styles.inputError : ''} ${isOpen && !error ? styles.inputOpen : ''}`}
+              className={`${styles.input} ${(!error && value && !disabled) || error ? styles.inputWithClear : ''} ${error ? styles.inputError : ''} ${isOpen && !error ? styles.inputOpen : ''}`}
             />
             {error && (
               <span className={styles.errorIcon} aria-hidden>

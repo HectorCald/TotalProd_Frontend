@@ -240,18 +240,20 @@ const Pedidos = () => {
       header: 'Fecha',
       accessor: 'fecha',
       width: '15%',
-      render: (row) => <LiteralDateCell dateStr={row.fecha || row.created_at} />
+      render: (row) => <LiteralDateCell dateStr={row.fecha || row.created_at} />,
+      isMobileSubtitle: true,
+      mobileRender: (row) => (
+        <>
+          Nº {row.numero_pedido || '--'} • <LiteralDateCell dateStr={row.fecha || row.created_at} abbreviate={true} />
+        </>
+      )
     },
     {
       header: 'Total',
       accessor: 'total_formateado',
       width: '15%',
-      isMobileSubtitle: true,
-      mobileRender: (row) => (
-        <>
-          Nº {row.numero_pedido || '--'} • Bs. {row.total_formateado} • <LiteralDateCell dateStr={row.fecha || row.created_at} abbreviate={true} />
-        </>
-      )
+      isMobileRight: true,
+      mobileRender: (row) => `Bs. ${row.total_formateado}`
     },
     {
       header: 'Observaciones',

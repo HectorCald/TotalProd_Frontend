@@ -45,8 +45,8 @@ const EliminarCliente = ({ isOpen, onClose, clienteSeleccionado, onEliminar }) =
             isOpen={isOpen}
             onClose={handleClose}
             title="Eliminar cliente"
-            mensaje={`¿Estás seguro de que deseas eliminar a ${clienteSeleccionado?.name}?`}
-            detalle="Esta acción es irreversible y no podrás recuperar la información de este cliente una vez eliminada."
+            mensaje={`¿Eliminar a ${clienteSeleccionado?.name}?`}
+            detalle="Esta acción no se puede deshacer."
             confirmText="Eliminar"
             confirmColorClass="btn-error"
             onConfirm={handleConfirm}

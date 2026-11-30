@@ -1,36 +1,83 @@
 .container {
-    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
 }
 
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+}
+
 .title {
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--secondary-color);
-    margin-bottom: 10px;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.05em;
+}
+
+.count {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    background-color: #f1f5f9;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
 }
 
 .list {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
     overflow-y: auto;
 }
 
 .item {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 12px;
-    border-radius: 8px;
-    background-color: rgba(0, 0, 0, 0.02);
-    border: 1px solid var(--quaternary-color);
-    margin-bottom: 10px;
+    gap: 12px;
+    padding: 11px 13px;
+    border-bottom: 1px solid #f1f5f9;
+    background-color: transparent;
+    transition: background-color 0.18s ease;
+}
+
+.item:last-child {
+    border-bottom: none;
+}
+
+.item:hover {
+    background-color: #f8fafc;
+}
+
+.itemIconWrap {
+    width: 22px;
+    height: 22px;
+    background-color: transparent;
+    color: var(--primary-color, #2dbea1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.itemIcon {
+    width: 19px !important;
+    height: 19px !important;
+    font-size: 19px !important;
 }
 
 .itemContent {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     flex: 1;
     min-width: 0;
 }
@@ -38,46 +85,70 @@
 .itemHeader {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
 }
 
 .itemAmount {
-    font-weight: 600;
-    color: var(--dark-color);
+    font-size: 13.5px;
+    font-weight: 650;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
 }
 
 .itemDate {
-    font-size: 12.5px;
-    color: var(--secondary-color);
-    font-weight: 500;
+    font-size: 11.5px;
+    font-weight: 450;
+    color: #64748b;
+    line-height: 1.35;
 }
 
 .itemDetail {
-    font-size: 12.5px;
-    color: var(--tertiary-color);
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     word-break: break-word;
+    margin-top: 1px;
 }
 
 .deleteButton {
-    background: none;
+    background: transparent;
     border: none;
     cursor: pointer;
-    color: var(--error-color, #e53935);
-    padding: 8px;
-    border-radius: 50%;
-    display: flex;
+    color: #94a3b8;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.15s;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
     flex-shrink: 0;
+    padding: 0;
 }
 
 .deleteButton:hover:not(:disabled) {
-    background-color: rgba(229, 57, 53, 0.08);
+    background-color: rgba(239, 68, 68, 0.1);
+    color: var(--error-color, #ef4444);
+}
+
+.deleteButton:active:not(:disabled) {
+    transform: scale(0.92);
 }
 
 .deleteButton:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+}
+
+.deleteIcon {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 16px !important;
 }

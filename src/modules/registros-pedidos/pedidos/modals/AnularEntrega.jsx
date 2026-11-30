@@ -110,16 +110,16 @@ const AnularEntrega = ({ isOpen, setIsOpen, pedido, isAcopio, onAnulado }) => {
             isOpen={isOpen}
             onClose={handleClose}
             title="Cancelar Entrega"
-            mensaje="¿Estás seguro que deseas cancelar la entrega de este pedido? Esta acción no se puede deshacer."
+            mensaje="¿Cancelar la entrega de este pedido?"
             detalle={
                 <div style={{ marginTop: '10px', width: '100%' }}>
                     <Mensaje 
                         type="warning" 
-                        message="Al anular se regresarán los productos que se entregaron al almacén general y se eliminará el movimiento de salida." 
+                        message="Se devolverán los productos al almacén general y se eliminará el movimiento de salida." 
                     />
                 </div>
             }
-            confirmText="Sí, cancelar"
+            confirmText="Cancelar entrega"
             confirmColorClass="btn-warning"
             onConfirm={handleConfirm}
             loading={loading}

@@ -29,18 +29,19 @@
   width: 100%;
   box-sizing: border-box;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 12px !important;
   line-height: 1.4;
   color: var(--dark-color);
-  background: none;
-  border: 1px solid var(--quaternary-color);
+  background: rgb(249, 249, 249);
+  border: 2px solid rgb(244, 243, 243);
   border-radius: 5px;
   height: 40px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
   text-align: left;
   font-family: inherit;
   appearance: none;
+  text-overflow: ellipsis;
 }
 
 .inputError,
@@ -72,7 +73,23 @@
 }
 
 .inputWrapWithIcon .input {
-  padding-right: 36px;
+  padding-right: 38px;
+}
+
+.inputSuffix {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--secondary-color);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
 }
 
 .togglePassword {
@@ -92,9 +109,11 @@
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.togglePassword:hover {
-  color: var(--white-color, #1a1a1a);
-  background: rgba(255, 255, 255, 0.08);
+@media (hover: hover) and (min-width: 1024px) {
+  .togglePassword:hover {
+    color: var(--white-color, #1a1a1a);
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 .togglePassword .icon {
@@ -110,9 +129,10 @@
   color: var(--tertiary-color);
 }
 
-.input:focus {
+.input:focus,
+.input:focus-within {
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 2px var(--primary-color-light)
+  background-color: transparent;
 }
 
 .input:disabled {
@@ -213,7 +233,7 @@
 }
 
 .inputWithClear {
-  padding-right: 34px !important;
+  padding-right: 38px !important;
 }
 
 .value {
@@ -266,15 +286,17 @@
   line-height: 1;
 }
 
-.clearBtn:hover {
-  background-color: rgba(229, 57, 53, 0.08);
-}
+@media (hover: hover) and (min-width: 1024px) {
+  .clearBtn:hover {
+    background-color: rgba(229, 57, 53, 0.08);
+  }
 
-.clearBtn:hover .icon,
-.clearBtn:hover .arrowIcon,
-.clearBtn:hover svg {
-  color: #e53935 !important;
-  fill: #e53935 !important;
+  .clearBtn:hover .icon,
+  .clearBtn:hover .arrowIcon,
+  .clearBtn:hover svg {
+    color: #e53935 !important;
+    fill: #e53935 !important;
+  }
 }
 
 .arrowIcon {
@@ -344,6 +366,11 @@
   width: 100%;
 }
 
+.inputActionContainer .inputWrap {
+  flex: 1;
+  min-width: 0;
+}
+
 /* =========================================
    InputSelectIcon.jsx
    ========================================= */
@@ -360,6 +387,7 @@
 }
 
 .optionBtn {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -375,18 +403,48 @@
   color: #64748b;
 }
 
-.optionBtn:hover {
-  border-color: #cbd5e1;
-  background-color: #f8fafc;
+.optionBadge {
+  position: absolute;
+  top: -7px;
+  right: 8px;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  font-size: 7px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
-.optionBtn.selected {
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+@media (hover: hover) and (min-width: 1024px) {
+  .optionBtn:hover {
+    border-color: #cbd5e1;
+    background-color: #f8fafc;
+  }
+}
+
+
+.optionText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
 
 .optionLabel {
   font-size: 12px;
   font-weight: 600;
+}
+
+.optionDescription {
+  font-size: 10px;
+  font-weight: 400;
+  color: #64748b;
+  line-height: 1.2;
+  text-align: center;
 }
 
 .selectIcon {
@@ -400,16 +458,19 @@
    ========================================= */
 .switchRoot {
   width: 100%;
+  box-sizing: border-box;
   position: relative;
-  border: 1px solid var(--quaternary-color, #e2e8f0);
+  background: rgb(249, 249, 249);
+  border: 2px solid rgb(244, 243, 243);
   border-radius: 8px;
-  background-color: var(--white-color, #ffffff);
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.switchRoot:hover {
-  border-color: var(--primary-color);
-  background-color: rgba(0, 0, 0, 0.01);
+@media (hover: hover) and (min-width: 1024px) {
+  .switchRoot:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(0, 0, 0, 0.01);
+  }
 }
 
 .switchContainer {
@@ -425,11 +486,17 @@
 
 .switchIcon {
   font-size: 18px !important;
-  color: var(--primary-color, #3182ce) !important;
+  color: var(--secondary-color) !important;
+  fill: currentColor !important;
+  transition: color 0.2s ease;
+}
+
+.checked .switchIcon {
+  color: var(--primary-color) !important;
 }
 
 .checked {
-  background-color: rgba(49, 130, 206, 0.02);
+  background: rgb(249, 249, 249);
 }
 
 .disabled,
@@ -443,10 +510,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background-color: var(--primary-color-light, rgba(49, 130, 206, 0.1));
   flex-shrink: 0;
 }
 
@@ -552,9 +615,11 @@
   box-sizing: border-box;
 }
 
-.box:hover {
-  border-color: var(--tertiary-color, #cbd5e1);
-  background-color: rgba(0, 0, 0, 0.01);
+@media (hover: hover) and (min-width: 1024px) {
+  .box:hover {
+    border-color: var(--tertiary-color, #cbd5e1);
+    background-color: rgba(0, 0, 0, 0.01);
+  }
 }
 
 .boxSelected {

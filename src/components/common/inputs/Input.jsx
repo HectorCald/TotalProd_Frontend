@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useLayoutEffect } from 'react';
 import { BoxIcon } from 'boxicons-react';
 import styles from './Input.module.css';
 
@@ -29,6 +29,7 @@ const Input = ({
   onClearError,
   readOnly,
   isSearch = false,   // ← nuevo: muestra X para limpiar cuando hay valor
+  suffix,             // ← nuevo: texto fijo a la derecha (ej: .pdf)
   inputRef: externalRef,
   ...rest
 }) => {
@@ -39,8 +40,20 @@ const Input = ({
   const isTel = t === 'tel';
   const [showPassword, setShowPassword] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [suffixWidth, setSuffixWidth] = useState(0);
   const internalRef = useRef(null);
+  const suffixRef = useRef(null);
   const ref = externalRef || internalRef;
+
+  const hasSuffix = !isTextarea && suffix !== undefined && suffix !== null && suffix !== '';
+
+  useLayoutEffect(() => {
+    if (hasSuffix && suffixRef.current) {
+      setSuffixWidth(suffixRef.current.offsetWidth + 16);
+    } else {
+      setSuffixWidth(0);
+    }
+  }, [hasSuffix, suffix]);
 
   const handleInputChange = (e) => {
     if (isNumber) {
@@ -108,6 +121,7 @@ const Input = ({
             onChange={readOnly ? undefined : handleInputChange}
             placeholder={placeholder}
             className={`${styles.input} ${errorClass}`}
+            style={hasSuffix && suffixWidth ? { paddingRight: suffixWidth } : undefined}
             onWheel={isNumber ? (e) => e.target.blur() : undefined}
             onFocus={readOnly ? (e) => e.target.blur() : () => setIsFocused(true)}
             onBlur={isNumber ? () => setIsFocused(false) : undefined}
@@ -116,6 +130,12 @@ const Input = ({
             tabIndex={readOnly ? -1 : undefined}
             {...rest}
           />
+        )}
+
+        {hasSuffix && (
+          <span ref={suffixRef} className={styles.inputSuffix}>
+            {suffix}
+          </span>
         )}
 
         {/* Botón X: buscar con valor */}

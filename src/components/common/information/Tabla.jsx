@@ -220,7 +220,7 @@ const Tabla = ({
                     <div style={{ display: 'flex', gap: '10px' }}>
                         {(onButtonAlternativeClick || onAlternativeButtonClick) && (
                             <BotonIcon
-                                className="btn-cancel"
+                                className="btn-input"
                                 iconName={alternativeButtonIcon || buttonAlternativeIcon}
                                 onClick={onButtonAlternativeClick || onAlternativeButtonClick}
                             />
@@ -442,12 +442,14 @@ const Tabla = ({
                         sortedData.map((row, idx) => {
                             const rowKey = row.id || `row-${idx}`;
                             const mainCol = columns.find(c => c.isMobileMain) || columns.find(c => c.hasIcon) || columns[0];
+                            const rightCol = columns.find(c => c.isMobileRight);
                             const statusCol = columns.find(c => c.isMobileStatus) || columns.find(c => c.hasStatusDot || c.hasStatus || c.isBadge);
                             const status2Col = columns.find(c => c.isMobileStatus2);
                             const status3Col = columns.find(c => c.isMobileStatus3);
-                            const subtitleCol = columns.find(c => c.isMobileSubtitle) || columns.find(c => c !== mainCol && c !== statusCol && c !== status2Col && c !== status3Col);
+                            const subtitleCol = columns.find(c => c.isMobileSubtitle) || columns.find(c => c !== mainCol && c !== rightCol && c !== statusCol && c !== status2Col && c !== status3Col);
 
                             const title = mainCol?.mobileRender ? mainCol.mobileRender(row) : (mainCol?.render ? mainCol.render(row) : (row[mainCol?.accessor] || '--'));
+                            const rightTitle = rightCol ? (rightCol.mobileRender ? rightCol.mobileRender(row) : (rightCol.render ? rightCol.render(row) : row[rightCol.accessor])) : '';
                             const status = statusCol ? (statusCol.mobileRender ? statusCol.mobileRender(row) : (statusCol.render ? statusCol.render(row) : row[statusCol.accessor])) : '';
                             const statusType = statusCol && statusCol.statusType ? statusCol.statusType(row) : 'default';
                             
@@ -473,6 +475,7 @@ const Tabla = ({
                                     icon={icon}
                                     iconType={iconType}
                                     title={title}
+                                    rightTitle={rightTitle}
                                     subtitle={subtitle}
                                     status={status}
                                     statusType={statusType}

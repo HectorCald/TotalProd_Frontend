@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import Input from '../../../../components/common/inputs/Input';
-import Mensaje from '../../../../components/common/outputs/Mensaje';
-import personalService from '../../../../services/personalService';
-import UserService from '../../../../services/userService';
+import ModalCentro from '../../../components/common/modals/ModalCentro';
+import Input from '../../../components/common/inputs/Input';
+import Mensaje from '../../../components/common/outputs/Mensaje';
+import personalService from '../../../services/personalService';
+import UserService from '../../../services/userService';
 
 const ContrasenaEmpleado = ({ isOpen, onClose, personalId, email, onLoginSuccess }) => {
     const [password, setPassword] = useState('');

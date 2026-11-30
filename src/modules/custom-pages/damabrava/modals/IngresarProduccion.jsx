@@ -108,9 +108,10 @@ const IngresarProduccion = ({ isOpen, onClose, registro, onIngresar }) => {
     if (!registro && isOpen) return null;
 
     const cantidad = parseInt(cantidadIngreso) || 0;
-    const agrupacion = producto?.grup || 1;
-    const grupos = cantidad > 0 ? Math.floor(cantidad / agrupacion) : 0;
-    const unidadesSueltas = cantidad > 0 ? cantidad % agrupacion : 0;
+    const agrupacion = Number(producto?.grup) || 0;
+    const tieneAgrupacion = agrupacion > 1;
+    const grupos = tieneAgrupacion && cantidad > 0 ? Math.floor(cantidad / agrupacion) : 0;
+    const unidadesSueltas = tieneAgrupacion && cantidad > 0 ? cantidad % agrupacion : 0;
 
     let textoEquivalencia = '';
     if (grupos > 0) textoEquivalencia += `${grupos} grupo${grupos > 1 ? 's' : ''}`;
@@ -151,7 +152,7 @@ const IngresarProduccion = ({ isOpen, onClose, registro, onIngresar }) => {
                     error={errors.cantidad}
                 />
 
-                {cantidadIngreso !== '' && cantidad > 0 && (
+                {tieneAgrupacion && cantidadIngreso !== '' && cantidad > 0 && (
                     <Mensaje
                         type="info"
                         title="Equivalencia"

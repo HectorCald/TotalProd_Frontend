@@ -134,8 +134,8 @@ const InputSelectBox = ({
           <input
             ref={inputRef}
             type="text"
-            className={`${styles.input} ${error ? styles.inputError : ''} ${open ? styles.inputOpen : ''}`}
-            style={{ paddingRight: 36, cursor: isLocked ? 'not-allowed' : 'text', background: 'none' }}
+            className={`${styles.input} ${styles.inputWithClear} ${error ? styles.inputError : ''} ${open ? styles.inputOpen : ''}`}
+            style={{ cursor: isLocked ? 'not-allowed' : 'text' }}
             value={query}
             onChange={handleInputChange}
             onFocus={handleFocus}

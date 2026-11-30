@@ -146,6 +146,48 @@ class movimientosAlmacenService {
     });
   }
 
+  // Obtener los 10 clientes con mayor monto de compra en un rango de fechas (para balance)
+  static async getTopClientesCompradores(filtroFecha = null, estado = 'finalizado') {
+    const params = new URLSearchParams();
+    if (estado) params.append('estado', estado);
+    if (filtroFecha?.inicio) params.append('fecha_inicio', filtroFecha.inicio);
+    if (filtroFecha?.fin) params.append('fecha_fin', filtroFecha.fin);
+    params.append('_t', Date.now().toString());
+
+    const query = params.toString() ? `?${params}` : '';
+
+    return this._request(`/movimientos-almacen/top-clientes-compradores${query}`, { method: 'GET' }, {
+      requireSucuId: true,
+      returnErrorObject: true
+    });
+  }
+
+  // Obtener cantidad y total de ventas agrupadas por mes del año actual
+  static async getVentasAnuales(sucuIdParam = null) {
+    const params = new URLSearchParams({ _t: Date.now().toString() });
+    if (sucuIdParam) params.append('sucu_id', sucuIdParam);
+
+    return this._request(`/movimientos-almacen/ventas-anuales?${params}`, { method: 'GET' }, {
+      requireSucuId: !sucuIdParam,
+      returnErrorObject: true
+    });
+  }
+
+  // Obtener solo totales de ventas (general y por método de pago) para Balance
+  static async getResumenBalance(filtroFecha = null, tipo = 'salida', estado = 'finalizado') {
+    const params = new URLSearchParams();
+    if (tipo) params.append('tipo', tipo);
+    if (estado) params.append('estado', estado);
+    if (filtroFecha?.inicio) params.append('fecha_inicio', filtroFecha.inicio);
+    if (filtroFecha?.fin) params.append('fecha_fin', filtroFecha.fin);
+    params.append('_t', Date.now().toString());
+
+    return this._request(`/movimientos-almacen/resumen-balance?${params}`, { method: 'GET' }, {
+      requireSucuId: true,
+      returnErrorObject: true
+    });
+  }
+
   // Obtener un movimiento específico por ID
   static async getById(id) {
     return this._request(`/movimientos-almacen/${id}`, { method: 'GET' }, {

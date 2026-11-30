@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import ModalCentro from '../../../../components/common/modals/ModalCentro';
-import BotonIcon from '../../../../components/common/botones/BotonIcon';
-import Boton from '../../../../components/common/botones/Boton';
-import InfoCard from '../../../../components/common/information/InfoCard';
+import { BoxIcon } from 'boxicons-react';
+import ReceiptView from '../../../../components/views/ReceiptView';
+import styles from './ViewInfo.module.css';
 import EliminarRegistro from './EliminarRegistro';
 import VerificarRegistro from './VerificarRegistro';
 import AnularVerificacion from './AnularVerificacion';
@@ -12,51 +11,46 @@ import useFechaLiteral from '../../../../hooks/useFechaLiteral';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import NoData from '../../../../components/common/widgets/NoData';
 import movimientosAlmacenService from '../../../../services/movimientosAlmacenService';
-import ViewInfoMovimiento from '../../../registros-pedidos/movimientos/modals/ViewInfo';
+import ViewInfoMovimiento from '../../../registros-pedidos/movimientos/modals-alm/ViewInfo';
 import { useToast } from '../../../../context/ToastContext';
 import personalService from '../../../../services/personalService';
 import reglasProduccionDamabravaService from '../../../../services/reglasProduccionDamabravaService';
 import { seleccionarReglaParaProducto, calcularPagoProcesos } from '../../../../utils/reglasPagoHelper';
 
 const IngresoRow = ({ ingreso, onClick }) => {
-    const literalDate = useFechaLiteral(ingreso.fecha, true, true);
-    
+    const literalDate = useFechaLiteral(ingreso.fecha, false, true);
+    const fechaFormateada = literalDate
+        ? literalDate.replace(', ', ' • ')
+        : (ingreso.fecha ? ingreso.fecha.split('T')[0] : '');
+
     const cantidad = ingreso.productos?.reduce((sum, p) => sum + Number(p.cantidad || 0), 0) || 0;
+    const codigo = ingreso.codigo
+        ? (String(ingreso.codigo).startsWith('#') ? ingreso.codigo : `#${ingreso.codigo}`)
+        : null;
 
     return (
-        <div
+        <button
+            type="button"
+            className={styles.ingresoRow}
             onClick={() => onClick(ingreso)}
-            style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '12px',
-                borderRadius: '8px',
-                backgroundColor: 'rgba(0, 0, 0, 0.02)',
-                border: '1px solid var(--quaternary-color)',
-                marginBottom: '10px',
-                cursor: 'pointer',
-                transition: 'background-color 0.2s'
-            }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.05)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(0, 0, 0, 0.02)'; }}
         >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: '600', color: 'var(--dark-color)' }}>
-                        {`${cantidad} ud. ingresadas`}
-                    </span>
-                    <span style={{ fontSize: '12.5px', color: 'var(--secondary-color)', fontWeight: '500' }}>
-                        • {literalDate || (ingreso.fecha ? ingreso.fecha.split('T')[0] : '')}
-                    </span>
+            <div className={styles.ingresoIconWrap}>
+                <BoxIcon name="package" className={styles.ingresoIcon} />
+            </div>
+            <div className={styles.ingresoBody}>
+                <div className={styles.ingresoTop}>
+                    <span className={styles.ingresoQty}>+{cantidad} ud</span>
+                    {codigo && <span className={styles.ingresoCode}>{codigo}</span>}
                 </div>
+                {fechaFormateada && (
+                    <span className={styles.ingresoDate}>{fechaFormateada}</span>
+                )}
                 {ingreso.observaciones && (
-                    <span style={{ fontSize: '12.5px', color: 'var(--tertiary-color)', wordBreak: 'break-word' }}>
-                        {ingreso.observaciones}
-                    </span>
+                    <span className={styles.ingresoObs}>{ingreso.observaciones}</span>
                 )}
             </div>
-        </div>
+            <BoxIcon name="chevron-right" className={styles.ingresoChevron} />
+        </button>
     );
 };
 
@@ -87,7 +81,7 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
         try {
             const response = await movimientosAlmacenService.getByProduccionDamabrava(registro.id);
             if (response.success) {
-                const activos = (response.data || []).filter(mov => mov.estado !== 'anulado');
+                const activos = (response.data || []).filter((mov) => mov.estado !== 'anulado');
                 const sorted = activos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
                 setIngresos(sorted);
                 setIngresosCargados(true);
@@ -141,6 +135,7 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
     if (!registro) return null;
 
     const fechaLiteral = hookFechaLiteral || (rawFechaStr ? new Date(rawFechaStr).toLocaleDateString() : '');
+    const subtitleFormatted = fechaLiteral ? fechaLiteral.replace(', ', ' • ') : '';
 
     const rawFechaVencimientoStr = registro?.vencimiento || '';
     const formatMesAnio = (v) => {
@@ -153,8 +148,15 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
     };
     const fechaVencimiento = formatMesAnio(rawFechaVencimientoStr);
 
-
-    let title = registro.producto_almacen?.name || 'Sin producto';
+    const title = registro.producto_almacen?.name || 'Sin producto';
+    const responsableNombre = registro.user?.name || registro.personal?.name || '';
+    const procesoLabel = registro.proceso === 'cernido'
+        ? 'Cernido'
+        : registro.proceso === 'seleccionado'
+            ? 'Seleccionado'
+            : registro.proceso === 'ninguno'
+                ? 'Ninguno'
+                : (registro.proceso || '--');
 
     const handleRegistroEliminado = (id) => {
         setIsEliminarOpen(false);
@@ -251,214 +253,233 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
         }
     };
 
+    const statusType = estadoReal === 'pendiente' ? 'error' : estadoReal === 'verificado' ? 'success' : 'info';
+    const statusText = estadoReal === 'pendiente'
+        ? 'Pendiente'
+        : estadoReal === 'verificado'
+            ? 'Verificado'
+            : estadoReal === 'Ingresado'
+                ? 'Ingresado'
+                : (estadoReal || 'Desconocido');
+    const heroIcon = estadoReal === 'pendiente' ? 'time-five' : 'check';
+
+    const cantidadPrincipal = estadoReal !== 'pendiente'
+        ? (registro.cantidad_verificada || 0)
+        : (registro.terminados || 0);
+
+    const detailsContent = (
+        <>
+            <ColumnInfo
+                title="Detalles"
+                noScroll={true}
+                items={[
+                    responsableNombre && {
+                        clave: 'Responsable',
+                        valor: responsableNombre
+                    },
+                    registro.microondas && {
+                        clave: 'Microondas',
+                        valor: `${registro.microondas} seg`
+                    },
+                    fechaVencimiento && {
+                        clave: 'Vencimiento',
+                        valor: fechaVencimiento
+                    },
+                    (estadoReal !== 'pendiente') && {
+                        clave: 'Terminados',
+                        valor: `${registro.terminados || 0} ud`
+                    },
+                    (estadoReal !== 'pendiente') && {
+                        clave: 'Ingresados',
+                        valor: `${cantidadReal} ud`
+                    },
+                    registro.observaciones && {
+                        clave: 'Observaciones',
+                        valor: registro.observaciones
+                    }
+                ].filter(Boolean)}
+            />
+
+            {estadoReal !== 'pendiente' && (
+                <div className={styles.historySection}>
+                    <div className={styles.historyHeader}>
+                        <p className={styles.historyTitle}>Historial de Ingresos</p>
+                        {!loadingIngresos && ingresos.length > 0 && (
+                            <span className={styles.historyCount}>{ingresos.length}</span>
+                        )}
+                    </div>
+                    {loadingIngresos ? (
+                        <div className={styles.historyList}>
+                            <NoData
+                                icon="loader-alt"
+                                title="Cargando ingresos..."
+                                detail="Obteniendo el historial"
+                                transparent={true}
+                                minHeight="100px"
+                            />
+                        </div>
+                    ) : ingresos.length > 0 ? (
+                        <div className={styles.historyList}>
+                            {ingresos.map((ingreso) => (
+                                <IngresoRow
+                                    key={ingreso.id}
+                                    ingreso={ingreso}
+                                    onClick={handleViewMovimiento}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className={styles.historyList}>
+                            <NoData
+                                icon="history"
+                                title="Sin Ingresos"
+                                detail="No hay movimientos registrados"
+                                transparent={true}
+                                minHeight="100px"
+                            />
+                        </div>
+                    )}
+                </div>
+            )}
+        </>
+    );
+
+    const puedeIngresar = (estadoReal === 'verificado' || estadoReal === 'Ingresado') && cantidadReal < (registro.cantidad_verificada || 0);
+    const puedeAnular = estadoReal === 'verificado' && cantidadReal === 0;
+    const soloCalcularPago = (estadoReal === 'verificado' || estadoReal === 'Ingresado') && !puedeIngresar && !puedeAnular;
+
+    let primaryButtonLabel;
+    let primaryButtonIcon;
+    let onPrimaryClick;
+
+    if (!isMiProduccion) {
+        if (estadoReal === 'pendiente') {
+            primaryButtonLabel = 'VERIFICAR';
+            primaryButtonIcon = 'check-square';
+            onPrimaryClick = () => setIsVerificarOpen(true);
+        } else if (puedeIngresar) {
+            primaryButtonLabel = 'INGRESAR PRODUCCIÓN';
+            primaryButtonIcon = 'plus';
+            onPrimaryClick = () => setIsIngresarOpen(true);
+        } else if (soloCalcularPago) {
+            primaryButtonLabel = 'CALCULAR PAGO';
+            primaryButtonIcon = 'calculator';
+            onPrimaryClick = handleCalcularPago;
+        }
+    }
+
+    const menuOptions = !isMiProduccion
+        ? [
+            estadoReal === 'pendiente' && {
+                label: 'Eliminar',
+                icon: 'trash',
+                onClick: () => setIsEliminarOpen(true)
+            },
+            ((estadoReal === 'verificado' || estadoReal === 'Ingresado') && !soloCalcularPago) && {
+                label: 'Calcular pago',
+                icon: 'calculator',
+                disabled: loadingPago,
+                onClick: handleCalcularPago
+            },
+            puedeAnular && {
+                label: 'Anular',
+                icon: 'block',
+                onClick: () => setIsAnularOpen(true)
+            }
+        ].filter(Boolean)
+        : [];
+
     return (
         <>
-        <ModalCentro
-            isOpen={isOpen && !isEliminarOpen && !isVerificarOpen && !isAnularOpen && !isIngresarOpen && !isViewMovimientoOpen && !isCalculoPagoOpen}
-            onClose={onClose}
-            title=""
-            confirmText="Cerrar"
-            onConfirm={onClose}
-            hideFooter={true}
-            visibleOverflow={true}
-        >
-            <InfoCard
+            <ReceiptView
+                isOpen={isOpen && !isEliminarOpen && !isVerificarOpen && !isAnularOpen && !isIngresarOpen && !isViewMovimientoOpen && !isCalculoPagoOpen}
+                onClose={onClose}
+                width="420px"
+                receipt={true}
+                statusText={statusText}
+                statusType={statusType}
+                icon={heroIcon}
                 title={title}
-                subtitle={fechaLiteral}
-                description={registro.observaciones || ''}
-                statusDot={estadoReal === 'pendiente' ? 'error' : estadoReal === 'verificado' ? 'success' : 'info'}
-                icon="box"
-                customBlock={
-                    <>
-                        <ColumnInfo 
-                            items={[
-                                registro.lote && { 
-                                    icon: 'hash', 
-                                    text: `Lote ${registro.lote}` 
-                                },
-                                { 
-                                    icon: 'cog', 
-                                    text: registro.proceso === 'cernido' ? 'Cernido' : registro.proceso === 'seleccionado' ? 'Seleccionado' : registro.proceso === 'ninguno' ? 'Ninguno' : (registro.proceso || '--') 
-                                },
-                                (registro.user?.name || registro.personal?.name) && { 
-                                    icon: 'user', 
-                                    text: registro.user?.name || registro.personal?.name 
-                                },
-                                registro.microondas && { 
-                                    icon: 'time', 
-                                    text: `${registro.microondas} seg. micro.` 
-                                }
-                            ].filter(Boolean)} 
-                        />
-                        <ColumnInfo 
-                            title="Detalles"
-                            items={[
-                                fechaVencimiento && { 
-                                    clave: 'Vencimiento', 
-                                    valor: fechaVencimiento 
-                                },
-                                { 
-                                    clave: estadoReal !== 'pendiente' ? 'Verificados' : 'Terminados', 
-                                    valor: `${estadoReal !== 'pendiente' ? (registro.cantidad_verificada || 0) : (registro.terminados || 0)} ud` 
-                                },
-                                (estadoReal !== 'pendiente') && { 
-                                    clave: 'Ingresados', 
-                                    valor: `${cantidadReal} ud` 
-                                }
-                            ].filter(Boolean)}
-                        />
-
-                        {estadoReal !== 'pendiente' && (
-                            <div>
-                                <p style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--secondary-color)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                    Historial de Ingresos
-                                </p>
-                                <div style={{ maxHeight: '250px', overflowY: 'auto' }}>
-                                    {loadingIngresos ? (
-                                        <NoData
-                                            icon="loader-alt"
-                                            title="Cargando ingresos..."
-                                            detail="Obteniendo el historial"
-                                            transparent={true}
-                                            minHeight="100px"
-                                        />
-                                    ) : ingresos.length > 0 ? (
-                                        ingresos.map(ingreso => (
-                                            <IngresoRow
-                                                key={ingreso.id}
-                                                ingreso={ingreso}
-                                                onClick={handleViewMovimiento}
-                                            />
-                                        ))
-                                    ) : (
-                                        <NoData
-                                            icon="history"
-                                            title="Sin Ingresos"
-                                            detail="No hay movimientos registrados"
-                                            transparent={true}
-                                            minHeight="100px"
-                                        />
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </>
-                }
-                actionButton={
-                    !isMiProduccion && (
-                        <div style={{ display: 'flex', gap: '10px', width: '100%', justifyContent: 'flex-end' }}>
-                            {estadoReal === 'pendiente' && (
-                                <>
-                                    <BotonIcon
-                                        iconName="check-square"
-                                        className="btn-primary"
-                                        tooltip="Verificar Registro"
-                                        onClick={() => setIsVerificarOpen(true)}
-                                    />
-                                    <BotonIcon
-                                        iconName="trash"
-                                        className="btn-error"
-                                        tooltip="Eliminar Registro"
-                                        onClick={() => setIsEliminarOpen(true)}
-                                    />
-                                </>
-                            )}
-                            
-                            {(estadoReal === 'verificado' || estadoReal === 'Ingresado') && (
-                                <>
-                                    {(estadoReal === 'verificado' || estadoReal === 'Ingresado') && cantidadReal < (registro.cantidad_verificada || 0) && (
-                                        <Boton
-                                            label="Ingresar Producción"
-                                            iconName="plus"
-                                            className="btn-primary"
-                                            style={{ flex: 1 }}
-                                            onClick={() => setIsIngresarOpen(true)}
-                                        />
-                                    )}
-
-                                    <div style={{ display: 'flex', gap: '10px', marginLeft: 'auto' }}>
-                                        <BotonIcon 
-                                            iconName="calculator" 
-                                            className="btn-primary" 
-                                            tooltip="Pago" 
-                                            loading={loadingPago}
-                                            onClick={handleCalcularPago} 
-                                        />
-
-                                        {estadoReal === 'verificado' && cantidadReal === 0 && (
-                                            <BotonIcon
-                                                iconName="block"
-                                                className="btn-warning"
-                                                tooltip="Anular Verificación"
-                                                tooltipAlign='end'
-                                                onClick={() => setIsAnularOpen(true)}
-                                            />
-                                        )}
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    )
-                }
+                subtitle={subtitleFormatted}
+                totalLabel={estadoReal !== 'pendiente' ? 'CANTIDAD VERIFICADA' : 'TERMINADOS'}
+                totalValue={`${cantidadPrincipal} ud`}
+                badgeLabel={procesoLabel}
+                badgeIcon="cog"
+                receiptIdLabel={registro.lote ? 'Nro. de Lote' : (responsableNombre ? 'Responsable' : undefined)}
+                receiptId={registro.lote ? String(registro.lote) : (responsableNombre || undefined)}
+                copyable={false}
+                detailsTitle="Ver detalles e ingresos"
+                detailsIcon="info-circle"
+                detailsContent={detailsContent}
+                primaryButtonLabel={primaryButtonLabel}
+                primaryButtonIcon={primaryButtonIcon}
+                primaryButtonLoading={soloCalcularPago ? loadingPago : false}
+                onPrimaryClick={onPrimaryClick}
+                downloadIcon={null}
+                showIconActions={!isMiProduccion && menuOptions.length > 0}
+                menuIcon="dots-vertical-rounded"
+                menuOptions={menuOptions}
+                menuPosition="top"
+                menuAlign="end"
+                menuLoading={loadingPago}
             />
-        </ModalCentro>
 
-        <EliminarRegistro
-            isOpen={isEliminarOpen}
-            onClose={() => setIsEliminarOpen(false)}
-            registro={registro}
-            onEliminar={handleRegistroEliminado}
-        />
-
-        <VerificarRegistro
-            isOpen={isVerificarOpen}
-            onClose={() => setIsVerificarOpen(false)}
-            registro={registro}
-            onVerificar={handleRegistroVerificado}
-        />
-
-        <AnularVerificacion
-            isOpen={isAnularOpen}
-            onClose={() => setIsAnularOpen(false)}
-            registro={registro}
-            onAnular={handleRegistroAnulado}
-        />
-
-        <IngresarProduccion
-            isOpen={isIngresarOpen}
-            onClose={() => setIsIngresarOpen(false)}
-            registro={registro}
-            onIngresar={handleRegistroIngresado}
-        />
-
-        {isViewMovimientoOpen && selectedMovimiento && (
-            <ViewInfoMovimiento
-                isOpen={isViewMovimientoOpen}
-                onClose={() => {
-                    setIsViewMovimientoOpen(false);
-                    loadIngresos();
-                }}
-                movimiento={selectedMovimiento}
-                onAnular={(updatedMovimiento) => {
-                    setSelectedMovimiento({ ...updatedMovimiento, estado: 'anulado' });
-                    loadIngresos();
-                }}
-                onActualizar={(updatedMovimiento) => {
-                    setSelectedMovimiento(prev => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
-                }}
-                onEliminar={(id) => {
-                    setIsViewMovimientoOpen(false);
-                    loadIngresos();
-                }}
+            <EliminarRegistro
+                isOpen={isEliminarOpen}
+                onClose={() => setIsEliminarOpen(false)}
+                registro={registro}
+                onEliminar={handleRegistroEliminado}
             />
-        )}
 
-        <CalculoPago
-            isOpen={isCalculoPagoOpen}
-            onClose={() => setIsCalculoPagoOpen(false)}
-            resultadoPago={resultadoPago}
-            reglaAplicada={reglaAplicada}
-        />
+            <VerificarRegistro
+                isOpen={isVerificarOpen}
+                onClose={() => setIsVerificarOpen(false)}
+                registro={registro}
+                onVerificar={handleRegistroVerificado}
+            />
+
+            <AnularVerificacion
+                isOpen={isAnularOpen}
+                onClose={() => setIsAnularOpen(false)}
+                registro={registro}
+                onAnular={handleRegistroAnulado}
+            />
+
+            <IngresarProduccion
+                isOpen={isIngresarOpen}
+                onClose={() => setIsIngresarOpen(false)}
+                registro={registro}
+                onIngresar={handleRegistroIngresado}
+            />
+
+            {isViewMovimientoOpen && selectedMovimiento && (
+                <ViewInfoMovimiento
+                    isOpen={isViewMovimientoOpen}
+                    onClose={() => {
+                        setIsViewMovimientoOpen(false);
+                        loadIngresos();
+                    }}
+                    movimiento={selectedMovimiento}
+                    onAnular={(updatedMovimiento) => {
+                        setSelectedMovimiento({ ...updatedMovimiento, estado: 'anulado' });
+                        loadIngresos();
+                    }}
+                    onActualizar={(updatedMovimiento) => {
+                        setSelectedMovimiento((prev) => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
+                    }}
+                    onEliminar={() => {
+                        setIsViewMovimientoOpen(false);
+                        loadIngresos();
+                    }}
+                />
+            )}
+
+            <CalculoPago
+                isOpen={isCalculoPagoOpen}
+                onClose={() => setIsCalculoPagoOpen(false)}
+                resultadoPago={resultadoPago}
+                reglaAplicada={reglaAplicada}
+            />
         </>
     );
 };

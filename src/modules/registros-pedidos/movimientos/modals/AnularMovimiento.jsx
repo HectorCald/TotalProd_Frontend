@@ -81,8 +81,8 @@ const AnularMovimiento = ({ isOpen, onClose, movimientoSeleccionado, onAnular })
             isOpen={isOpen}
             onClose={handleClose}
             title="Anular movimiento"
-            mensaje={`¿Estás seguro de que deseas anular el movimiento de ${itemConcepto}?`}
-           detalle="Una vez confirmada, esta acción anulará el movimiento de forma permanente. El registro quedará marcado como anulado y no podrá revertirse posteriormente."
+            mensaje={`¿Anular el movimiento de ${itemConcepto}?`}
+            detalle="Esta acción no se puede deshacer."
             confirmText="Anular"
             confirmColorClass="btn-warning"
             onConfirm={handleConfirm}
@@ -94,24 +94,24 @@ const AnularMovimiento = ({ isOpen, onClose, movimientoSeleccionado, onAnular })
                 {tieneDeudas && (
                     <Mensaje 
                         type="warning" 
-                        title="Deuda asociada detectada" 
-                        message="Al confirmar la anulación, la deuda financiera vinculada a este movimiento será eliminada automáticamente del sistema." 
+                        title="Deuda asociada" 
+                        message="Se eliminará la deuda vinculada." 
                     />
                 )}
                 {tieneGastos && (
                     <Mensaje 
                         type="warning" 
-                        title="Pago registrado detectado" 
-                        message="Al confirmar la anulación, el pago o gasto vinculado a este movimiento será eliminado de los registros financieros." 
+                        title="Pago registrado" 
+                        message="Se eliminará el pago o gasto vinculado." 
                     />
                 )}
                 {tienePedidos && (
                     <Mensaje 
                         type="warning" 
-                        title="Pedido vinculado detectado" 
+                        title="Pedido vinculado" 
                         message={isAcopio 
-                            ? "Al anular este movimiento, el pedido de materia prima asociado volverá al estado 'Entregado' (el ingreso se anulará)." 
-                            : "Si el pedido asociado se encuentra en estado 'Entregado', su entrega será revertida y volverá al estado 'Pendiente'."}
+                            ? "El pedido asociado volverá a estado 'Entregado'." 
+                            : "Si el pedido asociado está 'Entregado', volverá a 'Pendiente'."}
                     />
                 )}
             </div>
