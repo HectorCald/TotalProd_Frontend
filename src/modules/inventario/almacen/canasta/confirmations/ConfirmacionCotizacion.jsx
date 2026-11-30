@@ -1,11 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import useFormatNumber from '../../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../../hooks/useFormatNumberPrice';
 import ModalCentro from '../../../../../components/common/modals/ModalCentro';
 import SelectCliente from '../../../../../components/common/fast/SelectCliente';
 import SelectMetodoPago from '../../../../../components/common/fast/SelectMetodoPago';
 import Input from '../../../../../components/common/inputs/Input';
-import Checkbox from '../../../../../components/common/inputs/Checkbox';
 import InputFecha from '../../../../../components/common/inputs/InputFecha';
 import { getFullTimestamp } from '../../../../../utils/dateUtils';
 import cotizacionesService from '../../../../../services/cotizacionesService';
@@ -20,42 +19,76 @@ const ConfirmacionCotizacion = ({ isOpen, onClose, totalBase, canasta, precioSel
   const [cliente, setCliente] = useState(null);
   const [metodoPago, setMetodoPago] = useState(null);
 
-  const getOneMonthLater = () => {
+  const getOneMonthLater = useCallback(() => {
     const d = new Date();
     d.setMonth(d.getMonth() + 1);
     return d.toISOString().split('T')[0];
-  };
+  }, []);
 
-  const getTodayStr = () => {
+  const getTodayStr = useCallback(() => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
+  }, []);
 
-  const [fechaRegistro, setFechaRegistro] = useState(getTodayStr());
-  const [fechaVencimiento, setFechaVencimiento] = useState(getOneMonthLater());
+  const [fechaRegistro, setFechaRegistro] = useState(getTodayStr);
+  const [fechaVencimiento, setFechaVencimiento] = useState(getOneMonthLater);
   const [descuento, setDescuento] = useState('');
   const [aumento, setAumento] = useState('');
   const [esPorcentaje, setEsPorcentaje] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const clienteSelectionSeqRef = useRef(0);
+  const hasInitializedDraftRef = useRef(false);
+  const prevDefaultsRef = useRef(cotizacionDefaults);
 
-  React.useEffect(() => {
-    if (isOpen) {
-      if (cotizacionDefaults) {
-        setCliente(cotizacionDefaults.cliente_id ? String(cotizacionDefaults.cliente_id) : null);
-        setMetodoPago(cotizacionDefaults.metodo_pago || null);
-        setDescuento(cotizacionDefaults.descuento || '');
-        setAumento(cotizacionDefaults.aumento || '');
-        setEsPorcentaje(!!cotizacionDefaults.porcentaje);
-        if (cotizacionDefaults.fecha) {
-          setFechaRegistro(cotizacionDefaults.fecha.substring(0, 10));
-        }
-      } else {
-        setFechaRegistro(getTodayStr());
-      }
+  const resetDraft = useCallback(() => {
+    hasInitializedDraftRef.current = false;
+    setCliente(null);
+    setMetodoPago(null);
+    setFechaRegistro(getTodayStr());
+    setFechaVencimiento(getOneMonthLater());
+    setDescuento('');
+    setAumento('');
+    setEsPorcentaje(false);
+    setErrors({});
+  }, [getTodayStr, getOneMonthLater]);
+
+  useEffect(() => {
+    if (prevDefaultsRef.current !== cotizacionDefaults) {
+      prevDefaultsRef.current = cotizacionDefaults;
+      hasInitializedDraftRef.current = false;
     }
-  }, [isOpen, cotizacionDefaults]);
+  }, [cotizacionDefaults]);
+
+  useEffect(() => {
+    if (!canasta || canasta.length === 0) {
+      resetDraft();
+    }
+  }, [canasta, resetDraft]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    setErrors({});
+
+    if (hasInitializedDraftRef.current) {
+      return;
+    }
+
+    hasInitializedDraftRef.current = true;
+
+    if (cotizacionDefaults) {
+      setCliente(cotizacionDefaults.cliente_id ? String(cotizacionDefaults.cliente_id) : null);
+      setMetodoPago(cotizacionDefaults.metodo_pago || null);
+      setDescuento(cotizacionDefaults.descuento || '');
+      setAumento(cotizacionDefaults.aumento || '');
+      setEsPorcentaje(!!cotizacionDefaults.porcentaje);
+      setFechaRegistro(cotizacionDefaults.fecha ? cotizacionDefaults.fecha.substring(0, 10) : getTodayStr());
+    } else {
+      setFechaRegistro(getTodayStr());
+      setFechaVencimiento(getOneMonthLater());
+    }
+  }, [isOpen, cotizacionDefaults, getTodayStr, getOneMonthLater]);
 
   const descVal = Number(descuento) || 0;
   const aumVal = Number(aumento) || 0;
@@ -130,15 +163,7 @@ const ConfirmacionCotizacion = ({ isOpen, onClose, totalBase, canasta, precioSel
       if (vaciarCanasta) vaciarCanasta();
       if (onSuccess) onSuccess(result.data);
 
-      setCliente(null);
-      setMetodoPago(null);
-      setFechaRegistro(getTodayStr());
-      setFechaVencimiento(getOneMonthLater());
-      setDescuento('');
-      setAumento('');
-      setEsPorcentaje(false);
-      setErrors({});
-
+      resetDraft();
       onClose();
     } catch (error) {
       showDanger(null, 'Revisa tu conexión a internet');
@@ -216,30 +241,27 @@ const ConfirmacionCotizacion = ({ isOpen, onClose, totalBase, canasta, precioSel
         <div style={{ display: 'flex', gap: '10px' }}>
           <div style={{ flex: 1 }}>
             <Input 
-              label={`Descuento ${esPorcentaje ? '(%)' : '(Bs.)'}`}
+              label="Descuento"
               tipo="number"
               value={descuento}
               onChange={(e) => setDescuento(e.target.value)}
               placeholder="0"
+              suffix={esPorcentaje ? '%' : 'Bs'}
+              onSuffixClick={() => setEsPorcentaje((prev) => !prev)}
             />
           </div>
           <div style={{ flex: 1 }}>
             <Input 
-              label={`Aumento ${esPorcentaje ? '(%)' : '(Bs.)'}`}
+              label="Aumento"
               tipo="number"
               value={aumento}
               onChange={(e) => setAumento(e.target.value)}
               placeholder="0"
+              suffix={esPorcentaje ? '%' : 'Bs'}
+              onSuffixClick={() => setEsPorcentaje((prev) => !prev)}
             />
           </div>
         </div>
-
-        <Checkbox 
-          id="aplicar_porcentaje"
-          label="Aplicar como porcentaje"
-          checked={esPorcentaje}
-          onChange={(checked) => setEsPorcentaje(checked)}
-        />
 
         <div style={{ 
           paddingTop: '15px', 

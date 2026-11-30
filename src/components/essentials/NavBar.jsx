@@ -8,6 +8,7 @@ import { useEmployee } from '../../context/EmployeeContext';
 import Skeleton from '../common/widgets/Skeleton';
 import CerrarSesion from './modals/CerrarSesion';
 import ModalPerfil from './modals/ModalPerfil';
+import ModalDesplegable from '../common/modals/ModalDesplegable';
 import InputSelect from '../common/inputs/InputSelect';
 import sucursalesService from '../../services/sucursalesService';
 import { SideConfigOptions } from '../../constants/SideConfigOptions';
@@ -172,8 +173,9 @@ const NavBar = () => {
     });
   }, [isEmployee, usuario]);
 
-  // Cerrar dropdown al hacer click fuera
+  // Cerrar dropdown al hacer click fuera (solo desktop; en mobile ModalDesplegable gestiona su cierre)
   useEffect(() => {
+    if (!isLargeScreen || !isDropdownOpen) return;
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsDropdownOpen(false);
@@ -182,7 +184,12 @@ const NavBar = () => {
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [isLargeScreen, isDropdownOpen]);
+
+  const handleCloseUserMenu = () => {
+    setIsDropdownOpen(false);
+    setDropdownView('main');
+  };
 
   const getDisplayName = () => {
     if (!usuario) return 'Usuario';
@@ -289,18 +296,10 @@ const NavBar = () => {
               )}
             </div>
  
-            {isDropdownOpen && (
+            {isLargeScreen && isDropdownOpen && (
               <div className={styles.dropdownMenu}>
                 {dropdownView === 'main' ? (
                   <React.Fragment key="view-main">
-                    {!isLargeScreen && (
-                      <div className={styles.dropdownHeaderMobile}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span className={styles.dropdownUserName}>{getDisplayName()}</span>
-                        </div>
-                        <span className={styles.dropdownUserEmail}>{getDisplayEmail()}</span>
-                      </div>
-                    )}
                     <button
                       key="btn-perfil"
                       className={styles.dropdownItem}
@@ -324,10 +323,9 @@ const NavBar = () => {
                         <i className='bx bx-chevron-right' style={{ fontSize: '18px', color: '#999' }}></i>
                       </button>
                     )}
-                    <div className={styles.dropdownDivider} />
                     <button
                       key="btn-logout"
-                      className={styles.dropdownItem}
+                      className={`${styles.dropdownItem} ${styles.logoutItem}`}
                       onClick={() => {
                         setIsCerrarSesionOpen(true);
                         setIsDropdownOpen(false);
@@ -346,7 +344,6 @@ const NavBar = () => {
                       <i className='bx bx-chevron-left'></i>
                       <span>Configuración</span>
                     </button>
-                    <div className={styles.dropdownDivider} />
                     {visibleConfigOptions.map((opt) => {
                       const isActive = currentPath === opt.route || (opt.route !== '/' && currentPath.startsWith(opt.route));
                       return (
@@ -369,6 +366,63 @@ const NavBar = () => {
                   </React.Fragment>
                 )}
               </div>
+            )}
+            {!isLargeScreen && (
+              <ModalDesplegable
+                isOpen={isDropdownOpen}
+                onClose={handleCloseUserMenu}
+                title={dropdownView === 'configuracion' ? 'Configuración' : undefined}
+                onBack={dropdownView === 'configuracion' ? () => setDropdownView('main') : undefined}
+                header={dropdownView === 'main' ? (
+                  <div className={styles.dropdownHeaderMobile} style={{ padding: '4px 2px 6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span className={styles.dropdownUserName}>{getDisplayName()}</span>
+                    </div>
+                    <span className={styles.dropdownUserEmail}>{getDisplayEmail()}</span>
+                  </div>
+                ) : undefined}
+                options={dropdownView === 'main' ? [
+                  {
+                    label: 'Perfil',
+                    icon: 'user',
+                    onClick: () => {
+                      setIsConfiguracionOpen(true);
+                      handleCloseUserMenu();
+                    }
+                  },
+                  visibleConfigOptions.length > 0 && {
+                    label: 'Configuración',
+                    icon: 'cog',
+                    rightIcon: 'chevron-right',
+                    closeOnSelect: false,
+                    onClick: () => setDropdownView('configuracion')
+                  },
+                  {
+                    label: 'Cerrar sesión',
+                    icon: 'log-out',
+                    color: '#e53935',
+                    onClick: () => {
+                      setIsCerrarSesionOpen(true);
+                      handleCloseUserMenu();
+                    }
+                  }
+                ].filter(Boolean) : visibleConfigOptions.map((opt) => {
+                  const isActive = currentPath === opt.route || (opt.route !== '/' && currentPath.startsWith(opt.route));
+                  return {
+                    label: opt.title,
+                    icon: opt.icon,
+                    active: isActive,
+                    onClick: () => {
+                      navigate(opt.route);
+                      handleCloseUserMenu();
+                    }
+                  };
+                })}
+              >
+                {dropdownView === 'configuracion' && visibleConfigOptions.length === 0 && (
+                  <div className={styles.dropdownEmpty}>Sin opciones disponibles</div>
+                )}
+              </ModalDesplegable>
             )}
             </div>
           </>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import useFormatNumber from '../../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../../hooks/useFormatNumberPrice';
 import ModalCentro from '../../../../../components/common/modals/ModalCentro';
@@ -23,21 +23,52 @@ const ConfirmacionEntrada = ({ isOpen, onClose, totalBase, canasta, precioSelecc
   const [metodoPago, setMetodoPago] = useState(null);
   const [fechaRegistro, setFechaRegistro] = useState('');
   const [errors, setErrors] = useState({});
+  const hasInitializedDraftRef = useRef(false);
+  const lastSyncedTotalRef = useRef('');
 
-  useEffect(() => {
-    if (isOpen) {
-      setCosto(totalBase ? String(totalBase) : '');
-      const d = new Date();
-      setFechaRegistro(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
-    }
-  }, [isOpen, totalBase]);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const getDateStr = () => {
+  const getDateStr = useCallback(() => {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
+  }, []);
+
+  const resetDraft = useCallback(() => {
+    hasInitializedDraftRef.current = false;
+    lastSyncedTotalRef.current = '';
+    setConcepto('');
+    setRegistrarGasto(false);
+    setConsumirReceta(false);
+    setCosto('');
+    setProveedor(null);
+    setMetodoPago(null);
+    setFechaRegistro('');
+    setErrors({});
+  }, []);
+
+  useEffect(() => {
+    if (!canasta || canasta.length === 0) {
+      resetDraft();
+    }
+  }, [canasta, resetDraft]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    setErrors({});
+    const totalStr = totalBase ? String(totalBase) : '';
+
+    if (!hasInitializedDraftRef.current) {
+      hasInitializedDraftRef.current = true;
+      setCosto(totalStr);
+      lastSyncedTotalRef.current = totalStr;
+      setFechaRegistro(getDateStr());
+      return;
+    }
+
+    setCosto((prev) => (prev === lastSyncedTotalRef.current ? totalStr : prev));
+    lastSyncedTotalRef.current = totalStr;
+  }, [isOpen, totalBase, getDateStr]);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const getProductPrice = (producto, priceTypeId) => {
     if (!priceTypeId || !producto.price_product) return 0;
@@ -110,15 +141,7 @@ const ConfirmacionEntrada = ({ isOpen, onClose, totalBase, canasta, precioSelecc
       if (vaciarCanasta) vaciarCanasta();
       if (onSuccess) onSuccess(result.data, payload.productos);
 
-      // Limpiar campos
-      setConcepto('');
-      setRegistrarGasto(false);
-      setConsumirReceta(false);
-      setCosto('');
-      setProveedor(null);
-      setMetodoPago(null);
-      setErrors({});
-
+      resetDraft();
       onClose();
     } catch (error) {
       showDanger(null, 'Revisa tu conexión a internet');

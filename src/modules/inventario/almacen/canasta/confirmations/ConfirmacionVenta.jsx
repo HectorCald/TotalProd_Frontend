@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import useFormatNumber from '../../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../../hooks/useFormatNumberPrice';
 import useSessionCache from '../../../../../hooks/useSessionCache';
@@ -6,27 +6,40 @@ import ModalCentro from '../../../../../components/common/modals/ModalCentro';
 import SelectCliente from '../../../../../components/common/fast/SelectCliente';
 import SelectMetodoPago from '../../../../../components/common/fast/SelectMetodoPago';
 import Input from '../../../../../components/common/inputs/Input';
-import Checkbox from '../../../../../components/common/inputs/Checkbox';
+import BotonIcon from '../../../../../components/common/botones/BotonIcon';
 import InputFecha from '../../../../../components/common/inputs/InputFecha';
 import { getFullTimestamp } from '../../../../../utils/dateUtils';
 import movimientosAlmacenService from '../../../../../services/movimientosAlmacenService';
 import pedidosAlmacenService from '../../../../../services/pedidosAlmacenService';
 import clientService from '../../../../../services/clientService';
-import { reverseGeocodeBolivia } from '../../../../principal/ruta-comercial/modals/SeleccionarUbicacionModal';
+import SeleccionarUbicacionModal, { reverseGeocodeBolivia } from '../../../../principal/ruta-comercial/modals/SeleccionarUbicacionModal';
 import { verifyLocationPermissionActive } from '../../../../../utils/locationPermission';
 import { useToast } from '../../../../../context/ToastContext';
 import { applyClienteDiscount } from './clienteDiscountHelper';
 
-const hasClientLocation = (loc) => {
-  if (!loc) return false;
+const formatLocationPoint = (loc) => {
+  if (!loc) return null;
   if (typeof loc === 'object') {
     const x = loc.x ?? loc.lat;
     const y = loc.y ?? loc.lng;
-    return x !== undefined && x !== null && y !== undefined && y !== null && !Number.isNaN(Number(x)) && !Number.isNaN(Number(y));
+    if (x === undefined || x === null || y === undefined || y === null) return null;
+    const lat = Number(x);
+    const lng = Number(y);
+    if (Number.isNaN(lat) || Number.isNaN(lng) || (lat === 0 && lng === 0)) return null;
+    return `(${lat},${lng})`;
   }
   const str = String(loc).trim();
-  return str !== '' && str !== 'null' && str !== 'undefined';
+  if (!str || str === 'null' || str === 'undefined') return null;
+  const parts = str.replace(/[()]/g, '').split(',').map((p) => p.trim());
+  if (parts.length !== 2 || parts[0] === '' || parts[1] === '') return null;
+  const lat = Number(parts[0]);
+  const lng = Number(parts[1]);
+  if (Number.isNaN(lat) || Number.isNaN(lng) || (lat === 0 && lng === 0)) return null;
+  return `(${lat},${lng})`;
 };
+
+const AUTO_LOCATION_CACHE_TTL_MS = 60000;
+let lastAutoLocationCache = null;
 
 const getCurrentCoords = () =>
   new Promise((resolve, reject) => {
@@ -41,12 +54,30 @@ const getCurrentCoords = () =>
         navigator.geolocation.getCurrentPosition(
           (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
           (err) => reject(err),
-          { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
+          { enableHighAccuracy: false, timeout: 4000, maximumAge: 120000 }
         );
       },
-      { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 2000, maximumAge: 30000 }
     );
   });
+
+const getCurrentLocationData = async () => {
+  try {
+    const coords = await getCurrentCoords();
+    const roundedLat = Number(Number(coords?.lat).toFixed(6));
+    const roundedLng = Number(Number(coords?.lng).toFixed(6));
+    if (Number.isNaN(roundedLat) || Number.isNaN(roundedLng) || (roundedLat === 0 && roundedLng === 0)) {
+      return null;
+    }
+    return {
+      lat: roundedLat,
+      lng: roundedLng,
+      point: `(${roundedLat},${roundedLng})`,
+    };
+  } catch (_) {
+    return null;
+  }
+};
 
 const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccionado, vaciarCanasta, modoAgrupacion, cotizacionDefaults = null, onSuccess }) => {
   const { showSuccess, showDanger, showWarning } = useToast();
@@ -63,45 +94,199 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
   const [descuento, setDescuento] = useState('');
   const [aumento, setAumento] = useState('');
   const [concepto, setConcepto] = useState('');
+  const [ubicacion, setUbicacion] = useState('');
+  const [descriptionLocation, setDescriptionLocation] = useState('');
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
   const [adelanto, setAdelanto] = useState('');
   const [esPorcentaje, setEsPorcentaje] = useState(false);
   const [fechaRegistro, setFechaRegistro] = useState('');
   const [errors, setErrors] = useState({});
   const clienteSelectionSeqRef = useRef(0);
+  const locationSeqRef = useRef(0);
+  const pendingLocationPromiseRef = useRef(null);
+  const clientesListadoRef = useRef(clientesListado);
+  clientesListadoRef.current = clientesListado;
 
-  React.useEffect(() => {
-    if (isOpen) {
-      if (cotizacionDefaults) {
-        setCliente(cotizacionDefaults.cliente_id || null);
-        setMetodoPago(cotizacionDefaults.metodo_pago?.toLowerCase() || null);
-        setDescuento(cotizacionDefaults.descuento ? String(cotizacionDefaults.descuento) : '');
-        setAumento(cotizacionDefaults.aumento ? String(cotizacionDefaults.aumento) : '');
-        setEsPorcentaje(!!cotizacionDefaults.porcentaje);
+  const findClientById = useCallback(async (clienteId, preloadedClient = null) => {
+    let targetClient =
+      preloadedClient ||
+      (clientesListadoRef.current || []).find((c) => String(c.id) === String(clienteId));
 
-        if (cotizacionDefaults.fecha) {
-          setFechaRegistro(cotizacionDefaults.fecha.substring(0, 10));
-        } else {
-          const d = new Date();
-          setFechaRegistro(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+    if (!targetClient) {
+      try {
+        const resClient = await clientService.getById(clienteId);
+        if (resClient?.success && resClient.data) {
+          targetClient = resClient.data;
         }
-        setConcepto(cotizacionDefaults.concepto || '');
-      } else {
-        setCliente(null);
-        setMetodoPago(null);
-        setDescuento('');
-        setAumento('');
-        setEsPorcentaje(false);
-        setConcepto('');
-      }
-      setAdelanto('');
-      setErrors({});
-      setIsSubmitting(false);
-
-      const d = new Date();
-      const defaultFecha = cotizacionDefaults?.fecha ? cotizacionDefaults.fecha.split('T')[0] : '';
-      setFechaRegistro(defaultFecha || (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')));
+      } catch (_) {}
     }
-  }, [isOpen, cotizacionDefaults]);
+
+    return targetClient || null;
+  }, []);
+
+  const resolveCurrentLocationNow = useCallback(async (seq, abortController) => {
+    const { active: permisoUbicacionActivo } = await verifyLocationPermissionActive();
+    if (locationSeqRef.current !== seq || !permisoUbicacionActivo) return null;
+
+    const currentLocation = await getCurrentLocationData();
+    if (locationSeqRef.current !== seq || !currentLocation) return null;
+
+    // Asignar coordenadas inmediatamente sin esperar geocodificación inversa
+    setUbicacion(currentLocation.point);
+
+    let desc = '';
+    try {
+      desc = await reverseGeocodeBolivia(
+        currentLocation.lat,
+        currentLocation.lng,
+        abortController.signal
+      );
+    } catch (err) {
+      if (err?.name === 'AbortError') return null;
+      desc = 'Ubicación registrada, Bolivia, Bolivia';
+    }
+
+    if (locationSeqRef.current !== seq) return null;
+
+    const finalDesc = desc || 'Ubicación registrada, Bolivia, Bolivia';
+    lastAutoLocationCache = {
+      ...currentLocation,
+      description: finalDesc,
+      timestamp: Date.now(),
+    };
+    setDescriptionLocation(finalDesc);
+
+    return {
+      point: currentLocation.point,
+      description: finalDesc,
+    };
+  }, []);
+
+  const populateLocationForClient = useCallback(async (clienteId, preloadedClient = null) => {
+    const seq = ++locationSeqRef.current;
+    pendingLocationPromiseRef.current = null;
+    setErrors((prev) => ({ ...prev, ubicacion: false }));
+
+    if (clienteId) {
+      const targetClient = await findClientById(clienteId, preloadedClient);
+      if (locationSeqRef.current !== seq) return null;
+
+      const existingPoint = formatLocationPoint(targetClient?.location);
+      if (existingPoint) {
+        const existingDesc = targetClient?.description_location || '';
+        setUbicacion(existingPoint);
+        setDescriptionLocation(existingDesc);
+        return { point: existingPoint, description: existingDesc };
+      }
+    }
+
+    if (
+      lastAutoLocationCache &&
+      Date.now() - lastAutoLocationCache.timestamp < AUTO_LOCATION_CACHE_TTL_MS
+    ) {
+      setUbicacion(lastAutoLocationCache.point);
+      setDescriptionLocation(lastAutoLocationCache.description || '');
+      return {
+        point: lastAutoLocationCache.point,
+        description: lastAutoLocationCache.description || '',
+      };
+    }
+
+    setUbicacion('');
+    setDescriptionLocation('');
+
+    const abortController = new AbortController();
+
+    const task = (async () => {
+      try {
+        return await resolveCurrentLocationNow(seq, abortController);
+      } finally {
+        abortController.abort();
+        if (locationSeqRef.current === seq) {
+          pendingLocationPromiseRef.current = null;
+        }
+      }
+    })();
+
+    pendingLocationPromiseRef.current = task;
+    return task;
+  }, [findClientById, resolveCurrentLocationNow]);
+
+  const hasInitializedDraftRef = useRef(false);
+  const prevDefaultsRef = useRef(cotizacionDefaults);
+
+  const resetDraft = useCallback(() => {
+    locationSeqRef.current += 1;
+    pendingLocationPromiseRef.current = null;
+    hasInitializedDraftRef.current = false;
+    setCliente(null);
+    setMetodoPago(null);
+    setDescuento('');
+    setAumento('');
+    setConcepto('');
+    setUbicacion('');
+    setDescriptionLocation('');
+    setAdelanto('');
+    setEsPorcentaje(false);
+    setFechaRegistro('');
+    setErrors({});
+    setIsSubmitting(false);
+    setIsMapModalOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (prevDefaultsRef.current !== cotizacionDefaults) {
+      prevDefaultsRef.current = cotizacionDefaults;
+      hasInitializedDraftRef.current = false;
+    }
+  }, [cotizacionDefaults]);
+
+  useEffect(() => {
+    if (!canasta || canasta.length === 0) {
+      resetDraft();
+    }
+  }, [canasta, resetDraft]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setIsMapModalOpen(false);
+      return;
+    }
+
+    setErrors({});
+    setIsSubmitting(false);
+
+    if (hasInitializedDraftRef.current) {
+      return;
+    }
+
+    hasInitializedDraftRef.current = true;
+    const initialClienteId = cotizacionDefaults?.cliente_id || null;
+
+    if (cotizacionDefaults) {
+      setCliente(initialClienteId);
+      setMetodoPago(cotizacionDefaults.metodo_pago?.toLowerCase() || null);
+      setDescuento(cotizacionDefaults.descuento ? String(cotizacionDefaults.descuento) : '');
+      setAumento(cotizacionDefaults.aumento ? String(cotizacionDefaults.aumento) : '');
+      setEsPorcentaje(!!cotizacionDefaults.porcentaje);
+      setConcepto(cotizacionDefaults.concepto || '');
+    } else {
+      setCliente(null);
+      setMetodoPago(null);
+      setDescuento('');
+      setAumento('');
+      setEsPorcentaje(false);
+      setConcepto('');
+    }
+
+    setAdelanto('');
+
+    const d = new Date();
+    const defaultFecha = cotizacionDefaults?.fecha ? cotizacionDefaults.fecha.split('T')[0] : '';
+    setFechaRegistro(defaultFecha || (d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')));
+
+    populateLocationForClient(initialClienteId);
+  }, [isOpen, cotizacionDefaults, populateLocationForClient]);
 
   const descVal = Number(descuento) || 0;
   const aumVal = Number(aumento) || 0;
@@ -122,19 +307,11 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
     return priceObj ? Number(priceObj.valor) : 0;
   };
 
-  // Si hay cliente seleccionado y no tiene ubicación registrada, obtener GPS actual + descripción de OpenStreetMap y guardarla obligatoriamente
-  const ensureClientLocation = async (clienteId, preloadedCoords = null) => {
-    if (!clienteId) return { ok: true };
-
+  // Si hay cliente seleccionado y no tiene ubicación registrada, guarda en el cliente la ubicación usada en la venta;
+  // si el cliente ya tiene ubicación, la nueva ubicación elegida aplica únicamente al movimiento.
+  const syncClientLocationIfNeeded = async (clienteId, selectedPoint, selectedDescription) => {
     try {
-      let targetClient = (clientesListado || []).find((c) => String(c.id) === String(clienteId));
-
-      if (!targetClient) {
-        const resClient = await clientService.getById(clienteId);
-        if (resClient?.success && resClient.data) {
-          targetClient = resClient.data;
-        }
-      }
+      const targetClient = await findClientById(clienteId);
 
       if (!targetClient) {
         return {
@@ -143,81 +320,56 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
         };
       }
 
-      // Si el cliente ya tiene ubicación, saltar este paso
-      if (hasClientLocation(targetClient.location)) {
+      const existingPoint = formatLocationPoint(targetClient.location);
+      if (existingPoint) {
         return { ok: true };
       }
 
-      const coords = preloadedCoords || (await getCurrentCoords());
-      const roundedLat = Number(Number(coords?.lat).toFixed(6));
-      const roundedLng = Number(Number(coords?.lng).toFixed(6));
-
-      if (Number.isNaN(roundedLat) || Number.isNaN(roundedLng)) {
-        return {
-          ok: false,
-          message: 'No se pudo obtener la ubicación GPS para el cliente. Activa tu ubicación para continuar.',
-        };
-      }
-
-      const locationPoint = `(${roundedLat},${roundedLng})`;
-
-      let descriptionLocation = null;
-      try {
-        descriptionLocation = await reverseGeocodeBolivia(roundedLat, roundedLng);
-      } catch (_) {
-        descriptionLocation = 'Ubicación registrada, Bolivia, Bolivia';
-      }
-
+      const descriptionToSave = selectedDescription || 'Ubicación registrada, Bolivia, Bolivia';
       const updateRes = await clientService.updateLocation(
         clienteId,
-        locationPoint,
-        descriptionLocation
+        selectedPoint,
+        descriptionToSave
       );
 
       if (!updateRes?.success) {
         return {
           ok: false,
-          message: 'No se pudo registrar la ubicación del cliente. Verifica que tu ubicación esté activa.',
+          message: 'No se pudo registrar la ubicación del cliente seleccionado.',
         };
       }
 
+      const savedLocation = updateRes.data?.location ?? selectedPoint;
+      const savedDesc = updateRes.data?.description_location ?? descriptionToSave;
       setClientesListado((prev) =>
         (prev || []).map((c) =>
           String(c.id) === String(clienteId)
             ? {
                 ...c,
-                location: updateRes.data?.location ?? locationPoint,
-                description_location: updateRes.data?.description_location ?? descriptionLocation,
+                location: savedLocation,
+                description_location: savedDesc,
               }
             : c
         )
       );
 
       return { ok: true };
-    } catch (locErr) {
+    } catch (_) {
       return {
         ok: false,
-        message: 'No se pudo obtener la ubicación para el cliente seleccionado. Activa tu ubicación GPS.',
+        message: 'No se pudo registrar la ubicación del cliente seleccionado.',
       };
     }
   };
 
   const handleConfirm = async () => {
-    const { active: permisoUbicacionActivo } = await verifyLocationPermissionActive();
-    if (!permisoUbicacionActivo) {
-      showDanger(
-        'Error de ubicación',
-        'Debes activar el permiso de ubicación desde tu Perfil para realizar la venta.',
-        5000,
-        false
-      );
-      return;
-    }
-
     const newErrors = {};
     if (!fechaRegistro) newErrors.fechaRegistro = true;
     if (!metodoPago) newErrors.metodoPago = true;
     if (metodoPago === 'credito' && !cliente) newErrors.cliente = true;
+
+    let ubicacionFinal = formatLocationPoint(ubicacion);
+    let descriptionFinal = descriptionLocation;
 
     if (metodoPago === 'credito') {
       const adelantoNum = Number(adelanto) || 0;
@@ -237,46 +389,49 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
     setIsSubmitting(true);
 
     try {
-      // Obtener obligatoriamente las coordenadas GPS actuales para registrarlas en el movimiento de venta
-      let currentCoords = null;
-      let ventaLocationPoint = null;
-      try {
-        const coords = await getCurrentCoords();
-        const roundedLat = Number(Number(coords?.lat).toFixed(6));
-        const roundedLng = Number(Number(coords?.lng).toFixed(6));
-        if (!Number.isNaN(roundedLat) && !Number.isNaN(roundedLng)) {
-          currentCoords = { lat: roundedLat, lng: roundedLng };
-          ventaLocationPoint = `(${roundedLat},${roundedLng})`;
-        }
-      } catch (_) {
-        currentCoords = null;
-        ventaLocationPoint = null;
-      }
+      if (!ubicacionFinal) {
+        const resolved = pendingLocationPromiseRef.current
+          ? await pendingLocationPromiseRef.current
+          : await populateLocationForClient(cliente);
 
-      if (!currentCoords || !ventaLocationPoint || !hasClientLocation(ventaLocationPoint)) {
-        showDanger(
-          'Error de ubicación',
-          'No se pudo obtener tu ubicación GPS. Debes activar la ubicación en tu dispositivo y en tu Perfil para registrar la venta.',
-          5000,
-          false
-        );
-        return;
-      }
-
-      // Antes de confirmar la venta: si el cliente no tiene ubicación (o es null), asignarle ubicación actual + descripción de OpenStreetMap obligatoriamente
-      if (cliente) {
-        const clientLocationCheck = await ensureClientLocation(cliente, currentCoords);
-        if (!clientLocationCheck.ok) {
+        if (!resolved?.point) {
+          setErrors((prev) => ({ ...prev, ubicacion: true }));
           showDanger(
             'Error de ubicación',
-            clientLocationCheck.message ||
-              'No se pudo obtener o registrar la ubicación del cliente seleccionado. Activa tu ubicación para continuar.',
+            'No se pudo obtener tu ubicación. Selecciónala en el mapa o activa el permiso de ubicación desde tu Perfil.',
+            5000,
+            false
+          );
+          return;
+        }
+
+        ubicacionFinal = resolved.point;
+        descriptionFinal = resolved.description || '';
+      } else if (pendingLocationPromiseRef.current && cliente) {
+        const resolved = await pendingLocationPromiseRef.current;
+        if (resolved?.description) {
+          descriptionFinal = resolved.description;
+        }
+      }
+
+      if (cliente) {
+        const clientLocationResult = await syncClientLocationIfNeeded(
+          cliente,
+          ubicacionFinal,
+          descriptionFinal
+        );
+        if (!clientLocationResult.ok) {
+          showDanger(
+            'Error de ubicación',
+            clientLocationResult.message || 'No se pudo registrar la ubicación del cliente seleccionado.',
             5000,
             false
           );
           return;
         }
       }
+
+      const ventaLocationPoint = ubicacionFinal;
 
       const payload = {
         type: 'salida',
@@ -339,16 +494,7 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
       if (vaciarCanasta) vaciarCanasta();
       if (onSuccess) onSuccess(result.data, payload.productos);
 
-      // Limpiar campos
-      setCliente(null);
-      setMetodoPago(null);
-      setDescuento('');
-      setAumento('');
-      setConcepto('');
-      setAdelanto('');
-      setEsPorcentaje(false);
-      setErrors({});
-
+      resetDraft();
       onClose();
     } catch (error) {
       showDanger(null, 'Revisa tu conexión a internet');
@@ -363,123 +509,151 @@ const ConfirmacionVenta = ({ isOpen, onClose, totalBase, canasta, precioSeleccio
   };
 
   return (
-    <ModalCentro
-      isOpen={isOpen}
-      onClose={handleClose}
-      title="Confirmar Venta"
-      confirmText="Realizar Venta"
-      onConfirm={handleConfirm}
-      loading={isSubmitting}
-      disableClose={isSubmitting}
-      contentStyle={{ paddingBlock: 0 }}
-    >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', pointerEvents: isSubmitting ? 'none' : 'auto', opacity: isSubmitting ? 0.7 : 1 }}>
-        <InputFecha
-          label="Fecha de registro"
-          value={fechaRegistro}
-          onChange={(val) => {
-            setFechaRegistro(val);
-            setErrors(prev => ({ ...prev, fechaRegistro: false }));
-          }}
-          required={true}
-          error={errors.fechaRegistro}
-          onClearError={() => setErrors(prev => ({ ...prev, fechaRegistro: false }))}
-        />
-        <SelectCliente
-          value={cliente}
-          onChange={(val, selectedClient) => {
-            setCliente(val);
-            setErrors(prev => ({ ...prev, cliente: false }));
-            const seq = ++clienteSelectionSeqRef.current;
-            applyClienteDiscount({
-              clienteId: val,
-              selectedClient,
-              setDescuento,
-              setEsPorcentaje,
-              isStale: () => clienteSelectionSeqRef.current !== seq
-            });
-          }}
-          required={metodoPago === 'credito'}
-          error={errors.cliente}
-          fetchTrigger={isOpen}
-        />
-        <SelectMetodoPago
-          value={metodoPago}
-          onChange={(val) => {
-            setMetodoPago(val);
-            setErrors(prev => ({
-              ...prev,
-              metodoPago: false,
-              ...(val !== 'credito' && { cliente: false })
-            }));
-          }}
-          required={true}
-          error={errors.metodoPago}
-        />
-
-        {metodoPago === 'credito' && (
-          <Input
-            label="Adelanto (Bs.)"
-            tipo="number"
-            value={adelanto}
-            onChange={(e) => {
-              setAdelanto(e.target.value);
-              setErrors((prev) => ({ ...prev, adelanto: null }));
+    <>
+      <ModalCentro
+        isOpen={isOpen}
+        onClose={handleClose}
+        title="Confirmar Venta"
+        confirmText="Realizar Venta"
+        onConfirm={handleConfirm}
+        loading={isSubmitting}
+        disableClose={isSubmitting}
+        contentStyle={{ paddingBlock: 0 }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', pointerEvents: isSubmitting ? 'none' : 'auto', opacity: isSubmitting ? 0.7 : 1 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: '8px' }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <InputFecha
+                label="Fecha de registro"
+                value={fechaRegistro}
+                onChange={(val) => {
+                  setFechaRegistro(val);
+                  setErrors(prev => ({ ...prev, fechaRegistro: false }));
+                }}
+                required={true}
+                error={errors.fechaRegistro}
+                onClearError={() => setErrors(prev => ({ ...prev, fechaRegistro: false }))}
+              />
+            </div>
+            <BotonIcon
+              iconName="map"
+              className={errors.ubicacion ? 'btn-error' : ubicacion ? 'btn-primary' : 'btn-input'}
+              onClick={() => {
+                setErrors((prev) => ({ ...prev, ubicacion: false }));
+                setIsMapModalOpen(true);
+              }}
+              disabled={isSubmitting}
+            />
+          </div>
+          <SelectCliente
+            value={cliente}
+            onChange={(val, selectedClient) => {
+              setCliente(val);
+              setErrors(prev => ({ ...prev, cliente: false }));
+              const seq = ++clienteSelectionSeqRef.current;
+              applyClienteDiscount({
+                clienteId: val,
+                selectedClient,
+                setDescuento,
+                setEsPorcentaje,
+                isStale: () => clienteSelectionSeqRef.current !== seq
+              });
+              populateLocationForClient(val, selectedClient);
             }}
-            placeholder="0"
-            error={errors.adelanto ? errors.adelanto.message : false}
-            errorType={errors.adelanto ? errors.adelanto.type : 'error'}
+            required={metodoPago === 'credito'}
+            error={errors.cliente}
+            fetchTrigger={isOpen}
           />
-        )}
+          <SelectMetodoPago
+            value={metodoPago}
+            onChange={(val) => {
+              setMetodoPago(val);
+              setErrors(prev => ({
+                ...prev,
+                metodoPago: false,
+                ...(val !== 'credito' && { cliente: false })
+              }));
+            }}
+            required={true}
+            error={errors.metodoPago}
+          />
 
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <div style={{ flex: 1 }}>
+          {metodoPago === 'credito' && (
             <Input
-              label={`Descuento ${esPorcentaje ? '(%)' : '(Bs.)'}`}
+              label="Adelanto (Bs.)"
               tipo="number"
-              value={descuento}
-              onChange={(e) => setDescuento(e.target.value)}
+              value={adelanto}
+              onChange={(e) => {
+                setAdelanto(e.target.value);
+                setErrors((prev) => ({ ...prev, adelanto: null }));
+              }}
               placeholder="0"
+              error={errors.adelanto ? errors.adelanto.message : false}
+              errorType={errors.adelanto ? errors.adelanto.type : 'error'}
             />
+          )}
+
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <div style={{ flex: 1 }}>
+              <Input
+                label="Descuento"
+                tipo="number"
+                value={descuento}
+                onChange={(e) => setDescuento(e.target.value)}
+                placeholder="0"
+                suffix={esPorcentaje ? '%' : 'Bs'}
+                onSuffixClick={() => setEsPorcentaje((prev) => !prev)}
+              />
+            </div>
+            <div style={{ flex: 1 }}>
+              <Input
+                label="Aumento"
+                tipo="number"
+                value={aumento}
+                onChange={(e) => setAumento(e.target.value)}
+                placeholder="0"
+                suffix={esPorcentaje ? '%' : 'Bs'}
+                onSuffixClick={() => setEsPorcentaje((prev) => !prev)}
+              />
+            </div>
           </div>
-          <div style={{ flex: 1 }}>
-            <Input
-              label={`Aumento ${esPorcentaje ? '(%)' : '(Bs.)'}`}
-              tipo="number"
-              value={aumento}
-              onChange={(e) => setAumento(e.target.value)}
-              placeholder="0"
-            />
+          <Input
+            label="Concepto"
+            tipo="text"
+            value={concepto}
+            onChange={(e) => setConcepto(e.target.value)}
+            placeholder="Detalle de la venta..."
+          />
+
+          <div style={{
+            paddingTop: '15px',
+            borderTop: '1px dashed var(--quaternary-color)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}>
+            <span style={{ fontSize: '14px', color: 'var(--secondary-color)' }}>Total Final:</span>
+            <span style={{ fontSize: '17px', fontWeight: 'bold', color: 'var(--secondary-color)' }}>
+              Bs. {formatPrice(totalFinal)}
+            </span>
           </div>
         </div>
-        <Checkbox
-          id="aplicar_porcentaje"
-          label="Aplicar como porcentaje"
-          checked={esPorcentaje}
-          onChange={(checked) => setEsPorcentaje(checked)}
-        />
-        <Input
-          label="Concepto"
-          tipo="text"
-          value={concepto}
-          onChange={(e) => setConcepto(e.target.value)}
-          placeholder="Detalle de la venta..."
-        />
+      </ModalCentro>
 
-        <div style={{
-          paddingTop: '15px',
-          borderTop: '1px dashed var(--quaternary-color)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
-          <span style={{ fontSize: '14px', color: 'var(--secondary-color)' }}>Total Final:</span>
-          <span style={{ fontSize: '17px', fontWeight: 'bold', color: 'var(--secondary-color)' }}>
-            Bs. {formatPrice(totalFinal)}
-          </span>
-        </div>
-      </div>
-    </ModalCentro>
+      <SeleccionarUbicacionModal
+        isOpen={isMapModalOpen}
+        onClose={() => setIsMapModalOpen(false)}
+        initialLocation={ubicacion}
+        initialDescription={descriptionLocation}
+        onSelectLocation={({ location, description_location }) => {
+          locationSeqRef.current += 1;
+          pendingLocationPromiseRef.current = null;
+          setUbicacion(formatLocationPoint(location) || '');
+          setDescriptionLocation(description_location || '');
+          setErrors((prev) => ({ ...prev, ubicacion: false }));
+        }}
+      />
+    </>
   );
 };
 

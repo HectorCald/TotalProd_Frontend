@@ -831,14 +831,8 @@ const SeleccionarUbicacionModal = ({
               iconName="current-location"
               className="btn-primary"
               loading={isLocatingUser}
-              tooltip="Mi ubicación actual"
               tooltipAlign="end"
               onClick={handleCurrentLocation}
-              style={{
-                height: '40px',
-                width: '40px',
-                flexShrink: 0,
-              }}
             />
           </div>
         )}

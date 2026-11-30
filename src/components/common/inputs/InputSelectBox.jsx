@@ -208,14 +208,6 @@ const InputSelectBox = ({
             onClick={onActionClick}
             disabled={isLocked}
             loading={actionLoading}
-            style={{
-              height: '40px',
-              width: '40px',
-              minWidth: '40px',
-              maxWidth: '40px',
-              borderRadius: '8px',
-              ...actionStyle,
-            }}
           />
         )}
       </div>

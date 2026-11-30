@@ -5,14 +5,13 @@ import { BoxIcon } from 'boxicons-react';
 import Accordion from './Accordion';
 import Checkbox from '../inputs/Checkbox';
 import Boton from '../botones/Boton';
-import CalendarModal from './CalendarModal';
 import Skeleton from './Skeleton';
-import useFechaLiteral from '../../../hooks/useFechaLiteral';
 import clientService from '../../../services/clientService';
 import proveedorService from '../../../services/proveedorService';
 import categoryAcopioService from '../../../services/categoryAcopioService';
 import categoryAlmacenService from '../../../services/categoryAlmacenService';
 import BotonIcon from '../botones/BotonIcon';
+import InputFecha from '../inputs/InputFecha';
 
 const PREDEFINED_FILTERS = {
     sort_order: {
@@ -65,50 +64,9 @@ const PREDEFINED_FILTERS = {
     }
 };
 
-const DateFilterField = ({ label, value, onClick, onClear }) => {
-    const literal = useFechaLiteral(value);
-    return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '13px', width: '50px', color: 'var(--secondary-color)' }}>{label}:</span>
-            <button 
-                type="button" 
-                onClick={onClick}
-                style={{
-                    flex: 1,
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--quaternary-color)',
-                    backgroundColor: '#fff',
-                    textAlign: 'left',
-                    fontSize: '13px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    minHeight: '36px'
-                }}
-            >
-                <span style={{ color: value ? '#1a1a1a' : '#a0aec0' }}>{value ? literal || value : 'Seleccionar'}</span>
-                {value && (
-                    <div 
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onClear();
-                        }}
-                        style={{ display: 'flex', alignItems: 'center', padding: '2px' }}
-                    >
-                        <BoxIcon name="x" size="xs" color="#999" />
-                    </div>
-                )}
-            </button>
-        </div>
-    );
-};
-
 const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [selectedFilters, setSelectedFilters] = useState({});
-    const [calendarOpen, setCalendarOpen] = useState(null); // { filterId, key: 'inicio' | 'fin' }
 
     const normalizedFilters = useMemo(() => {
         return (filters || []).map(filter => {
@@ -276,6 +234,14 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
         });
     };
 
+    const handleDateFieldChange = (filterId, key, val) => {
+        if (!val) {
+            handleClearDate(filterId, key);
+            return;
+        }
+        handleDateChange(filterId, key, val);
+    };
+
     const handleApply = () => {
         if (onApply) {
             onApply(selectedFilters);
@@ -338,17 +304,15 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                         {filter.type === 'date' ? (
                                             <>
-                                                <DateFilterField 
+                                                <InputFecha
                                                     label="Desde"
                                                     value={selectedFilters[filter.id]?.inicio || ''}
-                                                    onClick={() => setCalendarOpen({ filterId: filter.id, key: 'inicio' })}
-                                                    onClear={() => handleClearDate(filter.id, 'inicio')}
+                                                    onChange={(val) => handleDateFieldChange(filter.id, 'inicio', val)}
                                                 />
-                                                <DateFilterField 
+                                                <InputFecha
                                                     label="Hasta"
                                                     value={selectedFilters[filter.id]?.fin || ''}
-                                                    onClick={() => setCalendarOpen({ filterId: filter.id, key: 'fin' })}
-                                                    onClear={() => handleClearDate(filter.id, 'fin')}
+                                                    onChange={(val) => handleDateFieldChange(filter.id, 'fin', val)}
                                                 />
                                             </>
                                         ) : isDynamic ? (
@@ -405,14 +369,6 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
                     </div>
                 </div>,
                 document.body
-            )}
-            {calendarOpen && (
-                <CalendarModal 
-                    isOpen={!!calendarOpen}
-                    onClose={() => setCalendarOpen(null)}
-                    selectedDate={selectedFilters[calendarOpen.filterId]?.[calendarOpen.key] || ''}
-                    onSelectDate={(val) => handleDateChange(calendarOpen.filterId, calendarOpen.key, val)}
-                />
             )}
         </div>
     );

@@ -16,6 +16,8 @@ const ModalDesplegable = ({
     isOpen,
     onClose,
     title,
+    onBack,
+    header,
     options = [],
     children,
     disableClose = false,
@@ -125,11 +127,25 @@ const ModalDesplegable = ({
                 className={styles.mobileSheet}
                 onClick={(e) => e.stopPropagation()}
             >
-                {title && (
+                {(title || onBack) && (
                     <div className={styles.sheetHeader}>
-                        <h2 className={styles.sheetTitle}>
-                            {typeof title === 'string' ? title.toUpperCase() : title}
-                        </h2>
+                        <div className={styles.sheetTitleRow}>
+                            {onBack && (
+                                <button
+                                    type="button"
+                                    className={styles.backBtn}
+                                    onClick={onBack}
+                                    aria-label="Volver"
+                                >
+                                    <BoxIcon name="chevron-left" color="currentColor" size={20} />
+                                </button>
+                            )}
+                            {title && (
+                                <h2 className={styles.sheetTitle}>
+                                    {typeof title === 'string' ? title.toUpperCase() : title}
+                                </h2>
+                            )}
+                        </div>
                         <button
                             type="button"
                             className={styles.closeBtn}
@@ -142,24 +158,31 @@ const ModalDesplegable = ({
                     </div>
                 )}
                 <div className={styles.sheetList}>
+                    {header && <div className={styles.sheetHeaderContent}>{header}</div>}
                     {validOptions.map((option, index) => (
                         <button
                             key={index}
                             type="button"
-                            className={`${styles.menuItem} ${option.disabled || option.loading ? styles.disabledItem : ''}`}
+                            className={`${styles.menuItem} ${option.active ? styles.activeItem : ''} ${option.disabled || option.loading ? styles.disabledItem : ''}`}
+                            style={option.color ? { color: option.color } : undefined}
                             onClick={() => handleOptionClick(option)}
                             disabled={option.disabled || option.loading}
                         >
                             {option.loading ? (
-                                <span className={styles.itemIcon}>
+                                <span className={styles.itemIcon} style={option.color ? { color: option.color } : undefined}>
                                     <i className="bx bx-loader-alt bx-spin" />
                                 </span>
                             ) : option.icon ? (
-                                <span className={styles.itemIcon}>
+                                <span className={styles.itemIcon} style={option.color ? { color: option.color } : undefined}>
                                     <BoxIcon name={option.icon} color="currentColor" size={18} />
                                 </span>
                             ) : null}
                             <span className={styles.itemLabel}>{option.label}</span>
+                            {option.rightIcon && (
+                                <span className={styles.itemRightIcon}>
+                                    <BoxIcon name={option.rightIcon} color="#999" size={18} />
+                                </span>
+                            )}
                         </button>
                     ))}
                     {children}

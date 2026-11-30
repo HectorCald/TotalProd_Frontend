@@ -242,10 +242,8 @@ const AgregarEditarReceta = ({
                                     gap: '12px',
                                     alignItems: isLargeScreen ? 'flex-start' : 'stretch',
                                     marginBottom: '15px',
-                                    padding: '12px',
-                                    borderRadius: '8px',
-                                    backgroundColor: 'rgba(0, 0, 0, 0.02)',
-                                    border: '1px solid var(--quaternary-color)'
+                                    padding: '12px 0',
+                                    borderBottom: '1px solid #f1f5f9'
                                 }}
                             >
                                 <div style={{ flex: isLargeScreen ? 3 : 'none', width: isLargeScreen ? 'auto' : '100%' }}>

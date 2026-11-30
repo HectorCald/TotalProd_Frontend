@@ -89,8 +89,8 @@
 }
 
 .inputHeader {
-    background: rgb(249, 249, 249);
-    border: 2px solid rgb(244, 243, 243);
+    background: #f8f8fa;
+    border: 2px solid #f1f1f5;
     border-radius: 8px;
     padding: 12px 14px;
     box-sizing: border-box;
@@ -98,7 +98,7 @@
 }
 
 .inputHeader:hover {
-    background: rgb(249, 249, 249);
+    background: #f8f8fa;
 }
 
 @media (hover: hover) and (min-width: 1024px) {

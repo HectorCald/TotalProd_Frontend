@@ -443,7 +443,7 @@ const AgregarEditarProducto = ({
 
                     {hasReceta && (
                         <Boton
-                            className='btn-cancel'
+                            className="btn-input"
                             label={recetaGuardada ? 'Editar Receta' : 'Crear Receta'}
                             style={{ width: '100%' }}
                             onClick={() => setIsRecetaOpen(true)}

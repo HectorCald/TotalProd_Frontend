@@ -33,6 +33,32 @@
     padding: 16px 16px 6px 16px;
 }
 
+.sheetTitleRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.backBtn {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin-left: -4px;
+    color: var(--dark-color, #1a1a1a);
+}
+
+.sheetHeaderContent {
+    margin-bottom: 4px;
+}
+
 .sheetTitle {
     margin: 0;
     font-size: 13px;
@@ -98,6 +124,22 @@
 
 .itemLabel {
     flex: 1;
+}
+
+.itemRightIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activeItem {
+    background-color: var(--primary-color-light);
+    color: var(--primary-color);
+}
+
+.activeItem .itemIcon {
+    color: var(--primary-color);
 }
 
 .disabledItem {

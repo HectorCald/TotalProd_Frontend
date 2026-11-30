@@ -30,6 +30,7 @@ const Input = ({
   readOnly,
   isSearch = false,   // ← nuevo: muestra X para limpiar cuando hay valor
   suffix,             // ← nuevo: texto fijo a la derecha (ej: .pdf)
+  onSuffixClick,      // ← opcional: convierte el sufijo en botón interactivo
   inputRef: externalRef,
   ...rest
 }) => {
@@ -49,11 +50,11 @@ const Input = ({
 
   useLayoutEffect(() => {
     if (hasSuffix && suffixRef.current) {
-      setSuffixWidth(suffixRef.current.offsetWidth + 16);
+      setSuffixWidth(suffixRef.current.offsetWidth + (onSuffixClick ? 8 : 16));
     } else {
       setSuffixWidth(0);
     }
-  }, [hasSuffix, suffix]);
+  }, [hasSuffix, suffix, onSuffixClick]);
 
   const handleInputChange = (e) => {
     if (isNumber) {
@@ -133,9 +134,23 @@ const Input = ({
         )}
 
         {hasSuffix && (
-          <span ref={suffixRef} className={styles.inputSuffix}>
-            {suffix}
-          </span>
+          onSuffixClick ? (
+            <button
+              type="button"
+              ref={suffixRef}
+              className={`${styles.inputSuffix} ${styles.inputSuffixButton}`}
+              onClick={readOnly ? undefined : onSuffixClick}
+              disabled={readOnly}
+              tabIndex={-1}
+              title="Cambiar unidad"
+            >
+              {suffix}
+            </button>
+          ) : (
+            <span ref={suffixRef} className={styles.inputSuffix}>
+              {suffix}
+            </span>
+          )
         )}
 
         {/* Botón X: buscar con valor */}

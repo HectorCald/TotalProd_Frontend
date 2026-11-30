@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import useFormatNumber from '../../../../../hooks/useFormatNumber';
 import useFormatNumberPrice from '../../../../../hooks/useFormatNumberPrice';
 import { useNavigate } from 'react-router-dom';
@@ -21,29 +21,67 @@ const ConfirmacionPedido = ({ isOpen, onClose, totalBase, canasta, precioSelecci
   const [fechaRegistro, setFechaRegistro] = useState('');
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const hasInitializedDraftRef = useRef(false);
+  const prevDefaultsRef = useRef(pedidoDefaults);
 
-  React.useEffect(() => {
-    if (isOpen) {
-      if (pedidoDefaults) {
-        setObservaciones(pedidoDefaults.observaciones || '');
-        setSucursal(pedidoDefaults.sucursal_destino_id ? String(pedidoDefaults.sucursal_destino_id) : null);
-      }
-      
-      if (pedidoDefaults?.fecha) {
-        let fStr = pedidoDefaults.fecha;
-        if (fStr.includes('T') || fStr.includes('Z')) {
-          const d = new Date(fStr);
-          fStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-        } else {
-          fStr = fStr.substring(0, 10);
-        }
-        setFechaRegistro(fStr);
-      } else {
-        const d = new Date();
-        setFechaRegistro(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
-      }
+  const getTodayStr = useCallback(() => {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }, []);
+
+  const resetDraft = useCallback(() => {
+    hasInitializedDraftRef.current = false;
+    setSucursal(null);
+    setObservaciones('');
+    setFechaRegistro(getTodayStr());
+    setErrors({});
+  }, [getTodayStr]);
+
+  useEffect(() => {
+    if (prevDefaultsRef.current !== pedidoDefaults) {
+      prevDefaultsRef.current = pedidoDefaults;
+      hasInitializedDraftRef.current = false;
     }
-  }, [isOpen, pedidoDefaults]);
+  }, [pedidoDefaults]);
+
+  useEffect(() => {
+    if (!canasta || canasta.length === 0) {
+      resetDraft();
+    }
+  }, [canasta, resetDraft]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    setErrors({});
+
+    if (hasInitializedDraftRef.current) {
+      return;
+    }
+
+    hasInitializedDraftRef.current = true;
+
+    if (pedidoDefaults) {
+      setObservaciones(pedidoDefaults.observaciones || '');
+      setSucursal(pedidoDefaults.sucursal_destino_id ? String(pedidoDefaults.sucursal_destino_id) : null);
+    } else {
+      setObservaciones('');
+      setSucursal(null);
+    }
+
+    if (pedidoDefaults?.fecha) {
+      let fStr = pedidoDefaults.fecha;
+      if (fStr.includes('T') || fStr.includes('Z')) {
+        const d = new Date(fStr);
+        fStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      } else {
+        fStr = fStr.substring(0, 10);
+      }
+      setFechaRegistro(fStr);
+    } else {
+      setFechaRegistro(getTodayStr());
+    }
+  }, [isOpen, pedidoDefaults, getTodayStr]);
 
   const isEditing = !!(pedidoDefaults && pedidoDefaults.id);
   const totalFinal = roundTo1Decimal(Number(totalBase) || 0);
@@ -127,6 +165,7 @@ const ConfirmacionPedido = ({ isOpen, onClose, totalBase, canasta, precioSelecci
           sessionStorage.removeItem('pedidoParaEditar');
           navigate('/pedidos/almacen');
         }
+        resetDraft();
         onClose();
       } else {
         showDanger(null, result.message || 'Error al procesar el pedido.');

@@ -30,10 +30,11 @@
   box-sizing: border-box;
   padding: 10px 12px;
   font-size: 12.5px !important;
+  font-weight: 500;
   line-height: 1.4;
   color: var(--dark-color);
-  background: rgb(249, 249, 249);
-  border: 2px solid rgb(244, 243, 243);
+  background: #f8f8fa;
+  border: 2px solid #f1f1f5;
   border-radius: 7px;
   height: 45px;
   outline: none;
@@ -92,6 +93,38 @@
   user-select: none;
 }
 
+.inputSuffixButton {
+  right: 2px;
+  top: 2px;
+  height: calc(100% - 4px);
+  width: auto;
+  aspect-ratio: 1 / 1;
+  transform: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 5px 5px 0;
+  background: rgba(0, 0, 0, 0.05);
+  border: none;
+  font-family: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.inputSuffixButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .inputSuffixButton:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.1);
+    color: var(--primary-color);
+  }
+}
+
 .togglePassword {
   position: absolute;
   right: 10px;
@@ -127,6 +160,7 @@
 
 .input::placeholder {
   color: var(--tertiary-color);
+  font-weight: 400;
 }
 
 .input:focus,
@@ -227,8 +261,8 @@
 
 .selectNormal:focus,
 .selectNormal:focus-within {
-  border-color: rgb(244, 243, 243);
-  background: rgb(249, 249, 249);
+  border-color: #f1f1f5;
+  background: #f8f8fa;
 }
 
 .callButton {
@@ -244,6 +278,7 @@
 
 .value {
   color: var(--dark-color);
+  font-weight: 500;
   display: block;
   width: 100%;
   min-width: 0;
@@ -254,6 +289,7 @@
 
 .placeholder {
   color: var(--tertiary-color);
+  font-weight: 400;
   display: block;
   width: 100%;
   min-width: 0;
@@ -401,8 +437,8 @@
   justify-content: center;
   gap: 8px;
   padding: 16px 12px;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: #f8f8fa;
+  border: 2px solid #f1f1f5;
   border-radius: 8px;
   cursor: pointer;
   transition: ease, background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease, border-width 0.2s ease;
@@ -427,8 +463,8 @@
 
 @media (hover: hover) and (min-width: 1024px) {
   .optionBtn:hover {
-    border-color: #cbd5e1;
-    background-color: #f8fafc;
+    border-color: #e5e5ec;
+    background-color: #f4f4f8;
   }
 }
 
@@ -466,8 +502,8 @@
   width: 100%;
   box-sizing: border-box;
   position: relative;
-  background: rgb(249, 249, 249);
-  border: 2px solid rgb(244, 243, 243);
+  background: #f8f8fa;
+  border: 2px solid #f1f1f5;
   border-radius: 8px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -502,7 +538,7 @@
 }
 
 .checked {
-  background: rgb(249, 249, 249);
+  background: #f8f8fa;
 }
 
 .disabled,
@@ -609,8 +645,8 @@
 }
 
 .box {
-  background: var(--white-color, #ffffff);
-  border: 1px solid var(--quaternary-color, #e2e8f0);
+  background: #f8f8fa;
+  border: 2px solid #f1f1f5;
   border-radius: 8px;
   padding: 0;
   cursor: pointer;
@@ -623,8 +659,8 @@
 
 @media (hover: hover) and (min-width: 1024px) {
   .box:hover {
-    border-color: var(--tertiary-color, #cbd5e1);
-    background-color: rgba(0, 0, 0, 0.01);
+    border-color: #e5e5ec;
+    background-color: #f4f4f8;
   }
 }
 
