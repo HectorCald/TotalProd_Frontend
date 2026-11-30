@@ -10,6 +10,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding: 8px;
+  background-color: #f8f8fa;
+  border-radius: 13px;
   user-select: none;
   -webkit-user-select: none;
   position: relative;
@@ -19,12 +22,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 3px 10px rgba(0, 0, 0, 0.025);
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .itemLeft {
@@ -38,47 +45,57 @@
 .moduleIconWrapper {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  background-color: white;
-  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  background-color: var(--primary-color-light, rgba(45, 190, 161, 0.12));
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--primary-color, #2563eb);
-  font-size: 18px;
+  color: var(--primary-color);
+  font-size: 17px;
   flex-shrink: 0;
 }
 
 .itemTitle {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #1e293b;
+  letter-spacing: -0.01em;
+  color: #18181b;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-transform: uppercase;
 }
 
 .dragHandle {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #64748b;
-  font-size: 24px;
+  color: #a1a1aa;
+  font-size: 20px;
   flex-shrink: 0;
-  background-color: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  background-color: transparent;
+  border: none;
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .dragHandle:active {
   cursor: grabbing;
+  color: var(--primary-color);
+  background-color: #f4f4f5;
+}
+
+@media (hover: hover) and (min-width: 1024px) {
+  .dragHandle:hover {
+    color: var(--secondary-color);
+    background-color: #f4f4f5;
+  }
 }
 
 .dragHandle i {
@@ -86,9 +103,9 @@
 }
 
 .dropPlaceholder {
-  border: 2px dashed var(--primary-color, #2563eb);
-  background-color: #eff6ff;
-  border-radius: 8px;
+  border: 1.5px dashed var(--primary-color);
+  background-color: var(--primary-color-light, rgba(45, 190, 161, 0.08));
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,24 +117,27 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--primary-color, #2563eb);
-  font-size: 13px;
+  color: var(--primary-color);
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .floatingGhost {
   position: fixed;
   pointer-events: none;
-  z-index: 10000;
+  z-index: 10020;
   display: flex;
   align-items: center;
-  padding: 10px 14px;
-  background-color: white;
-  border: 2px solid var(--primary-color, #2563eb);
-  border-radius: 8px;
-  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.25);
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 11px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
-  opacity: 0.95;
+  transform: scale(1.02);
+  opacity: 1;
 }
 
 .resetBtnWrapper {

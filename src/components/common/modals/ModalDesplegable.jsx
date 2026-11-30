@@ -96,8 +96,9 @@ const ModalDesplegable = ({
                 onClose={onClose}
                 title={title}
                 hideFooter={true}
+                hideClose={!title}
                 disableClose={disableClose}
-                contentStyle={{ padding: '10px 20px 20px 20px' }}
+                contentStyle={{ padding: title ? '10px 20px 20px 20px' : '20px' }}
             >
                 {validOptions.map((option, index) => (
                     <Boton

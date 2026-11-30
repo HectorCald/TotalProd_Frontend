@@ -36,7 +36,6 @@ const ModalOpcionesAlmacen = ({ isOpen, onClose }) => {
         <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
-            title="Opciones de Almacén General"
             options={options}
         />
     );

@@ -209,7 +209,6 @@ const ModalOpcionesClientes = ({ isOpen, onClose, clientes = [], onClientesActua
         <ModalDesplegable
             isOpen={isOpen}
             onClose={handleClose}
-            title="Opciones de Clientes"
             options={options}
             disableClose={loading}
         >

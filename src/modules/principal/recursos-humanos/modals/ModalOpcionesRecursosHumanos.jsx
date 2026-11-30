@@ -47,7 +47,6 @@ const ModalOpcionesRecursosHumanos = ({ isOpen, onClose }) => {
         <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
-            title="Opciones de Recursos Humanos"
             options={options}
         />
     );

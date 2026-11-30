@@ -35,7 +35,6 @@ const ModalOpcionesMateriaPrima = ({ isOpen, onClose }) => {
         <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
-            title="Opciones de Materia Prima"
             options={options}
         />
     );

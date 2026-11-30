@@ -20,7 +20,6 @@ const ModalOpcionesPedidos = ({ isOpen, onClose }) => {
         <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
-            title="Seleccionar Pedido"
             options={options}
         />
     );

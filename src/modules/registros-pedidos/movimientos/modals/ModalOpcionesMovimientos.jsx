@@ -20,7 +20,6 @@ const ModalOpcionesMovimientos = ({ isOpen, onClose }) => {
         <ModalDesplegable
             isOpen={isOpen}
             onClose={onClose}
-            title="Seleccionar Movimiento"
             options={options}
         />
     );

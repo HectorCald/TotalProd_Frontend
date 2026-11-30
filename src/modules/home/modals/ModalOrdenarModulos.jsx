@@ -143,6 +143,25 @@ const ModalOrdenarModulos = ({ isOpen, onClose, modules = [], storageKey = 'home
     }
   };
 
+  const renderItemContent = (item, { grabbing = false, onPointerDown } = {}) => (
+    <>
+      <div className={styles.itemLeft}>
+        <div className={styles.moduleIconWrapper}>
+          <i className={`bx bx-${item.icon}`}></i>
+        </div>
+        <span className={styles.itemTitle}>{item.title}</span>
+      </div>
+      <div
+        className={styles.dragHandle}
+        title={grabbing ? undefined : 'Presiona y arrastra para mover'}
+        style={grabbing ? { cursor: 'grabbing' } : undefined}
+        onPointerDown={onPointerDown}
+      >
+        <i className="bx bx-menu"></i>
+      </div>
+    </>
+  );
+
   const renderList = () => {
     if (!dragState) {
       return items.map((item, index) => (
@@ -151,19 +170,7 @@ const ModalOrdenarModulos = ({ isOpen, onClose, modules = [], storageKey = 'home
           data-item-index={index}
           className={styles.item}
         >
-          <div className={styles.itemLeft}>
-            <div
-              className={styles.dragHandle}
-              title="Presiona y arrastra para mover"
-              onPointerDown={(e) => handlePointerDown(e, index)}
-            >
-              <i className="bx bx-menu"></i>
-            </div>
-            <div className={styles.moduleIconWrapper}>
-              <i className={`bx bx-${item.icon}`}></i>
-            </div>
-            <span className={styles.itemTitle}>{item.title}</span>
-          </div>
+          {renderItemContent(item, { onPointerDown: (e) => handlePointerDown(e, index) })}
         </div>
       ));
     }
@@ -195,15 +202,7 @@ const ModalOrdenarModulos = ({ isOpen, onClose, modules = [], storageKey = 'home
             data-remaining-index={i}
             className={styles.item}
           >
-            <div className={styles.itemLeft}>
-              <div className={styles.dragHandle} style={{ cursor: 'grabbing' }}>
-                <i className="bx bx-menu"></i>
-              </div>
-              <div className={styles.moduleIconWrapper}>
-                <i className={`bx bx-${item.icon}`}></i>
-              </div>
-              <span className={styles.itemTitle}>{item.title}</span>
-            </div>
+            {renderItemContent(item, { grabbing: true })}
           </div>
         );
       }
@@ -240,15 +239,7 @@ const ModalOrdenarModulos = ({ isOpen, onClose, modules = [], storageKey = 'home
               height: `${dragState.height}px`,
             }}
           >
-            <div className={styles.itemLeft}>
-              <div className={styles.dragHandle} style={{ cursor: 'grabbing' }}>
-                <i className="bx bx-menu"></i>
-              </div>
-              <div className={styles.moduleIconWrapper}>
-                <i className={`bx bx-${dragState.draggedItem.icon}`}></i>
-              </div>
-              <span className={styles.itemTitle}>{dragState.draggedItem.title}</span>
-            </div>
+            {renderItemContent(dragState.draggedItem, { grabbing: true })}
           </div>
         )}
 

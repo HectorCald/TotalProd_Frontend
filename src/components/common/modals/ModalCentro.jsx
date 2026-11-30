@@ -26,6 +26,7 @@ const ModalCentro = ({
     contentStyle = {},
     receipt = false,
     hideCancel = false,
+    hideClose = false,
     modalClassName = ''
 }) => {
     const { registerModal, unregisterModal } = useModalStack();
@@ -66,15 +67,17 @@ const ModalCentro = ({
                 {title ? (
                     <div className={styles.header}>
                         <h2 className={styles.title}>{typeof title === 'string' ? title.toUpperCase() : title}</h2>
-                        <div className={styles.closeBtn} onClick={disableClose ? undefined : onClose} style={{ opacity: disableClose ? 0.5 : 1, cursor: disableClose ? 'not-allowed' : 'pointer' }}>
-                            <BoxIcon name="x" color="#999" />
-                        </div>
+                        {!hideClose && (
+                            <div className={styles.closeBtn} onClick={disableClose ? undefined : onClose} style={{ opacity: disableClose ? 0.5 : 1, cursor: disableClose ? 'not-allowed' : 'pointer' }}>
+                                <BoxIcon name="x" color="#999" />
+                            </div>
+                        )}
                     </div>
-                ) : (
+                ) : !hideClose ? (
                     <div className={styles.closeBtnOutside} onClick={disableClose ? undefined : onClose} style={{ opacity: disableClose ? 0.5 : 1, cursor: disableClose ? 'not-allowed' : 'pointer' }}>
                         <BoxIcon name="x" color="#999" />
                     </div>
-                )}
+                ) : null}
                 
                 <div className={styles.content} style={{ ...(visibleOverflow ? { overflow: 'visible' } : {}), ...contentStyle }}>
                     {mensaje && <p className={styles.mensaje}>{mensaje}</p>}
