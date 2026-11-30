@@ -134,6 +134,12 @@
     gap: 16px;
 }
 
+.content .filterSection {
+    background-color: #f8f8fa;
+    border: none;
+    border-radius: 13px;
+}
+
 .footer {
     padding: 16px 20px;
     border-top: 1px solid var(--border-color, #e2e8f0);

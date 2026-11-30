@@ -4,7 +4,6 @@ import SelectProveedores from '../../../../../components/common/fast/SelectProve
 import SelectMetodoPago from '../../../../../components/common/fast/SelectMetodoPago';
 import Input from '../../../../../components/common/inputs/Input';
 import Checkbox from '../../../../../components/common/inputs/Checkbox';
-import InfoDisplay from '../../../../../components/common/outputs/InfoDisplay';
 import movimientosAcopioService from '../../../../../services/movimientosAcopioService';
 import { useToast } from '../../../../../context/ToastContext';
 
@@ -58,7 +57,7 @@ const ConfirmacionEntrada = ({ isOpen, onClose, producto, onSuccess, pedidoId, h
     if (!cantidad || Number(cantidad) <= 0) newErrors.cantidad = true;
 
     if (registrarGasto) {
-      if (!costo) newErrors.costo = true;
+      if (!costo || Number(costo) <= 0) newErrors.costo = true;
       if (!metodoPago) newErrors.metodoPago = true;
     }
 
@@ -102,11 +101,8 @@ const ConfirmacionEntrada = ({ isOpen, onClose, producto, onSuccess, pedidoId, h
       }
 
       showSuccess(null, 'Entrada registrada con éxito');
-      setTimeout(() => {
-        onClose();
-        if (onSuccess) onSuccess(result.data);
-        setIsSubmitting(false);
-      }, 300);
+      onClose();
+      if (onSuccess) onSuccess(result.data);
     } catch (error) {
       showDanger(null, 'Revisa tu conexión a internet');
     } finally {
@@ -133,34 +129,6 @@ const ConfirmacionEntrada = ({ isOpen, onClose, producto, onSuccess, pedidoId, h
       contentStyle={{ paddingBlock: 0 }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', pointerEvents: isSubmitting ? 'none' : 'auto', opacity: isSubmitting ? 0.7 : 1 }}>
-        {producto && (() => {
-          let color;
-          const qty = Number(producto.quantity ?? 0);
-          const min = Number(producto.stock_minimo ?? 0);
-          if (min > 0) {
-            if (qty <= min) color = 'var(--error-color)';
-            else if (qty <= min * 1.5) color = 'var(--warning-color)';
-            else color = 'var(--info-color)';
-          } else {
-            if (qty <= 0) color = 'var(--error-color)';
-            else if (qty <= 5) color = 'var(--warning-color)';
-            else color = 'var(--info-color)';
-          }
-
-          return (
-            
-               <InfoDisplay 
-                 label="Producto Seleccionado"
-                 value={producto.name}
-                 subValue={`Stock: ${qty} ${producto.type_measure?.code || ''}`}
-                 subValueColor={color}
-                 icon="bx-box"
-                 noSubValueBackground={true}
-               />
-          
-          );
-        })()}
-
         <Input 
           label="Cantidad"
           tipo="number"
@@ -188,7 +156,7 @@ const ConfirmacionEntrada = ({ isOpen, onClose, producto, onSuccess, pedidoId, h
               onChange={(checked) => {
                 setRegistrarGasto(checked);
                 if (!checked) {
-                  setErrors({});
+                  setErrors(prev => ({ ...prev, costo: false, metodoPago: false }));
                 }
               }}
             >

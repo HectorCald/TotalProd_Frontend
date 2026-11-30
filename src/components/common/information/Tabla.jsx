@@ -163,6 +163,27 @@ const Tabla = ({
 
     const loaderRef = useRef(null);
     const loaderMobileRef = useRef(null);
+    const containerRef = useRef(null);
+    const headerRef = useRef(null);
+
+    useEffect(() => {
+        if (!isLargeScreen) return;
+        const headerEl = headerRef.current;
+        const containerEl = containerRef.current;
+        if (!headerEl || !containerEl) return;
+
+        const updateHeaderHeight = () => {
+            containerEl.style.setProperty('--tabla-header-height', `${headerEl.offsetHeight}px`);
+        };
+
+        updateHeaderHeight();
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(updateHeaderHeight);
+            observer.observe(headerEl);
+            return () => observer.disconnect();
+        }
+    }, [isLargeScreen, hideSearch, customHeaderComponent, buttonLabel]);
 
     useEffect(() => {
         if (!onLoadMore || isLoading || isLoadingMore) return;
@@ -190,8 +211,8 @@ const Tabla = ({
     }, [onLoadMore, isLoading, isLoadingMore, isLargeScreen, data]);
 
     return (
-        <div className={styles.container} style={containerStyle}>
-            <div className={styles.header}>
+        <div ref={containerRef} className={styles.container} data-tabla="true" style={containerStyle}>
+            <div ref={headerRef} className={styles.header}>
                 <div className={styles.searchWrapper} style={{ display: 'flex', gap: '12px', alignItems: 'center', flex: 1, maxWidth: '600px', justifyContent: 'flex-start' }}>
                     {!hideSearch && (
                         <div style={{ flex: 1 }}>
@@ -431,7 +452,7 @@ const Tabla = ({
                 </table>
                 </div>
             ) : (
-                <div className={styles.mobileListWrapper} onScroll={handleScroll}>
+                <div className={styles.mobileListWrapper} data-tabla-list="true" onScroll={handleScroll}>
                     {isLoading ? (
                         Array.from({ length: 6 }).map((_, index) => (
                             <div key={index} style={{ padding: '12px 0', borderBottom: '1px solid #f1f5f9' }}>

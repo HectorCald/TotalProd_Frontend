@@ -1,7 +1,8 @@
 .dashboardContainer {
   display: flex;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -27,6 +28,7 @@
   padding: 10px 0px;
   padding-top: 10px;
   text-transform: uppercase;
+  flex-shrink: 0;
 }
 
 .itemsGrid {
@@ -44,8 +46,23 @@
   .contentArea {
     display: flex;
     flex-direction: column;
+    height: calc(100vh - 60px);
+    height: calc(100dvh - 60px);
     padding-bottom: 80px;
     gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .contentArea:has(> [data-tabla="true"]) {
+    display: block;
+    padding-bottom: 0;
+  }
+
+  .contentArea:has(> [data-tabla="true"]) [data-tabla-list="true"] {
+    padding-bottom: calc(95px + env(safe-area-inset-bottom, 0px));
   }
 }
 

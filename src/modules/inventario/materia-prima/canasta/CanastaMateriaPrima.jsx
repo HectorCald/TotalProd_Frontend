@@ -61,6 +61,13 @@ const CanastaMateriaPrima = ({
 
   const confirmarPedido = async () => {
     if (cargando || canasta.length === 0) return;
+
+    const hayCantidadInvalida = canasta.some(p => !p.cantidad || Number(p.cantidad) <= 0);
+    if (hayCantidadInvalida) {
+      showDanger(null, 'Todas las cantidades de la canasta deben ser mayores a 0.');
+      return;
+    }
+
     setCargando(true);
 
     try {
@@ -87,6 +94,8 @@ const CanastaMateriaPrima = ({
           result?.message || 'No se pudo generar el pedido. Intenta nuevamente.'
         );
       }
+    } catch (error) {
+      showDanger(null, error?.message || 'Revisa tu conexión a internet');
     } finally {
       setCargando(false);
     }

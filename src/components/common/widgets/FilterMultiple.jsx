@@ -334,7 +334,7 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
                                 }
 
                                 return (
-                                <Accordion key={filter.id} title={filter.title} defaultOpen={true}>
+                                <Accordion key={filter.id} title={filter.title} defaultOpen={true} className={styles.filterSection}>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                                         {filter.type === 'date' ? (
                                             <>

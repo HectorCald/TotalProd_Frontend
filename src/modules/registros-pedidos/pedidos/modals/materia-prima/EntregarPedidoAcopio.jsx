@@ -27,6 +27,7 @@ const EntregarPedidoAcopio = ({ isOpen, onClose, pedido, onEntregado }) => {
     const [fieldErrors, setFieldErrors] = useState({
         peso: false,
         piezas: false,
+        proveedor_id: false,
         costo: false,
         metodo_pago: false,
         estado_llegada: false
@@ -49,6 +50,7 @@ const EntregarPedidoAcopio = ({ isOpen, onClose, pedido, onEntregado }) => {
             setFieldErrors({
                 peso: false,
                 piezas: false,
+                proveedor_id: false,
                 costo: false,
                 metodo_pago: false,
                 estado_llegada: false
@@ -81,6 +83,7 @@ const EntregarPedidoAcopio = ({ isOpen, onClose, pedido, onEntregado }) => {
         const newErrors = {
             peso: false,
             piezas: false,
+            proveedor_id: false,
             costo: false,
             metodo_pago: false,
             estado_llegada: false
@@ -93,6 +96,10 @@ const EntregarPedidoAcopio = ({ isOpen, onClose, pedido, onEntregado }) => {
         }
         if (!formData.piezas || parseFloat(formData.piezas) <= 0) {
             newErrors.piezas = true;
+            hasErrors = true;
+        }
+        if (!formData.proveedor_id) {
+            newErrors.proveedor_id = true;
             hasErrors = true;
         }
         if (!formData.costo || parseFloat(formData.costo) <= 0) {
@@ -227,7 +234,12 @@ const EntregarPedidoAcopio = ({ isOpen, onClose, pedido, onEntregado }) => {
 
                 <SelectProveedores
                     value={formData.proveedor_id}
-                    onChange={(val) => setFormData({ ...formData, proveedor_id: val })}
+                    onChange={(val) => {
+                        setFormData({ ...formData, proveedor_id: val });
+                        setFieldErrors(prev => ({ ...prev, proveedor_id: false }));
+                    }}
+                    required={true}
+                    error={fieldErrors.proveedor_id}
                     disabled={loading}
                     fetchTrigger={isOpen}
                 />

@@ -295,9 +295,8 @@ const MateriaPrima = () => {
               if (isCanastaMode) {
                 agregarProducto(producto);
               } else if (path.includes('/materia-prima/salidas')) {
-                const qty = producto.quantity !== undefined && producto.quantity !== null ? producto.quantity : 0;
-                const rawStock = 0; // Ajustar según lógica de stock real
-                if (modoCanastaStr === 'SALIDA' && qty <= rawStock) {
+                const qty = Number(producto.quantity ?? 0);
+                if (qty <= 0) {
                   showDanger('Stock insuficiente', 'El producto no tiene stock suficiente para realizar una salida');
                   return;
                 }
@@ -402,12 +401,36 @@ const MateriaPrima = () => {
         isOpen={modalSalidaOpen}
         onClose={() => setModalSalidaOpen(false)}
         producto={productoSeleccionado}
+        onSuccess={(movimientoCreado) => {
+          if (movimientoCreado?.product?.id) {
+            const updatedQty = movimientoCreado.product.quantity;
+            setProductos(prev => prev.map(p => p.id === movimientoCreado.product.id ? { ...p, quantity: updatedQty } : p));
+            setProductoSeleccionado(prev => prev && prev.id === movimientoCreado.product.id ? { ...prev, quantity: updatedQty } : prev);
+          }
+        }}
       />
       
       <ConfirmacionEntrada
         isOpen={modalEntradaOpen}
         onClose={() => setModalEntradaOpen(false)}
         producto={productoSeleccionado}
+        onSuccess={async (movimientoCreado) => {
+          if (movimientoCreado?.product?.id) {
+            const updatedQty = movimientoCreado.product.quantity;
+            setProductos(prev => prev.map(p => p.id === movimientoCreado.product.id ? { ...p, quantity: updatedQty } : p));
+            setProductoSeleccionado(prev => prev && prev.id === movimientoCreado.product.id ? { ...prev, quantity: updatedQty } : prev);
+          }
+          if (movimientoCreado?.restar_ingredientes) {
+            try {
+              const res = await productsAcopioService.getAll(1, Math.max(productos.length, 30), debouncedSearch, categoriaId, sortOrder);
+              if (res?.success && Array.isArray(res.data)) {
+                setProductos(res.data);
+              }
+            } catch (e) {
+              // Ignorar error silencioso al refrescar ingredientes
+            }
+          }
+        }}
       />
 
       {/* Botón flotante para la canasta en móvil */}
