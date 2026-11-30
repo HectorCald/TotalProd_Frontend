@@ -225,6 +225,12 @@
   border-color: var(--primary-color);
 }
 
+.selectNormal:focus,
+.selectNormal:focus-within {
+  border-color: rgb(244, 243, 243);
+  background: rgb(249, 249, 249);
+}
+
 .callButton {
   display: flex;
   align-items: center;
@@ -317,7 +323,7 @@
   padding: 4px 0;
   list-style: none;
   background: white;
-  border: 1px solid var(--quaternary-color);
+  border: none;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   max-height: 150px;

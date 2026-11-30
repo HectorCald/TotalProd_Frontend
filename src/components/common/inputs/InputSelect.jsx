@@ -94,7 +94,7 @@ const InputSelect = ({
       <div className={`${styles.inputWrap} ${isLocked ? styles.inputWrapReadOnly : ''}`}>
         <button
           type="button"
-          className={`${styles.input} ${styles.callButton} ${styles.inputWithClear} ${error ? styles.inputError : ''} ${open ? styles.inputOpen : ''}`}
+          className={`${styles.input} ${styles.callButton} ${styles.selectNormal} ${styles.inputWithClear} ${error ? styles.inputError : ''}`}
           onClick={handleToggle}
           disabled={isLocked}
         >

@@ -50,10 +50,10 @@ const ReceiptView = ({
     detailsContent,
     children,
 
-    // Botón principal inferior (oscuro)
+    // Botón principal inferior (primario)
     primaryButtonLabel,
     primaryButtonIcon = 'shopping-bag',
-    primaryButtonClassName = 'btn-dark',
+    primaryButtonClassName = 'btn-primary',
     onPrimaryClick,
     primaryButtonLoading = false,
     primaryButtonDisabled = false,

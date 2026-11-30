@@ -18,15 +18,10 @@ import reglasProduccionDamabravaService from '../../../../services/reglasProducc
 import { seleccionarReglaParaProducto, calcularPagoProcesos } from '../../../../utils/reglasPagoHelper';
 
 const IngresoRow = ({ ingreso, onClick }) => {
-    const literalDate = useFechaLiteral(ingreso.fecha, false, true);
-    const fechaFormateada = literalDate
-        ? literalDate.replace(', ', ' • ')
-        : (ingreso.fecha ? ingreso.fecha.split('T')[0] : '');
+    const literalDate = useFechaLiteral(ingreso.fecha, true);
+    const fechaFormateada = literalDate || (ingreso.fecha ? ingreso.fecha.split('T')[0] : '');
 
     const cantidad = ingreso.productos?.reduce((sum, p) => sum + Number(p.cantidad || 0), 0) || 0;
-    const codigo = ingreso.codigo
-        ? (String(ingreso.codigo).startsWith('#') ? ingreso.codigo : `#${ingreso.codigo}`)
-        : null;
 
     return (
         <button
@@ -40,11 +35,10 @@ const IngresoRow = ({ ingreso, onClick }) => {
             <div className={styles.ingresoBody}>
                 <div className={styles.ingresoTop}>
                     <span className={styles.ingresoQty}>+{cantidad} ud</span>
-                    {codigo && <span className={styles.ingresoCode}>{codigo}</span>}
+                    {fechaFormateada && (
+                        <span className={styles.ingresoDate}>• {fechaFormateada}</span>
+                    )}
                 </div>
-                {fechaFormateada && (
-                    <span className={styles.ingresoDate}>{fechaFormateada}</span>
-                )}
                 {ingreso.observaciones && (
                     <span className={styles.ingresoObs}>{ingreso.observaciones}</span>
                 )}

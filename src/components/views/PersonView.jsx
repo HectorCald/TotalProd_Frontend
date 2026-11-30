@@ -166,7 +166,7 @@ const PersonView = ({
     // Botón principal inferior (consistente con ReceiptView)
     primaryButtonLabel,
     primaryButtonIcon = 'edit',
-    primaryButtonClassName = 'btn-dark',
+    primaryButtonClassName = 'btn-primary',
     onPrimaryClick,
     primaryButtonLoading = false,
     primaryButtonDisabled = false,
