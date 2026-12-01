@@ -88,8 +88,8 @@ function App() {
   });
 
   useEffect(() => {
-    // Registrar Service Worker
-    if ('serviceWorker' in navigator) {
+    // Registrar Service Worker solo en producción (evita conflictos con HMR en desarrollo)
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
       navigator.serviceWorker.register('/service-worker.js')
         .then(registration => {
           console.log('✅ Service Worker registrado:', registration);
