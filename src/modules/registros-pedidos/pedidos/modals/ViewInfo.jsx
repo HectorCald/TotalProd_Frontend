@@ -17,7 +17,7 @@ import DescargarDatos from '../../../../components/ui/DescargarDatos';
 import Skeleton from '../../../../components/common/widgets/Skeleton';
 import pedidosAlmacenService from '../../../../services/pedidosAlmacenService';
 
-const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onEliminar, onAnular, onIngresar }) => {
+const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onEliminar, onAnular, onIngresar, showActions = false }) => {
     const [isProductosOpen, setIsProductosOpen] = useState(false);
     const [isDescargaOpen, setIsDescargaOpen] = useState(false);
     const [isViewMovimientoOpen, setIsViewMovimientoOpen] = useState(false);
@@ -385,6 +385,7 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
                 menuAlign="end"
                 menuLoading={loadingMovimiento || loadingMovimientoEntrada || loadingIngreso}
                 menuDisabled={isLoadingDetails}
+                showActions={showActions}
             />
 
             <ProductosMovimiento
@@ -398,6 +399,7 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
                     isOpen={isViewMovimientoOpen}
                     onClose={() => setIsViewMovimientoOpen(false)}
                     movimiento={selectedMovimiento}
+                    showActions={false}
                     onActualizar={(updatedMovimiento) => {
                         setSelectedMovimiento((prev) => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
                     }}

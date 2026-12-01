@@ -12,7 +12,7 @@ const formatMeasureQuantity = (rawValue, code = '') => {
     return code ? `${formatted} ${code}` : formatted;
 };
 
-const ViewInfo = ({ isOpen, onClose, producto, onEdit, onDelete }) => {
+const ViewInfo = ({ isOpen, onClose, producto, onEdit, onDelete, showActions = false }) => {
     if (!producto) return null;
 
     const quantityVal = producto.quantity !== undefined && producto.quantity !== null ? Number(producto.quantity) : 0;
@@ -122,6 +122,7 @@ const ViewInfo = ({ isOpen, onClose, producto, onEdit, onDelete }) => {
             menuOptions={menuOptions}
             menuPosition="top"
             menuAlign="end"
+            showActions={showActions}
         />
     );
 };

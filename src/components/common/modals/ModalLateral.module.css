@@ -8,7 +8,7 @@
     z-index: 10010;
     display: flex;
     justify-content: flex-end;
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn 0.25s ease;
 }
 
 .drawer {
@@ -20,7 +20,7 @@
     flex-direction: column;
     box-shadow: -4px 0 15px rgba(0, 0, 0, 0.1);
     transform: translateX(100%);
-    animation: slideIn 0.3s forwards ease;
+    animation: slideIn 0.28s forwards cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .header {
@@ -29,6 +29,7 @@
     align-items: center;
     padding: 14px 24px;
     border-bottom: 1px solid #f0f0f0;
+    flex-shrink: 0;
 }
 
 .title {
@@ -67,6 +68,7 @@
     border-top: 1px solid #f0f0f0;
     display: flex;
     justify-content: flex-end;
+    flex-shrink: 0;
 }
 
 .footerButtons {

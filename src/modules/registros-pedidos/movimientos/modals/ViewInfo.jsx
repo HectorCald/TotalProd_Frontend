@@ -60,7 +60,7 @@ const formatMetodoPagoLabel = (metodoPago) => {
     return map[key] || (metodoPago.charAt(0).toUpperCase() + metodoPago.slice(1).toLowerCase());
 };
 
-const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onEliminar, onAnular, onActualizar }) => {
+const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onEliminar, onAnular, onActualizar, showActions = false }) => {
     const { formatPrice } = useFormatNumber();
     const { calculateSubtotal, calculateSpecialPrice } = useFormatNumberPrice();
     const { showDanger } = useToast();
@@ -517,7 +517,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
                                         valor: observaciones,
                                         column: true
                                     },
-                                    (!movimiento.product && movimiento.estado !== 'anulado') && {
+                                    (showActions && !movimiento.product && movimiento.estado !== 'anulado') && {
                                         text: (
                                             <Link
                                                 text="Editar detalles"
@@ -536,7 +536,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
                             />
                         </>
                     }
-                    actionButton={
+                    actionButton={showActions ? (
                         <>
                             {isLoadingDetails ? (
                                 <Skeleton width="100%" height="44px" style={{ borderRadius: '8px' }} />
@@ -608,7 +608,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
                                 </div>
                             )}
                         </>
-                    }
+                    ) : null}
                 />
         </ModalCentro>
 
@@ -644,6 +644,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
             isOpen={isPagoViewOpen}
             onClose={() => setIsPagoViewOpen(false)}
             pago={selectedPago}
+            showActions={false}
             onEliminar={(id) => {
                 setHideGastos(true);
             }}
@@ -653,6 +654,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
             isOpen={isDeudaViewOpen}
             onClose={() => setIsDeudaViewOpen(false)}
             deuda={selectedDeuda}
+            showActions={false}
             onEliminar={(id) => {
                 setHideDeudas(true);
             }}
@@ -663,6 +665,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
             setIsOpen={setIsPedidoViewOpen}
             onClose={() => setIsPedidoViewOpen(false)}
             pedido={selectedPedido}
+            showActions={false}
             onIngresar={(updatedPedido) => {
                 setIsPedidoViewOpen(false);
                 if (updatedPedido && updatedPedido.estado === 'Pendiente') {

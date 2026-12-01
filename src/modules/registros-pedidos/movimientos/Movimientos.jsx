@@ -436,6 +436,7 @@ const Movimientos = () => {
           movimiento={movimientoSeleccionado}
           onEliminar={handleMovimientoEliminado}
           onAnular={handleMovimientoAnulado}
+          showActions={true}
         />
       ) : (
         <ViewInfo
@@ -445,6 +446,7 @@ const Movimientos = () => {
           onEliminar={handleMovimientoEliminado}
           onAnular={handleMovimientoAnulado}
           onActualizar={handleMovimientoActualizado}
+          showActions={true}
         />
       )}
       {!isLargeScreen && <MenuSide />}

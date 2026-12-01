@@ -11,7 +11,7 @@ import movimientosAlmacenService from '../../../../services/movimientosAlmacenSe
 import ViewInfoMovimiento from '../../../registros-pedidos/movimientos/modals-alm/ViewInfo';
 import EliminarDeuda from './EliminarDeuda';
 
-const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onEliminar }) => {
+const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onEliminar, showActions = false }) => {
     const { formatPrice } = useFormatNumber();
     const { showSuccess, showDanger } = useToast();
     const [isAgregarOpen, setIsAgregarOpen] = useState(false);
@@ -147,7 +147,7 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
                 title="Historial de Pagos"
                 items={pagos}
                 loading={loadingPagos}
-                onDelete={handleEliminarPago}
+                onDelete={showActions ? handleEliminarPago : undefined}
                 deletingId={deletingPagoId}
             />
         </>
@@ -206,6 +206,7 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
                 menuPosition="top"
                 menuAlign="end"
                 menuLoading={loadingMovimiento}
+                showActions={showActions}
             />
 
             {isAgregarOpen && (
@@ -222,6 +223,7 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
                     isOpen={isViewMovimientoOpen}
                     onClose={() => setIsViewMovimientoOpen(false)}
                     movimiento={selectedMovimiento}
+                    showActions={false}
                     onActualizar={(updatedMovimiento) => {
                         setSelectedMovimiento((prev) => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
                     }}

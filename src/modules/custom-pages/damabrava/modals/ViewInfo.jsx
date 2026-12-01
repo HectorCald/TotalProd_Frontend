@@ -48,7 +48,7 @@ const IngresoRow = ({ ingreso, onClick }) => {
     );
 };
 
-const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onEliminar, onVerificar, onAnular, onIngresar }) => {
+const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onEliminar, onVerificar, onAnular, onIngresar, showActions = false }) => {
     const { showDanger } = useToast();
     const [isEliminarOpen, setIsEliminarOpen] = useState(false);
     const [isVerificarOpen, setIsVerificarOpen] = useState(false);
@@ -417,6 +417,7 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
                 menuPosition="top"
                 menuAlign="end"
                 menuLoading={loadingPago}
+                showActions={showActions}
             />
 
             <EliminarRegistro
@@ -455,6 +456,7 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
                         loadIngresos();
                     }}
                     movimiento={selectedMovimiento}
+                    showActions={true}
                     onAnular={(updatedMovimiento) => {
                         setSelectedMovimiento({ ...updatedMovimiento, estado: 'anulado' });
                         loadIngresos();

@@ -169,6 +169,7 @@ const Proveedores = () => {
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
         proveedor={proveedorSeleccionado}
+        showActions={true}
         onEdit={(proveedor) => {
           setProveedorSeleccionado(proveedor);
           setIsModalOpen(true);

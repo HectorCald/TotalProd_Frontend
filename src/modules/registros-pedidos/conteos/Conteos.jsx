@@ -181,6 +181,7 @@ const Conteos = () => {
         conteo={conteoSeleccionado}
         onEliminar={handleConteoEliminado}
         onReemplazar={handleConteoReemplazado}
+        showActions={true}
       />
 
       <SelectTipoNuevo

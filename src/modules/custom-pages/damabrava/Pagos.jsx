@@ -339,6 +339,7 @@ const Pagos = () => {
         onPagoActualizado={handlePagoActualizado}
         onPagoEliminado={handlePagoEliminado}
         reglas={reglasProduccion}
+        showActions={true}
       />
 
       <RegistrarPago

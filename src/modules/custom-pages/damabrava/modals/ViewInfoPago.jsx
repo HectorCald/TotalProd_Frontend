@@ -24,7 +24,8 @@ const ViewInfoPago = ({
     onClose,
     pago,
     onPagoActualizado,
-    onPagoEliminado
+    onPagoEliminado,
+    showActions = false
 }) => {
     const [detallePago, setDetallePago] = useState(pago || null);
     const [isMarcarOpen, setIsMarcarOpen] = useState(false);
@@ -230,6 +231,7 @@ const ViewInfoPago = ({
             menuOptions={menuOptions}
             menuPosition="top"
             menuAlign="end"
+            showActions={showActions}
         />
 
         <MarcarPago

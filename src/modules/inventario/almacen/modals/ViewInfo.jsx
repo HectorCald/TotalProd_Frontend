@@ -8,7 +8,7 @@ import AgregarEditarProducto from './AgregarEditarProducto';
 import EliminarProducto from './EliminarProducto';
 import { formatRecetaCantidad, renderDropdownListCard } from '../../utils/productViewHelpers';
 
-const ViewInfo = ({ isOpen, onClose, producto: propsProducto, onEdit, onDelete, onGuardar, onEliminar, readOnly }) => {
+const ViewInfo = ({ isOpen, onClose, producto: propsProducto, onEdit, onDelete, onGuardar, onEliminar, readOnly, showActions = false }) => {
     const { showSuccess } = useToast();
     const { formatPrice } = useFormatNumber();
     const { user } = useUser();
@@ -226,6 +226,7 @@ const ViewInfo = ({ isOpen, onClose, producto: propsProducto, onEdit, onDelete, 
                 menuOptions={menuOptions}
                 menuPosition="top"
                 menuAlign="end"
+                showActions={showActions}
             />
 
             <AgregarEditarProducto

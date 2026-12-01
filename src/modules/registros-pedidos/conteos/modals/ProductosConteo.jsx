@@ -44,6 +44,27 @@ const ProductosConteo = ({ isOpen, onClose, conteoSeleccionado }) => {
             isMobileMain: true
         },
         {
+            header: 'Cantidad',
+            hiddenOnDesktop: true,
+            isMobileRight: true,
+            mobileRender: (row) => {
+                const fisico = Number(row.fisico || 0);
+                if (!isAlmacen) {
+                    const medidaCode = row.producto_acopio?.type_measure?.code || '';
+                    return `${fisico.toFixed(2)} ${medidaCode}`.trim();
+                }
+
+                const grup = Number(row.producto_almacen?.grup || 0);
+                if (grup > 0) {
+                    const grupos = Math.floor(fisico / grup);
+                    const resto = Number((fisico % grup).toFixed(2));
+                    if (grupos > 0 && resto > 0) return `${grupos} grup ${resto} ud`;
+                    if (grupos > 0) return `${grupos} grup`;
+                }
+                return `${fisico} ud`;
+            }
+        },
+        {
             header: 'Sistema',
             render: (row) => {
                 const sistema = Number(row.sistema || 0);

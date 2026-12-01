@@ -187,7 +187,8 @@ const PersonView = ({
     menuDisabled = false,
 
     // Botones secundarios inferiores opcionales
-    secondaryActions
+    secondaryActions,
+    showActions = true
 }) => {
     const [copiedKey, setCopiedKey] = useState(null);
 
@@ -454,7 +455,7 @@ const PersonView = ({
 
     const validExtraSections = Array.isArray(extraSections) ? extraSections.filter(Boolean) : [];
 
-    const hasFooterActions = Boolean(
+    const hasFooterActions = showActions && Boolean(
         primaryButtonLabel ||
         resolvedLeftIconActions.length > 0 ||
         resolvedIconActions.length > 0 ||

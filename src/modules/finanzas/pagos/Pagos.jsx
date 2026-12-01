@@ -291,6 +291,7 @@ const Pagos = () => {
         isOpen={modalInfoOpen}
         onClose={() => setModalInfoOpen(false)}
         pago={pagoSeleccionado}
+        showActions={true}
         onEdit={(pago) => {
           setPagoEditando(pago);
           setModalAgregarEditarOpen(true);

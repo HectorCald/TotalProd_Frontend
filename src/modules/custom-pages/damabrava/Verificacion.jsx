@@ -301,6 +301,7 @@ const Verificacion = () => {
         isOpen={modalInfoOpen}
         onClose={() => setModalInfoOpen(false)}
         registro={registroSeleccionado}
+        showActions={true}
         onEliminar={(id) => {
           setRegistros(prev => prev.filter(r => r.id !== id));
         }}

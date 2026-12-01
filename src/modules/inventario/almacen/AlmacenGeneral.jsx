@@ -554,6 +554,7 @@ const AlmacenGeneral = () => {
         onClose={() => setModalInfoOpen(false)}
         producto={productoSeleccionado}
         readOnly={productoSeleccionado && String(productoSeleccionado.empresa_id) !== String(localStorage.getItem('empresa_id'))}
+        showActions={true}
         onGuardar={(nuevoProducto) => {
           setProductos(prev => prev.map(p => p.id === nuevoProducto.id ? { ...p, ...nuevoProducto } : p));
           if (productoSeleccionado && productoSeleccionado.id === nuevoProducto.id) {
@@ -569,6 +570,7 @@ const AlmacenGeneral = () => {
         isOpen={isViewInfoMovimientoOpen}
         onClose={() => setIsViewInfoMovimientoOpen(false)}
         movimiento={ventaResultData}
+        showActions={true}
         onActualizar={(updatedMovimiento) => {
           setVentaResultData(prev => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
         }}

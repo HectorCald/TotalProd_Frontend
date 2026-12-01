@@ -121,7 +121,10 @@ const Home = () => {
     return { itemsWithoutSubmenu, itemsWithSubmenu };
   };
 
-  const { itemsWithoutSubmenu: carouselItems, itemsWithSubmenu } = getCarouselItems();
+  const { itemsWithoutSubmenu: carouselItems, itemsWithSubmenu } = useMemo(() => {
+    return getCarouselItems();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sucursalSeleccionada, userInfo, employeeInfo, isEmployee, isSoloVentas]);
 
   // En móvil (no-employee), recursos-humanos debe aparecer en el carousel "Descubre más"
   const carouselItemsMobile = useMemo(() => {

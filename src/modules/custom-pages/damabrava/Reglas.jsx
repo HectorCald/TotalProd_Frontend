@@ -160,6 +160,7 @@ const Reglas = () => {
         onClose={() => setModalInfoOpen(false)}
         regla={reglaSeleccionada}
         onReglaEliminada={handleReglaEliminada}
+        showActions={true}
       />
 
       <SelectTipoRegla

@@ -12,7 +12,7 @@ import ViewInfoPedidoAcopio from '../../../registros-pedidos/pedidos/modals/View
 import pedidosAcopioService from '../../../../services/pedidosAcopioService';
 import EliminarPago from './EliminarPago';
 
-const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar }) => {
+const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar, showActions = false }) => {
     const { formatPrice } = useFormatNumber();
     const { showDanger } = useToast();
 
@@ -174,6 +174,7 @@ const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar }) => {
                 menuPosition="top"
                 menuAlign="end"
                 menuLoading={loadingMovimiento || loadingMovimientoAcopio || loadingPedidoAcopio}
+                showActions={showActions}
             />
 
             {isViewMovimientoOpen && selectedMovimiento && (
@@ -182,6 +183,7 @@ const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar }) => {
                     onClose={() => setIsViewMovimientoOpen(false)}
                     movimiento={selectedMovimiento}
                     isAcopio={false}
+                    showActions={false}
                     onActualizar={(updatedMovimiento) => {
                         setSelectedMovimiento((prev) => (prev ? { ...prev, ...updatedMovimiento } : updatedMovimiento));
                     }}
@@ -198,6 +200,7 @@ const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar }) => {
                     isOpen={isViewMovimientoAcopioOpen}
                     onClose={() => setIsViewMovimientoAcopioOpen(false)}
                     movimiento={selectedMovimientoAcopio}
+                    showActions={false}
                     onAnular={() => {
                         setIsViewMovimientoAcopioOpen(false);
                         onClose();
@@ -211,6 +214,7 @@ const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar }) => {
                     isOpen={isViewPedidoAcopioOpen}
                     onClose={() => setIsViewPedidoAcopioOpen(false)}
                     pedido={selectedPedidoAcopio}
+                    showActions={false}
                     onAnular={() => {
                         setIsViewPedidoAcopioOpen(false);
                         onClose();

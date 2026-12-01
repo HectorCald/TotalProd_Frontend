@@ -318,6 +318,7 @@ const Deudas = () => {
         isOpen={modalInfoOpen}
         onClose={() => setModalInfoOpen(false)}
         deuda={deudaSeleccionada}
+        showActions={true}
         onEdit={(deuda) => {
           setDeudaEditando(deuda);
           setModalAgregarEditarOpen(true);

@@ -11,7 +11,7 @@ import pedidosAcopioService from '../../../../services/pedidosAcopioService';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import Mensaje from '../../../../components/common/outputs/Mensaje';
 
-const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnular }) => {
+const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnular, showActions = false }) => {
     const { showDanger, showSuccess } = useToast();
     const [isEliminarOpen, setIsEliminarOpen] = useState(false);
     const [isAnularOpen, setIsAnularOpen] = useState(false);
@@ -223,6 +223,7 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
                 menuPosition="top"
                 menuAlign="end"
                 menuLoading={loadingPago || loadingPedido}
+                showActions={showActions}
             />
 
             <EliminarMovimiento
@@ -243,6 +244,7 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
                 isOpen={isPagoViewOpen}
                 onClose={() => setIsPagoViewOpen(false)}
                 pago={selectedPago}
+                showActions={false}
                 onEliminar={() => {
                     setHideGastos(true);
                 }}
@@ -253,6 +255,7 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
                 setIsOpen={setIsPedidoViewOpen}
                 onClose={() => setIsPedidoViewOpen(false)}
                 pedido={selectedPedido}
+                showActions={false}
             />
         </>
     );

@@ -122,6 +122,15 @@ const ProductosMovimiento = ({
 
     // ── Columnas ──────────────────────────────────────────────────────────────
     const columns = useMemo(() => {
+        const getPrecioMostrado = (row) => {
+            const esAgrupado = agrupado && row.grup > 0;
+            return calculateSpecialPrice(row.precioUnitario, row.grup, esAgrupado, row.esVenta);
+        };
+
+        const hasDistinctSubtotal = (row) => (
+            formatCurrency(getPrecioMostrado(row)) !== formatCurrency(row.subtotal)
+        );
+
         const base = [
             {
                 header: 'Producto',
@@ -144,22 +153,20 @@ const ProductosMovimiento = ({
                     return `${row.cantidad} ud`;
                 },
                 width: '15%',
-                isMobileSubtitle: true,
+                isMobileRight: true,
             },
             {
                 header: 'Precio Unit.',
-                render: (row) => {
-                    const esAgrupado = agrupado && row.grup > 0;
-                    const precioMostrado = calculateSpecialPrice(row.precioUnitario, row.grup, esAgrupado, row.esVenta);
-                    return formatCurrency(precioMostrado);
-                },
+                render: (row) => formatCurrency(getPrecioMostrado(row)),
+                statusType: (row) => (hasDistinctSubtotal(row) ? 'default' : 'primary'),
                 width: '15%',
                 isMobileStatus: true,
             },
             {
                 header: 'Subtotal',
                 render: (row) => formatCurrency(row.subtotal),
-                mobileRender: (row) => `SUB: ${formatCurrency(row.subtotal)}`,
+                mobileRender: (row) => (hasDistinctSubtotal(row) ? formatCurrency(row.subtotal) : null),
+                statusType: () => 'primary',
                 width: '15%',
                 isMobileStatus2: true,
             },
@@ -171,12 +178,13 @@ const ProductosMovimiento = ({
                 header: 'Ganancia',
                 render: (row) => {
                     const esAgrupado = agrupado && row.grup > 0;
-                    const precioUnit = calculateSpecialPrice(row.precioUnitario, row.grup, esAgrupado, row.esVenta);
+                    const precioUnit = getPrecioMostrado(row);
                     const costoUnit = esAgrupado ? row.costoProduccion * row.grup : row.costoProduccion;
                     const gananciaTotal = (precioUnit - costoUnit) * (esAgrupado ? row.cantidad / row.grup : row.cantidad);
                     const gananciaRedondeada = Math.round((gananciaTotal + Number.EPSILON) * 10) / 10;
                     return formatCurrency(gananciaRedondeada);
                 },
+                mobileRender: () => null,
                 width: '15%',
             });
         }

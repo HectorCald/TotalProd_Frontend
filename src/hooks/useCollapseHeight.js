@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useCallback } from 'react';
 
-const COLLAPSE_FALLBACK_MS = 260;
+const COLLAPSE_FALLBACK_MS = 350;
 
 /**
  * Controla la altura (0px <-> scrollHeight <-> auto) de un contenedor colapsable
@@ -11,13 +11,18 @@ const useCollapseHeight = (isOpen, durationMs = COLLAPSE_FALLBACK_MS) => {
     const isFirstRender = useRef(true);
     const isOpenRef = useRef(isOpen);
     const timerRef = useRef(null);
+    const rafRef = useRef(null);
 
     isOpenRef.current = isOpen;
 
-    const clearPendingTimer = useCallback(() => {
+    const clearPending = useCallback(() => {
         if (timerRef.current !== null) {
             clearTimeout(timerRef.current);
             timerRef.current = null;
+        }
+        if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
         }
     }, []);
 
@@ -31,7 +36,7 @@ const useCollapseHeight = (isOpen, durationMs = COLLAPSE_FALLBACK_MS) => {
         const el = ref.current;
         if (!el) return;
 
-        clearPendingTimer();
+        clearPending();
 
         if (isFirstRender.current) {
             isFirstRender.current = false;
@@ -50,9 +55,11 @@ const useCollapseHeight = (isOpen, durationMs = COLLAPSE_FALLBACK_MS) => {
 
         if (isOpen) {
             const currentHeight = el.offsetHeight;
+            const targetHeight = el.firstElementChild
+                ? el.firstElementChild.offsetHeight
+                : el.scrollHeight;
+
             el.style.visibility = 'visible';
-            el.style.height = 'auto';
-            const targetHeight = el.offsetHeight;
 
             if (currentHeight === targetHeight) {
                 finalizeState(el, true);
@@ -60,8 +67,11 @@ const useCollapseHeight = (isOpen, durationMs = COLLAPSE_FALLBACK_MS) => {
             }
 
             el.style.height = `${currentHeight}px`;
-            void el.offsetHeight;
-            el.style.height = `${targetHeight}px`;
+            rafRef.current = requestAnimationFrame(() => {
+                rafRef.current = null;
+                if (!ref.current || !isOpenRef.current) return;
+                ref.current.style.height = `${targetHeight}px`;
+            });
         } else {
             const currentHeight = el.offsetHeight;
             if (currentHeight === 0) {
@@ -70,23 +80,26 @@ const useCollapseHeight = (isOpen, durationMs = COLLAPSE_FALLBACK_MS) => {
             }
 
             el.style.height = `${currentHeight}px`;
-            void el.offsetHeight;
-            el.style.height = '0px';
+            rafRef.current = requestAnimationFrame(() => {
+                rafRef.current = null;
+                if (!ref.current || isOpenRef.current) return;
+                ref.current.style.height = '0px';
+            });
         }
 
         timerRef.current = setTimeout(() => {
             timerRef.current = null;
             finalizeState(ref.current, isOpenRef.current);
-        }, durationMs);
+        }, durationMs + 30);
 
-        return clearPendingTimer;
-    }, [isOpen, durationMs, clearPendingTimer, finalizeState]);
+        return clearPending;
+    }, [isOpen, durationMs, clearPending, finalizeState]);
 
     const handleTransitionEnd = useCallback((e) => {
         if (e.target !== ref.current || e.propertyName !== 'height') return;
-        clearPendingTimer();
+        clearPending();
         finalizeState(ref.current, isOpenRef.current);
-    }, [clearPendingTimer, finalizeState]);
+    }, [clearPending, finalizeState]);
 
     return {
         collapseRef: ref,

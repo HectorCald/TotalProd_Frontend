@@ -208,6 +208,7 @@ const Personal = () => {
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
         personal={personalSeleccionado}
+        showActions={true}
         onEdit={(personal) => {
           setPersonalSeleccionado(personal);
           setIsModalOpen(true);

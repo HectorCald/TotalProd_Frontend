@@ -12,7 +12,7 @@ const formatNumber = (value) => {
     return parsed.toFixed(3).replace(/\.0+$/, '').replace(/(\.[0-9]*?)0+$/, '$1');
 };
 
-const ViewInfoReglas = ({ isOpen, onClose, regla, onReglaEliminada }) => {
+const ViewInfoReglas = ({ isOpen, onClose, regla, onReglaEliminada, showActions = false }) => {
     const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
     const tipoRegla = useMemo(() => {
@@ -97,7 +97,7 @@ const ViewInfoReglas = ({ isOpen, onClose, regla, onReglaEliminada }) => {
                             />
                         </>
                     }
-                    actionButton={
+                    actionButton={showActions ? (
                         <Boton
                             label="Eliminar"
                             iconName="trash"
@@ -105,7 +105,7 @@ const ViewInfoReglas = ({ isOpen, onClose, regla, onReglaEliminada }) => {
                             style={{ width: '100%' }}
                             onClick={handleDeleteClick}
                         />
-                    }
+                    ) : null}
                 />
             </ModalCentro>
 

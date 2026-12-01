@@ -381,6 +381,7 @@ const Pedidos = () => {
           onEliminar={(id) => handlePedidoEliminado(id)}
           onAnular={() => setModalAnularOpen(true)}
           onEdit={(updated) => handlePedidoActualizado(updated)}
+          showActions={true}
         />
       ) : (
         <ViewInfo 
@@ -390,6 +391,7 @@ const Pedidos = () => {
           onEliminar={(id) => handlePedidoEliminado(id)}
           onAnular={() => setModalAnularOpen(true)}
           onIngresar={(updated) => handlePedidoActualizado(updated)}
+          showActions={true}
         />
       )}
 

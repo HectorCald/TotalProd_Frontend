@@ -9,7 +9,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    animation: fadeIn 0.3s ease;
+    animation: fadeIn 0.25s ease;
 }
 
 .modal {
@@ -32,6 +32,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 24px 10px 24px;
+    flex-shrink: 0;
 }
 
 .title {
@@ -109,6 +110,7 @@
     padding: 24px;
     display: flex;
     justify-content: flex-end;
+    flex-shrink: 0;
 }
 
 .footerButtons {

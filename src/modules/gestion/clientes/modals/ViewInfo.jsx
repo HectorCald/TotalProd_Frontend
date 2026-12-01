@@ -55,7 +55,7 @@ const parseDescriptionLocation = (desc) => {
     };
 };
 
-const ViewInfo = ({ isOpen, onClose, cliente, onEdit, onDelete }) => {
+const ViewInfo = ({ isOpen, onClose, cliente, onEdit, onDelete, showActions = false }) => {
     const [isMapModalOpen, setIsMapModalOpen] = useState(false);
     const [saldosCache, setSaldosCache] = useState({});
     const { showSuccess, showWarning } = useToast();
@@ -257,6 +257,7 @@ const ViewInfo = ({ isOpen, onClose, cliente, onEdit, onDelete }) => {
                 menuOptions={menuOptions}
                 menuPosition="top"
                 menuAlign="end"
+                showActions={showActions}
             />
 
             <SeleccionarUbicacionModal

@@ -14,7 +14,7 @@ import movimientosAcopioService from '../../../../services/movimientosAcopioServ
 import AnularIngreso from './materia-prima/AnularIngreso';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 
-const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnular, onEdit }) => {
+const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnular, onEdit, showActions = false }) => {
     const { showDanger, showSuccess } = useToast();
     const [isAnularEntregaOpen, setIsAnularEntregaOpen] = useState(false);
     const [isAnularIngresoOpen, setIsAnularIngresoOpen] = useState(false);
@@ -266,6 +266,7 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
                 menuPosition="top"
                 menuAlign="end"
                 menuLoading={loadingPagoCompra || loadingPagoTransporte || loadingMovimiento}
+                showActions={showActions}
             />
 
             <AnularEntregaAcopio
@@ -311,12 +312,14 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
                 isOpen={isPagoCompraOpen}
                 onClose={() => setIsPagoCompraOpen(false)}
                 pago={selectedPagoCompra}
+                showActions={false}
             />
 
             <ViewInfoPago
                 isOpen={isPagoTransporteOpen}
                 onClose={() => setIsPagoTransporteOpen(false)}
                 pago={selectedPagoTransporte}
+                showActions={false}
             />
 
             <ConfirmacionEntrada
@@ -334,6 +337,7 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
                     isOpen={isMovimientoOpen}
                     onClose={() => setIsMovimientoOpen(false)}
                     movimiento={selectedMovimiento}
+                    showActions={false}
                     onAnular={() => {
                         setIsMovimientoOpen(false);
                         onClose();

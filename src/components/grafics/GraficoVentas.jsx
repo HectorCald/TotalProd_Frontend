@@ -59,7 +59,7 @@ const GraficoVentas = ({ data = [], cargando = false, noDisponible = false }) =>
             <Skeleton width="100%" height="300px" borderRadius="12px" />
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height={300}>
+          <ResponsiveContainer width="100%" height={300} debounce={150}>
             <BarChart data={chartData} barGap={4} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f4f4f5" />
               <XAxis 
@@ -142,4 +142,4 @@ const GraficoVentas = ({ data = [], cargando = false, noDisponible = false }) =>
   );
 };
 
-export default GraficoVentas;
+export default React.memo(GraficoVentas);

@@ -139,4 +139,4 @@ const TarjetaGrafico = ({
   );
 };
 
-export default TarjetaGrafico;
+export default React.memo(TarjetaGrafico);

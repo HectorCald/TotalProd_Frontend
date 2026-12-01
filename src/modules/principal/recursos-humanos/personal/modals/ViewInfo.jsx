@@ -3,7 +3,7 @@ import PersonView from '../../../../../components/views/PersonView';
 import { useToast } from '../../../../../context/ToastContext';
 import { normalizeWhatsAppPhone } from '../../../../../utils/phoneUtils';
 
-const ViewInfo = ({ isOpen, onClose, personal, onEdit, onResetPassword, onDelete }) => {
+const ViewInfo = ({ isOpen, onClose, personal, onEdit, onResetPassword, onDelete, showActions = false }) => {
     const { showSuccess, showWarning } = useToast();
 
     if (!personal) return null;
@@ -145,6 +145,7 @@ const ViewInfo = ({ isOpen, onClose, personal, onEdit, onResetPassword, onDelete
             menuOptions={menuOptions}
             menuPosition="top"
             menuAlign="end"
+            showActions={showActions}
         />
     );
 };

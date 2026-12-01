@@ -74,7 +74,7 @@ const getMetodoPagoIcon = (metodoPago, tipoMovimiento) => {
     return tipoMovimiento === 'transferencia' ? 'transfer' : 'wallet';
 };
 
-const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, onAnular, onActualizar }) => {
+const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, onAnular, onActualizar, showActions = false }) => {
     const { formatPrice } = useFormatNumber();
     const { calculateSubtotal, calculateSpecialPrice } = useFormatNumberPrice();
     const { showDanger, showSuccess } = useToast();
@@ -605,6 +605,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                 menuAlign="end"
                 menuLoading={loadingPago || loadingDeuda || loadingPedido}
                 menuDisabled={isLoadingDetails}
+                showActions={showActions}
             />
 
             <EliminarMovimiento
@@ -640,6 +641,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                 onClose={() => setIsPagoViewOpen(false)}
                 pago={selectedPago}
                 onEliminar={() => setHideGastos(true)}
+                showActions={false}
             />
 
             <ViewInfoDeuda
@@ -647,6 +649,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                 onClose={() => setIsDeudaViewOpen(false)}
                 deuda={selectedDeuda}
                 onEliminar={() => setHideDeudas(true)}
+                showActions={false}
             />
 
             <ViewInfoPedido
@@ -654,6 +657,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                 setIsOpen={setIsPedidoViewOpen}
                 onClose={() => setIsPedidoViewOpen(false)}
                 pedido={selectedPedido}
+                showActions={false}
                 onIngresar={(updatedPedido) => {
                     setIsPedidoViewOpen(false);
                     if (updatedPedido && updatedPedido.estado === 'Pendiente') {

@@ -275,6 +275,7 @@ const Cotizaciones = () => {
         isOpen={modalInfoOpen}
         onClose={() => setModalInfoOpen(false)}
         cotizacion={cotizacionSeleccionada}
+        showActions={true}
         onUpdate={(id, nuevoEstado) => {
           setCotizaciones(prev => prev.map(c => c.id === id ? { ...c, estado: nuevoEstado } : c));
           setCotizacionSeleccionada(prev => prev && prev.id === id ? { ...prev, estado: nuevoEstado } : prev);

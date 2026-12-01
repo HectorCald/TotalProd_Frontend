@@ -16,7 +16,7 @@ import Skeleton from '../../../../components/common/widgets/Skeleton';
 import cotizacionesService from '../../../../services/cotizacionesService';
 import { useToast } from '../../../../context/ToastContext';
 
-const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUpdate, onEliminar }) => {
+const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUpdate, onEliminar, showActions = false }) => {
     const navigate = useNavigate();
     const { formatPrice } = useFormatNumber();
     const { calculateSubtotal, calculateSpecialPrice } = useFormatNumberPrice();
@@ -381,6 +381,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUp
                 menuPosition="top"
                 menuAlign="end"
                 menuDisabled={isLoadingDetails}
+                showActions={showActions}
             />
 
             <ProductosMovimiento

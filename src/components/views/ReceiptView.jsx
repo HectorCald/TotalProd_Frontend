@@ -79,7 +79,8 @@ const ReceiptView = ({
     menuDisabled = false,
 
     // Botones secundarios inferiores opcionales
-    secondaryActions
+    secondaryActions,
+    showActions = true
 }) => {
     const [copied, setCopied] = useState(false);
     const [detailsOpen, setDetailsOpen] = useState(defaultDetailsOpen);
@@ -290,7 +291,7 @@ const ReceiptView = ({
             )}
 
             {/* Botones de acción inferiores */}
-            {(primaryButtonLabel || resolvedLeftIconActions.length > 0 || resolvedIconActions.length > 0 || resolvedSecondaryActions.length > 0) && (
+            {showActions && (primaryButtonLabel || resolvedLeftIconActions.length > 0 || resolvedIconActions.length > 0 || resolvedSecondaryActions.length > 0) && (
                 <div className={styles.actionsSection}>
                     {(primaryButtonLabel || resolvedLeftIconActions.length > 0 || resolvedIconActions.length > 0) && (
                         loading ? (

@@ -3,8 +3,8 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 8px;
-    border-radius: 5px;
+    padding: 15px 8px;
+    border-radius: 8px;
     box-shadow: -2px 2px 6px rgba(0, 0, 0, 0.08);
     min-width: 320px;
     max-width: 400px;
@@ -12,7 +12,7 @@
     cursor: pointer;
     opacity: 0;
     transform: translateX(100%);
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .toast.visible {
@@ -176,7 +176,7 @@
 /* Contenedor global de toasts */
 .toastContainer {
     position: fixed;
-    top: 80px;
+    top: 10px;
     right: 20px;
     z-index: 999999;
     display: flex;
@@ -192,7 +192,7 @@
 /* Responsive para móviles */
 @media (max-width: 768px) {
     .toastContainer {
-        top: 70px;
+        top: 10px;
         right: auto;
         left: 50%;
         transform: translateX(-50%);

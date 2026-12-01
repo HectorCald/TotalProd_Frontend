@@ -385,6 +385,7 @@ const MateriaPrima = () => {
         isOpen={modalInfoOpen}
         onClose={() => setModalInfoOpen(false)}
         producto={productoSeleccionado}
+        showActions={true}
         onEdit={(producto) => {
           setProductoEditando(producto);
           setModalAgregarEditarOpen(true);

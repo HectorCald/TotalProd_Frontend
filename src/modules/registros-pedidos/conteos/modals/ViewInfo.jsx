@@ -6,7 +6,7 @@ import EliminarConteo from './EliminarConteo';
 import ReemplazarConteo from './ReemplazarConteo';
 import ProductosConteo from './ProductosConteo';
 
-const ViewInfo = ({ isOpen, onClose, conteo, onEliminar, onReemplazar }) => {
+const ViewInfo = ({ isOpen, onClose, conteo, onEliminar, onReemplazar, showActions = false }) => {
     const [isEliminarOpen, setIsEliminarOpen] = useState(false);
     const [isReemplazarOpen, setIsReemplazarOpen] = useState(false);
     const [isProductosOpen, setIsProductosOpen] = useState(false);
@@ -83,6 +83,7 @@ const ViewInfo = ({ isOpen, onClose, conteo, onEliminar, onReemplazar }) => {
                 menuOptions={menuOptions}
                 menuPosition="top"
                 menuAlign="end"
+                showActions={showActions}
             />
 
             <EliminarConteo

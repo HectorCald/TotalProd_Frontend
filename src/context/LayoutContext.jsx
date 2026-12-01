@@ -1,4 +1,4 @@
-    import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 const LayoutContext = createContext();
 
@@ -48,16 +48,16 @@ export const LayoutProvider = ({ children }) => {
   }, []);
 
   // Función para toggle de la barra lateral
-  const toggleSidebar = () => {
-    setSidebarCollapsed(!sidebarCollapsed);
-  };
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed(prev => !prev);
+  }, []);
 
   // Función para establecer el estado de la barra lateral
-  const setSidebarState = (collapsed) => {
+  const setSidebarState = useCallback((collapsed) => {
     setSidebarCollapsed(collapsed);
-  };
+  }, []);
 
-  const value = {
+  const value = useMemo(() => ({
     isLargeScreen,
     sidebarCollapsed,
     toggleSidebar,
@@ -66,7 +66,7 @@ export const LayoutProvider = ({ children }) => {
     setOpenSubmenus,
     sidebarScroll,
     setSidebarScroll
-  };
+  }), [isLargeScreen, sidebarCollapsed, toggleSidebar, setSidebarState, openSubmenus, sidebarScroll]);
 
   return (
     <LayoutContext.Provider value={value}>

@@ -124,7 +124,7 @@ const FormulaCompraItem = ({ item, formatPrice }) => {
     );
 };
 
-const ViewInfo = ({ isOpen, onClose, proveedor, onEdit, onDelete, onProveedorUpdated }) => {
+const ViewInfo = ({ isOpen, onClose, proveedor, onEdit, onDelete, onProveedorUpdated, showActions = false }) => {
     const [totalesCache, setTotalesCache] = useState({});
     const [productosCache, setProductosCache] = useState({});
     const [formulasCache, setFormulasCache] = useState({});
@@ -346,81 +346,83 @@ const ViewInfo = ({ isOpen, onClose, proveedor, onEdit, onDelete, onProveedorUpd
         {
             label: 'Calificación',
             value: <RatingStars value={calificacionActual} />,
-            onClick: () => setDraftCalification(calificacionActual),
-            dropdown: {
-                position: 'bottom',
-                align: 'end',
-                minWidth: 230,
-                renderContent: (closeMenu) => (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '4px' }}>
-                        <span style={{
-                            fontSize: '10px',
-                            fontWeight: 700,
-                            letterSpacing: '0.05em',
-                            textTransform: 'uppercase',
-                            color: '#94a3b8'
-                        }}>
-                            CALIFICACIÓN
-                        </span>
-
-                        <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '10px',
-                            backgroundColor: '#f8fafc',
-                            border: '1px solid #eef2f6',
-                            borderRadius: '8px',
-                            padding: '8px 10px'
-                        }}>
-                            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                {[1, 2, 3, 4, 5].map((starValue) => {
-                                    const isFilled = starValue <= draftCalification;
-                                    return (
-                                        <button
-                                            key={starValue}
-                                            type="button"
-                                            disabled={updatingCalification}
-                                            onClick={() => {
-                                                if (updatingCalification) return;
-                                                setDraftCalification((prev) => (prev === starValue ? 0 : starValue));
-                                            }}
-                                            style={{
-                                                border: 'none',
-                                                background: 'transparent',
-                                                padding: 0,
-                                                cursor: updatingCalification ? 'not-allowed' : 'pointer',
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                lineHeight: 1
-                                            }}
-                                            aria-label={`Calificar con ${starValue} estrellas`}
-                                        >
-                                            <BoxIcon
-                                                name="star"
-                                                solid={isFilled}
-                                                size={20}
-                                                color={isFilled ? 'var(--warning-color, #fb8713)' : '#cbd5e1'}
-                                            />
-                                        </button>
-                                    );
-                                })}
-                            </div>
-                            <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--tertiary-color, #888)' }}>
-                                {draftCalification} / 5
+            ...(showActions ? {
+                onClick: () => setDraftCalification(calificacionActual),
+                dropdown: {
+                    position: 'bottom',
+                    align: 'end',
+                    minWidth: 230,
+                    renderContent: (closeMenu) => (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '4px' }}>
+                            <span style={{
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                letterSpacing: '0.05em',
+                                textTransform: 'uppercase',
+                                color: '#94a3b8'
+                            }}>
+                                CALIFICACIÓN
                             </span>
-                        </div>
 
-                        <Boton
-                            label="Actualizar"
-                            className="btn-primary"
-                            loading={updatingCalification}
-                            onClick={() => handleUpdateCalification(closeMenu)}
-                            style={{ width: '100%' }}
-                        />
-                    </div>
-                )
-            }
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '10px',
+                                backgroundColor: '#f8fafc',
+                                border: '1px solid #eef2f6',
+                                borderRadius: '8px',
+                                padding: '8px 10px'
+                            }}>
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                    {[1, 2, 3, 4, 5].map((starValue) => {
+                                        const isFilled = starValue <= draftCalification;
+                                        return (
+                                            <button
+                                                key={starValue}
+                                                type="button"
+                                                disabled={updatingCalification}
+                                                onClick={() => {
+                                                    if (updatingCalification) return;
+                                                    setDraftCalification((prev) => (prev === starValue ? 0 : starValue));
+                                                }}
+                                                style={{
+                                                    border: 'none',
+                                                    background: 'transparent',
+                                                    padding: 0,
+                                                    cursor: updatingCalification ? 'not-allowed' : 'pointer',
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    lineHeight: 1
+                                                }}
+                                                aria-label={`Calificar con ${starValue} estrellas`}
+                                            >
+                                                <BoxIcon
+                                                    name="star"
+                                                    solid={isFilled}
+                                                    size={20}
+                                                    color={isFilled ? 'var(--warning-color, #fb8713)' : '#cbd5e1'}
+                                                />
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--tertiary-color, #888)' }}>
+                                    {draftCalification} / 5
+                                </span>
+                            </div>
+
+                            <Boton
+                                label="Actualizar"
+                                className="btn-primary"
+                                loading={updatingCalification}
+                                onClick={() => handleUpdateCalification(closeMenu)}
+                                style={{ width: '100%' }}
+                            />
+                        </div>
+                    )
+                }
+            } : {})
         }
     ];
 
@@ -504,6 +506,7 @@ const ViewInfo = ({ isOpen, onClose, proveedor, onEdit, onDelete, onProveedorUpd
             menuOptions={menuOptions}
             menuPosition="top"
             menuAlign="end"
+            showActions={showActions}
         />
     );
 };

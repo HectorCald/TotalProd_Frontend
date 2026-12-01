@@ -301,6 +301,7 @@ const Clientes = () => {
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
         cliente={clienteSeleccionado}
+        showActions={true}
         onEdit={(cliente) => {
           setClienteSeleccionado(cliente);
           setIsModalOpen(true);
