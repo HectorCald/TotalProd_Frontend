@@ -127,7 +127,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .iconContainer.open {
@@ -135,17 +135,12 @@
 }
 
 .content {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.3s ease-in-out;
-}
-
-.content.open {
-    grid-template-rows: 1fr;
+    overflow: hidden;
+    transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .innerContent {
-    overflow: hidden;
+    display: flow-root;
 }
 
 .paddingWrapper {

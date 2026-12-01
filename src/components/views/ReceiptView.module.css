@@ -125,28 +125,23 @@
 
 /* Caja de Total con transición sincronizada al acordeón */
 .amountCollapse {
-    display: grid;
-    grid-template-rows: 1fr;
+    overflow: hidden;
     opacity: 1;
-    margin-bottom: 10px;
-    transition: grid-template-rows 0.3s ease-in-out, opacity 0.25s ease-in-out, margin-bottom 0.3s ease-in-out;
+    transition: height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
 .amountCollapse.amountCollapsed {
-    grid-template-rows: 0fr;
     opacity: 0;
-    margin-bottom: 0;
     pointer-events: none;
 }
 
 .amountInner {
-    overflow: hidden;
-    min-height: 0;
+    display: flow-root;
 }
 
 .amountBox {
     background-color: transparent;
-    padding: 8px 12px 14px 12px;
+    padding: 8px 12px 24px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -15,7 +15,7 @@
     cursor: pointer;
     font-size: 14px;
     color: var(--dark-color, #1a202c);
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
     height: 40px;
     margin-bottom: 5px;
 }

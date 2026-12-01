@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styles from './Accordion.module.css';
 import { BoxIcon } from 'boxicons-react';
+import useCollapseHeight from '../../../hooks/useCollapseHeight';
 
 const Accordion = ({
     title,
@@ -15,6 +16,7 @@ const Accordion = ({
     const [internalOpen, setInternalOpen] = useState(defaultOpen);
     const isControlled = controlledIsOpen !== undefined;
     const isOpen = isControlled ? controlledIsOpen : internalOpen;
+    const { collapseRef, onCollapseTransitionEnd } = useCollapseHeight(isOpen);
 
     const toggleAccordion = () => {
         const nextOpen = !isOpen;
@@ -44,7 +46,12 @@ const Accordion = ({
                     <BoxIcon name="chevron-down" color={isReceipt ? '#64748b' : isInput ? 'var(--secondary-color)' : '#666'} size={isReceipt ? 17 : isInput ? 18 : 'sm'} />
                 </div>
             </div>
-            <div className={`${styles.content} ${isOpen ? styles.open : ''}`}>
+            <div
+                ref={collapseRef}
+                className={`${styles.content} ${isOpen ? styles.open : ''}`}
+                onTransitionEnd={onCollapseTransitionEnd}
+                aria-hidden={!isOpen}
+            >
                 <div className={styles.innerContent}>
                     <div className={`${styles.paddingWrapper} ${isReceipt ? styles.receiptPaddingWrapper : ''} ${isInput ? styles.inputPaddingWrapper : ''}`}>
                         {children}

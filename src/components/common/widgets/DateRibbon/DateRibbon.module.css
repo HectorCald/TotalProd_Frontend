@@ -38,7 +38,7 @@
   cursor: pointer;
   font-size: 20px;
   color: #333;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
@@ -54,7 +54,7 @@
   cursor: pointer;
   white-space: nowrap;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
   color: #333;
   flex-shrink: 0;
 }

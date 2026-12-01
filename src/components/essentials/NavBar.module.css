@@ -254,17 +254,27 @@
 }
 
 .goldBadgeSmall {
-  background: linear-gradient(90deg, #dfa91b 0%, #ffeb9b 50%, #dfa91b 100%);
-  background-size: 200% auto;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dfa91b 0%, #f5cd58 100%);
   border-radius: 50%;
   width: 20px;
   height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: shimmerGold 3s linear infinite;
   box-shadow: 0 2px 8px rgba(223, 169, 27, 0.4);
   flex-shrink: 0;
+}
+
+.goldBadgeSmall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: shimmerGold 3s linear infinite;
+  pointer-events: none;
 }
 
 .dropdownHeaderBack {
@@ -309,8 +319,8 @@
 }
 
 @keyframes shimmerGold {
-  0% { background-position: 0% center; }
-  100% { background-position: -200% center; }
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
 .bocinaWrapper {

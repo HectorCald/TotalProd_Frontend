@@ -6,6 +6,7 @@ import Skeleton from '../common/widgets/Skeleton';
 import Boton from '../common/botones/Boton';
 import BotonIcon from '../common/botones/BotonIcon';
 import MenuDesplegable from '../common/widgets/MenuDesplegable';
+import useCollapseHeight from '../../hooks/useCollapseHeight';
 import styles from './ReceiptView.module.css';
 
 /**
@@ -82,6 +83,7 @@ const ReceiptView = ({
 }) => {
     const [copied, setCopied] = useState(false);
     const [detailsOpen, setDetailsOpen] = useState(defaultDetailsOpen);
+    const { collapseRef: amountCollapseRef, onCollapseTransitionEnd: onAmountTransitionEnd } = useCollapseHeight(!detailsOpen);
 
     useEffect(() => {
         if (!isOpen) {
@@ -222,7 +224,12 @@ const ReceiptView = ({
 
             {/* Caja de monto total y pill secundario (se oculta en transición al abrir detalles) */}
             {(totalValue !== undefined && totalValue !== null) && (
-                <div className={`${styles.amountCollapse} ${detailsOpen ? styles.amountCollapsed : ''}`}>
+                <div
+                    ref={amountCollapseRef}
+                    className={`${styles.amountCollapse} ${detailsOpen ? styles.amountCollapsed : ''}`}
+                    onTransitionEnd={onAmountTransitionEnd}
+                    aria-hidden={detailsOpen}
+                >
                     <div className={styles.amountInner}>
                         <div className={styles.amountBox}>
                             {totalLabel && <span className={styles.totalLabel}>{totalLabel}</span>}

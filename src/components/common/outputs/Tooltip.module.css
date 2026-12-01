@@ -12,8 +12,7 @@
 
 .tooltipContent {
     position: absolute;
-    background: rgba(26, 32, 44, 0.95);
-    backdrop-filter: blur(8px);
+    background: rgba(26, 32, 44, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
     border-radius: 8px;

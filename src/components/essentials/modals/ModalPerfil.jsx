@@ -551,23 +551,31 @@ const ModalPerfil = ({ isOpen, onClose }) => {
         <div style={{ paddingRight: '4px', paddingBottom: '8px' }}>
           <style>{`
             .goldBadgeSmall {
-              background: linear-gradient(90deg, #dfa91b 0%, #ffeb9b 50%, #dfa91b 100%);
-              background-size: 200% auto;
+              overflow: hidden;
+              background: linear-gradient(135deg, #dfa91b 0%, #f5cd58 100%);
               border-radius: 50%;
               padding: 8px;
               display: inline-flex;
               align-items: center;
               justify-content: center;
-              animation: shimmerGold 3s linear infinite;
               box-shadow: 0 2px 8px rgba(223, 169, 27, 0.4);
               position: absolute;
               top: -8px;
               right: -8px;
               z-index: 2;
             }
+            .goldBadgeSmall::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.6) 50%, transparent 100%);
+              transform: translateX(-100%);
+              animation: shimmerGold 3s linear infinite;
+              pointer-events: none;
+            }
             @keyframes shimmerGold {
-              0% { background-position: 0% center; }
-              100% { background-position: -200% center; }
+              0% { transform: translateX(-100%); }
+              100% { transform: translateX(100%); }
             }
           `}</style>
 
