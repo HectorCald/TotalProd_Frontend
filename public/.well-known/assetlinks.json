@@ -5,9 +5,9 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.totalprod.twa",
+      "package_name": "app.vercel.total_prod_frontend.twa",
       "sha256_cert_fingerprints": [
-        "37:B6:C8:20:9B:16:3E:DF:CE:D5:59:CE:BE:34:DA:C9:3E:FE:7C:AB:CE:4B:4C:39:E1:75:EA:0C:5A:B4:BD:DC"
+        "5E:C9:0E:5A:6F:E6:2B:B2:30:4A:44:A3:96:84:E7:6B:0A:44:F0:DA:9E:83:1A:15:CA:5F:64:8C:40:3D:EC:10"
       ]
     }
   },
@@ -17,7 +17,7 @@
     ],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.totalprod.twa"
+      "package_name": "app.vercel.total_prod_frontend.twa"
     }
   }
 ]
