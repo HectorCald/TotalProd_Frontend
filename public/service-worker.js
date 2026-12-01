@@ -1,4 +1,4 @@
-const CACHE_NAME = 'totalprod-cache-v4.3.4';
+const CACHE_NAME = 'totalprod-cache-v4.3.5';
 const urlsToCache = ['/', '/index.html', '/manifest.json', '/icon-192x192.png', '/icon-512x512.png', '/icon-redondo.png', '/icon.png'];
 
 self.addEventListener('install', event => {
