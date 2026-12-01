@@ -498,7 +498,8 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                     },
                     observaciones && {
                         clave: 'Observaciones',
-                        valor: observaciones
+                        valor: observaciones,
+                        column: true
                     }
                 ].filter(Boolean)}
             />

@@ -28,26 +28,31 @@ const ModalDesplegable = ({
     const isMobile = !isLargeScreen;
     const modalIdRef = useRef(null);
     const onCloseRef = useRef(onClose);
+    const disableCloseRef = useRef(disableClose);
     const registerModalRef = useRef(registerModal);
     const unregisterModalRef = useRef(unregisterModal);
     onCloseRef.current = onClose;
+    disableCloseRef.current = disableClose;
     registerModalRef.current = registerModal;
     unregisterModalRef.current = unregisterModal;
 
     const validOptions = (options || []).filter(Boolean);
 
+    // Registrar en el stack de modales cuando abre en mobile para obedecer el back nativo
     useEffect(() => {
         if (isOpen && isMobile && !modalIdRef.current) {
             const modalId = `modal-desplegable-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
             modalIdRef.current = modalId;
             registerModalRef.current(modalId, () => {
-                if (!disableClose && onCloseRef.current) onCloseRef.current();
+                if (!disableCloseRef.current && onCloseRef.current) {
+                    onCloseRef.current();
+                }
             });
         } else if ((!isOpen || !isMobile) && modalIdRef.current) {
             unregisterModalRef.current(modalIdRef.current);
             modalIdRef.current = null;
         }
-    }, [isOpen, isMobile, disableClose]);
+    }, [isOpen, isMobile]);
 
     useEffect(() => {
         return () => {

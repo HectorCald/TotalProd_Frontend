@@ -278,7 +278,8 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUp
                     },
                     cotizacion.observaciones && {
                         clave: 'Observaciones',
-                        valor: cotizacion.observaciones
+                        valor: cotizacion.observaciones,
+                        column: true
                     }
                 ].filter(Boolean)}
             />

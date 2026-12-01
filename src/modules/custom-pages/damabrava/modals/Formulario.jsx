@@ -66,7 +66,7 @@ const Formulario = ({ isOpen, onClose, onGuardar }) => {
                 setRecetaProductoState({
                     loading: false,
                     tieneReceta,
-                    error: tieneReceta ? null : 'El producto seleccionado no tiene receta. Informe al administrador.',
+                    error: tieneReceta ? null : 'El producto no tiene receta. Informe al administrador.',
                     productoId
                 });
             } else {

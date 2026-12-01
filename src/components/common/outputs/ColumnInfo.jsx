@@ -25,12 +25,19 @@ const ColumnInfo = ({ title, items = [], hasBorder = true, finance = false, fina
                     <div key={index} className={styles.listItem}>
                         {item.icon && <i className={`bx bx-${item.icon} ${styles.icon}`}></i>}
                         {item.clave && item.valor !== undefined && item.valor !== null ? (
-                            <div style={{ display: 'flex', justifyContent: 'space-between', flex: 1 }}>
-                                <span className={styles.text} style={{ fontWeight: 500, color: item.colorClave || 'inherit' }}>{item.clave}</span>
-                                <span className={styles.text} style={{ fontWeight: 650, color: item.colorValor || 'inherit' }}>{item.valor}</span>
-                            </div>
+                            item.column ? (
+                                <div className={styles.columnItem}>
+                                    <span className={styles.text} style={{ fontWeight: 500, color: item.colorClave || 'inherit' }}>{item.clave}</span>
+                                    <span className={`${styles.text} ${styles.columnValue}`} style={{ fontWeight: 650, color: item.colorValor || 'inherit' }}>{item.valor}</span>
+                                </div>
+                            ) : (
+                                <div style={{ display: 'flex', justifyContent: 'space-between', flex: 1 }}>
+                                    <span className={styles.text} style={{ fontWeight: 500, color: item.colorClave || 'inherit' }}>{item.clave}</span>
+                                    <span className={styles.text} style={{ fontWeight: 650, color: item.colorValor || 'inherit' }}>{item.valor}</span>
+                                </div>
+                            )
                         ) : (
-                            <span className={styles.text} style={{ fontWeight: title ? 500 : 650 }}>{item.text}</span>
+                            <span className={`${styles.text} ${styles.plainText}`} style={{ fontWeight: title ? 500 : 650 }}>{item.text}</span>
                         )}
                     </div>
                 ))}

@@ -127,7 +127,8 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
                     },
                     deuda.observaciones && {
                         clave: 'Observaciones',
-                        valor: deuda.observaciones
+                        valor: deuda.observaciones,
+                        column: true
                     }
                 ].filter(Boolean)}
             />

@@ -153,7 +153,8 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
                     },
                     observaciones && {
                         clave: 'Observaciones',
-                        valor: observaciones
+                        valor: observaciones,
+                        column: true
                     }
                 ].filter(Boolean)}
             />

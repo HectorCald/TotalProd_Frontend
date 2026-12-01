@@ -76,6 +76,9 @@ const InputSelectBox = ({
     onChange?.(val);
     setQuery(getLabel(opt));
     setOpen(false);
+    if (inputRef.current) {
+      inputRef.current.blur();
+    }
   };
 
   const handleClear = (e) => {
@@ -184,9 +187,11 @@ const InputSelectBox = ({
                       onMouseDown={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         handleSelect(opt);
                       }}
-                      onClick={() => handleSelect(opt)}
                     >
                       {getLabel(opt)}
                     </li>

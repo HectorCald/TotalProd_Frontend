@@ -289,7 +289,8 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
                     },
                     registro.observaciones && {
                         clave: 'Observaciones',
-                        valor: registro.observaciones
+                        valor: registro.observaciones,
+                        column: true
                     }
                 ].filter(Boolean)}
             />

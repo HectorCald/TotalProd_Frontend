@@ -51,6 +51,25 @@
     font-weight: 650;
 }
 
+.columnItem {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.columnValue,
+.plainText {
+    width: 100%;
+    text-align: left;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
 .changesBox {
     background-color: #f9fafb;
     padding: 15px;

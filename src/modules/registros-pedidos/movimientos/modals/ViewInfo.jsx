@@ -514,7 +514,8 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEdit, onElim
                                     },
                                     observaciones && { 
                                         clave: 'Observaciones', 
-                                        valor: observaciones 
+                                        valor: observaciones,
+                                        column: true
                                     },
                                     (!movimiento.product && movimiento.estado !== 'anulado') && {
                                         text: (

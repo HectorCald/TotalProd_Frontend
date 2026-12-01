@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import useFormatNumber from '../../../hooks/useFormatNumber';
+import { shareDownloadedFile } from './shareFile';
 
 export const useDescargaExcel = ({
     nombreArchivoState,
@@ -299,38 +300,13 @@ export const useDescargaExcel = ({
             link.click();
 
             // Intentar compartir usando Web Share API solo en móvil
-            if (isMobile && navigator.share) {
-                // Esperar un poco para que la descarga se complete
-                await new Promise(resolve => setTimeout(resolve, 300));
-
-                try {
-                    // Crear el archivo con el blob
-                    const file = new File([blob], fileName, {
-                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                        lastModified: Date.now()
-                    });
-
-                    // Verificar si puede compartir archivos
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        await navigator.share({
-                            files: [file],
-                            title: nombreArchivoState,
-                            text: `Compartir ${nombreArchivoState}`
-                        });
-                    } else {
-                        // Intentar compartir con archivo directamente
-                        await navigator.share({
-                            files: [file],
-                            title: nombreArchivoState,
-                            text: `Compartir ${nombreArchivoState}`
-                        });
-                    }
-                } catch (shareError) {
-                    // Si el usuario cancela el share, no hacer nada
-                    if (shareError.name !== 'AbortError') {
-                        console.log('Error al compartir:', shareError);
-                    }
-                }
+            if (isMobile) {
+                await shareDownloadedFile({
+                    blob,
+                    fileName,
+                    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    title: nombreArchivoState
+                });
             }
         } catch (error) {
             console.error('Error generando Excel:', error);
