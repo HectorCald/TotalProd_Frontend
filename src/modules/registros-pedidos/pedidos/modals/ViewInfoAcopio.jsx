@@ -211,25 +211,10 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
             disabled: loadingMovimiento,
             onClick: handleVerMovimiento
         },
-        pedido.estado === 'Completado' && {
-            label: 'Anular Ingreso',
-            icon: 'undo',
-            onClick: () => setIsAnularIngresoOpen(true)
-        },
         pedido.estado === 'Entregado' && {
             label: 'Ingresar',
             icon: 'log-in',
             onClick: () => setIsConfirmacionEntradaOpen(true)
-        },
-        pedido.estado === 'Entregado' && {
-            label: 'Anular Entrega',
-            icon: 'block',
-            onClick: () => setIsAnularEntregaOpen(true)
-        },
-        pedido.estado === 'Pendiente' && {
-            label: 'Entregar',
-            icon: 'check',
-            onClick: () => setIsEntregarOpen(true)
         },
         pedido.estado === 'Pendiente' && {
             label: 'Eliminar',
@@ -237,6 +222,24 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
             onClick: () => setIsEliminarOpen(true)
         }
     ].filter(Boolean);
+
+    const primaryAction = pedido.estado === 'Completado'
+        ? {
+            label: 'ANULAR INGRESO',
+            icon: 'undo',
+            onClick: () => setIsAnularIngresoOpen(true)
+        }
+        : pedido.estado === 'Entregado'
+            ? {
+                label: 'ANULAR ENTREGA',
+                icon: 'block',
+                onClick: () => setIsAnularEntregaOpen(true)
+            }
+            : {
+                label: 'ENTREGAR',
+                icon: 'check',
+                onClick: () => setIsEntregarOpen(true)
+            };
 
     return (
         <>
@@ -260,8 +263,11 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
                 detailsTitle="Ver detalles del pedido"
                 detailsIcon="info-circle"
                 detailsContent={detailsContent}
+                primaryButtonLabel={primaryAction.label}
+                primaryButtonIcon={primaryAction.icon}
+                onPrimaryClick={primaryAction.onClick}
                 downloadIcon={null}
-                menuIcon="dots-vertical-rounded"
+                menuIcon={menuOptions.length > 0 ? 'dots-vertical-rounded' : null}
                 menuOptions={menuOptions}
                 menuPosition="top"
                 menuAlign="end"

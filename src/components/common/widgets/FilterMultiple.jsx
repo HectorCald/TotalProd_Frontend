@@ -257,6 +257,24 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
         setIsOpen(false);
     };
 
+    const renderOptionLabel = (option) => {
+        if (!option.color) return option.label;
+        return (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span
+                    style={{
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
+                        backgroundColor: option.color,
+                        flexShrink: 0,
+                    }}
+                />
+                <span>{String(option.label || '').toUpperCase()}</span>
+            </span>
+        );
+    };
+
     const totalSelected = Object.values(activeFilters).reduce((acc, curr) => {
         if (!curr) return acc;
         if (Array.isArray(curr)) return acc + curr.length;
@@ -328,7 +346,7 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
                                                     .map(option => (
                                                         <Checkbox 
                                                             key={option.value}
-                                                            label={option.label}
+                                                            label={renderOptionLabel(option)}
                                                             checked={(selectedFilters[filter.id] || []).includes(option.value)}
                                                             onChange={(isChecked) => handleCheckboxChange(filter.id, option.value, isChecked)}
                                                         />
@@ -340,7 +358,7 @@ const FilterMultiple = ({ filters = [], onApply, activeFilters = {} }) => {
                                                 .map(option => (
                                                 <Checkbox 
                                                     key={option.value}
-                                                    label={option.label}
+                                                    label={renderOptionLabel(option)}
                                                     checked={(selectedFilters[filter.id] || []).includes(option.value)}
                                                     onChange={(isChecked) => handleCheckboxChange(filter.id, option.value, isChecked)}
                                                 />

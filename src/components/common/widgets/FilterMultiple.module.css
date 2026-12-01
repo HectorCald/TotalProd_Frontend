@@ -71,7 +71,7 @@
     width: 100vw;
     height: 100vh;
     background-color: rgba(0, 0, 0, 0.4);
-    z-index: 10000;
+    z-index: 10060;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -87,7 +87,7 @@
     flex-direction: column;
     border-radius: 12px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    z-index: 10001;
+    z-index: 10061;
     transform: scale(0.95);
     animation: popIn 0.3s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
     overflow: hidden;

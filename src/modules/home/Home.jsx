@@ -343,6 +343,13 @@ const Home = () => {
     }
   };
 
+  const getMobileModuleTitle = (item) => ({
+    'recursos-humanos': 'RRHH',
+    'ruta-comercial': 'Ruta',
+    'Mi Producción': 'Mi Prod.',
+    'almacen': 'Almacén',
+  }[item.id] || item.title);
+
   return (
     <>
       <NavBar />
@@ -498,7 +505,7 @@ const Home = () => {
                         <BotonCuadrante
                           key={item.id}
                           icon={item.icon}
-                          title={item.title}
+                          title={getMobileModuleTitle(item)}
                           onClick={() => handleItemClick(item)}
                           isNew={item.isNew}
                           isBuilding={item.isBuilding}
@@ -526,13 +533,7 @@ const Home = () => {
                         <BotonCuadrante
                           key={item.id}
                           icon={item.icon}
-                          title={
-                            {
-                              'recursos-humanos': 'RRHH',
-                              'ruta-comercial': 'Ruta',
-                              'Mi Producción': 'Mi Prod.',
-                            }[item.id] || item.title
-                          }
+                          title={getMobileModuleTitle(item)}
                           onClick={() => handleItemClick(item)}
                           isNew={item.isNew}
                           isBuilding={item.isBuilding}
@@ -552,7 +553,7 @@ const Home = () => {
                             <BotonCuadrante
                               key={item.id}
                               icon={item.icon}
-                              title={item.title}
+                              title={getMobileModuleTitle(item)}
                               onClick={() => handleItemClick(item)}
                               isNew={item.isNew}
                               isBuilding={item.isBuilding}

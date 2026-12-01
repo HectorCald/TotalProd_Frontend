@@ -3,6 +3,8 @@ import ModalCentro from '../../../../components/common/modals/ModalCentro';
 import Tabla from '../../../../components/common/information/Tabla';
 import { formatCurrency } from '../../../../utils/numberUtils';
 import useFormatNumberPrice from '../../../../hooks/useFormatNumberPrice';
+import Leyenda from '../../../../components/common/widgets/Leyenda';
+import { useLayout } from '../../../../context/LayoutContext';
 
 /**
  * Componente universal de productos para movimientos, pedidos y cotizaciones.
@@ -37,6 +39,7 @@ const ProductosMovimiento = ({
     cotizacion,
     cotizacionActual,
 }) => {
+    const { isLargeScreen } = useLayout();
     const { calculateSubtotal, calculateSpecialPrice } = useFormatNumberPrice();
 
     // ── Detectar modo y normalizar datos ──────────────────────────────────────
@@ -208,6 +211,16 @@ const ProductosMovimiento = ({
                         searchKeys={['nombre']}
                         sortKey="nombre"
                         searchPlaceholder="Buscar por producto..."
+                        subHeaderComponent={
+                            !isLargeScreen ? (
+                                <Leyenda
+                                    items={[
+                                        { label: 'Precio unitario', color: 'default' },
+                                        { label: 'Subtotal', color: 'primary' }
+                                    ]}
+                                />
+                            ) : null
+                        }
                         containerStyle={{ minHeight: 'auto', padding: 0 }}
                     />
                 ) : (

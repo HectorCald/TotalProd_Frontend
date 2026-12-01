@@ -73,7 +73,8 @@ const Tabla = ({
     mobileQuantityControl = null,
     quantityMode = false,
     hideSearch = false,
-    customHeaderComponent = null
+    customHeaderComponent = null,
+    subHeaderComponent = null
 }) => {
     const { isLargeScreen } = useLayout();
     const [localSearch, setLocalSearch] = useState('');
@@ -265,6 +266,12 @@ const Tabla = ({
                     </div>
                 )}
             </div>
+
+            {subHeaderComponent && (
+                <div className={styles.subHeader}>
+                    {subHeaderComponent}
+                </div>
+            )}
 
             {isLargeScreen ? (
                 <div className={styles.tableWrapper} onScroll={handleScroll}>

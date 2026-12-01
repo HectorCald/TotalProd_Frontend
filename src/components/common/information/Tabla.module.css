@@ -29,6 +29,10 @@
     align-items: center;
 }
 
+.subHeader {
+    margin-bottom: 10px;
+}
+
 .tableWrapper {
     width: 100%;
     /* Remove max-height and overflow to allow contentArea to handle scrolling */
@@ -267,5 +271,10 @@
   
   .mobileListWrapper {
     padding: 0 0 16px;
+  }
+
+  .subHeader {
+    padding: 2px 0 8px;
+    margin-bottom: 0;
   }
 }
