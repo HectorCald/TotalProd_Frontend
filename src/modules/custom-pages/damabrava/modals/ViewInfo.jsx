@@ -405,7 +405,10 @@ const ViewInfo = ({ isOpen, onClose, registro, isMiProduccion = false, onElimina
                 copyable={false}
                 detailsTitle="Ver detalles e ingresos"
                 detailsIcon="info-circle"
+                detailsModalTitle="Detalles e ingresos"
+                detailsDisabled={loadingIngresos}
                 detailsContent={detailsContent}
+                mobileDetailsContent={detailsContent}
                 primaryButtonLabel={primaryButtonLabel}
                 primaryButtonIcon={primaryButtonIcon}
                 primaryButtonLoading={soloCalcularPago ? loadingPago : false}

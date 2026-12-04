@@ -116,7 +116,39 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
         : tipoLabel;
     const badgeIcon = (movimiento.type === 'salida' && movimiento.metodo_pago) ? 'credit-card' : 'transfer';
 
-    const detailsContent = (
+    const detailItems = [
+        movimiento.numero_orden && {
+            clave: 'Nº de Orden',
+            valor: `#${movimiento.numero_orden}`
+        },
+        {
+            clave: 'Tipo',
+            valor: tipoLabel
+        },
+        (movimiento.agrupado !== undefined && movimiento.agrupado !== null) && {
+            clave: 'Modalidad',
+            valor: movimiento.agrupado ? 'Grupos' : 'Unidades'
+        },
+        clienteProveedorNombre && {
+            clave: esProveedor ? 'Proveedor' : 'Cliente',
+            valor: clienteProveedorNombre
+        },
+        movimiento.precio?.name && {
+            clave: 'Precio',
+            valor: movimiento.precio.name
+        },
+        {
+            clave: 'Cantidad',
+            valor: `${movimiento.quantity || '0'} ${movimiento.product?.type_measure?.code || ''}`.trim()
+        },
+        observaciones && {
+            clave: 'Observaciones',
+            valor: observaciones,
+            column: true
+        }
+    ].filter(Boolean);
+
+    const renderDetailsContent = (showInfoTitle = false) => (
         <>
             {movimiento.movimiento_entrada_id && (
                 <Mensaje
@@ -125,41 +157,15 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
                 />
             )}
             <ColumnInfo
+                title={showInfoTitle ? 'Información general' : undefined}
                 noScroll={true}
-                items={[
-                    movimiento.numero_orden && {
-                        clave: 'Nº de Orden',
-                        valor: `#${movimiento.numero_orden}`
-                    },
-                    {
-                        clave: 'Tipo',
-                        valor: tipoLabel
-                    },
-                    (movimiento.agrupado !== undefined && movimiento.agrupado !== null) && {
-                        clave: 'Modalidad',
-                        valor: movimiento.agrupado ? 'Grupos' : 'Unidades'
-                    },
-                    clienteProveedorNombre && {
-                        clave: esProveedor ? 'Proveedor' : 'Cliente',
-                        valor: clienteProveedorNombre
-                    },
-                    movimiento.precio?.name && {
-                        clave: 'Precio',
-                        valor: movimiento.precio.name
-                    },
-                    {
-                        clave: 'Cantidad',
-                        valor: `${movimiento.quantity || '0'} ${movimiento.product?.type_measure?.code || ''}`.trim()
-                    },
-                    observaciones && {
-                        clave: 'Observaciones',
-                        valor: observaciones,
-                        column: true
-                    }
-                ].filter(Boolean)}
+                items={detailItems}
             />
         </>
     );
+
+    const detailsContent = renderDetailsContent(false);
+    const mobileDetailsContent = renderDetailsContent(true);
 
     const menuOptions = [
         hasGastos && {
@@ -215,7 +221,9 @@ const ViewInfoAcopio = ({ isOpen, onClose, movimiento, onEdit, onEliminar, onAnu
                 onCopy={() => showSuccess(null, 'ID de comprobante copiado')}
                 detailsTitle="Ver desglose y detalles"
                 detailsIcon="info-circle"
+                detailsModalTitle="Desglose y detalles"
                 detailsContent={detailsContent}
+                mobileDetailsContent={mobileDetailsContent}
                 downloadIcon={null}
                 showIconActions={menuOptions.length > 0}
                 menuIcon="dots-vertical-rounded"

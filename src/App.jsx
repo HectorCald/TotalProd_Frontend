@@ -116,6 +116,7 @@ function App() {
 
     // Limpiar la caché de sesión cada vez que se recarga la página
     sessionStorage.clear();
+    sessionStorage.setItem('chatbot_saludo_pendiente', '1');
 
   }, []);
 

@@ -12,6 +12,7 @@ import MenuSide from '../../components/essentials/MenuSide';
 import styles from './View.module.css';
 
 import Boton from '../../components/common/botones/Boton';
+import BotonFlotante from '../../components/common/botones/BotonFlotante';
 import Carousel from '../../components/common/widgets/Carousel/Carousel';
 import BotonCuadrante from '../../components/common/botones/BotonCuadrante';
 import ModalOpcionesAlmacen from '../inventario/almacen/modals/ModalOpcionesAlmacen';
@@ -21,6 +22,8 @@ import ModalOpcionesPedidos from '../registros-pedidos/pedidos/modals/ModalOpcio
 import ModalOpcionesRecursosHumanos from '../principal/recursos-humanos/modals/ModalOpcionesRecursosHumanos';
 import ModalOrdenarModulos from './modals/ModalOrdenarModulos';
 import ModalEncuestaIA from './modals/ModalEncuestaIA';
+import Chatbot, { tieneConversacionActiva } from '../principal/chatbot/Chatbot';
+import chatbotService from '../../services/chatbotService';
 import TarjetaGrafico from '../../components/grafics/TarjetaGrafico';
 import GraficoVentas from '../../components/grafics/GraficoVentas';
 import GraficoCategorias from '../../components/grafics/GraficoCategorias';
@@ -49,10 +52,27 @@ const Home = () => {
   const sucursalSeleccionada = userSucursal || employeeSucursal;
   const isEmployee = !!employeeInfo;
 
+  const nombreUsuario = useMemo(() => {
+    if (!usuario) return '';
+    if (isEmployee) {
+      return `${usuario.first_name || ''} ${usuario.last_name || ''}`.trim() || 'Empleado';
+    }
+    return `${usuario.firstName || usuario.first_name || ''} ${usuario.lastName || usuario.last_name || ''}`.trim() || 'Usuario';
+  }, [usuario, isEmployee]);
+
   const tieneGraficosInicio = useMemo(() => {
     if (!isEmployee) return false;
     return usuario?.modules?.some(
       m => m.modulos?.clave === 'balance' && ['wer_grafico_inicio', 'ver_grafico_inicio'].includes(m.name)
+    );
+  }, [isEmployee, usuario]);
+
+  const tieneAccesoChatbot = useMemo(() => {
+    if (!isEmployee) return true;
+    return Boolean(
+      usuario?.modules?.some(
+        m => m.modulos?.clave === 'chat_bot' && m.name === 'chat_bot_AI'
+      )
     );
   }, [isEmployee, usuario]);
 
@@ -186,6 +206,50 @@ const Home = () => {
   const [modalOpcionesRecursosHumanosOpen, setModalOpcionesRecursosHumanosOpen] = useState(false);
   const [modalOrdenarOpen, setModalOrdenarOpen] = useState(false);
   const [modalEncuestaOpen, setModalEncuestaOpen] = useState(false);
+  const [modalChatbotOpen, setModalChatbotOpen] = useState(false);
+  const [mostrarSaludoChatbot, setMostrarSaludoChatbot] = useState(
+    () => sessionStorage.getItem('chatbot_saludo_pendiente') === '1'
+  );
+  const [cuotaVerificada, setCuotaVerificada] = useState(false);
+  const [cuotaAgotada, setCuotaAgotada] = useState(false);
+
+  useEffect(() => {
+    if (!tieneAccesoChatbot || !usuario || !mostrarSaludoChatbot) return;
+    let activo = true;
+    chatbotService.obtenerCuota().then((data) => {
+      if (!activo) return;
+      if (data) {
+        const agotado = Boolean(data.agotado || data.porcentaje >= 100 || data.used >= data.limit);
+        setCuotaAgotada(agotado);
+        if (agotado) {
+          try {
+            sessionStorage.removeItem('chatbot_saludo_pendiente');
+          } catch {
+            // Ignorar error de almacenamiento
+          }
+          setMostrarSaludoChatbot(false);
+        }
+      }
+      setCuotaVerificada(true);
+    });
+    return () => {
+      activo = false;
+    };
+  }, [tieneAccesoChatbot, usuario, mostrarSaludoChatbot]);
+
+  const cerrarSaludoChatbot = () => {
+    try {
+      sessionStorage.removeItem('chatbot_saludo_pendiente');
+    } catch {
+      // Ignorar error de almacenamiento
+    }
+    setMostrarSaludoChatbot(false);
+  };
+
+  const tieneChatPrevio = useMemo(() => {
+    if (!usuario) return false;
+    return tieneConversacionActiva(usuario.id);
+  }, [usuario]);
   const [resumenMesActual, setResumenMesActual] = useState({
     ventasTotal: 0,
     ventasCantidad: 0,
@@ -588,6 +652,67 @@ const Home = () => {
         isOpen={modalEncuestaOpen}
         onClose={() => setModalEncuestaOpen(false)}
       />
+
+      {tieneAccesoChatbot && (
+        <>
+          {mostrarSaludoChatbot && usuario && !modalChatbotOpen && cuotaVerificada && !cuotaAgotada && (
+            <div
+              className={styles.chatbotInviteBubble}
+              style={{ bottom: !isLargeScreen ? '168px' : '98px' }}
+              onClick={() => {
+                cerrarSaludoChatbot();
+                setModalChatbotOpen(true);
+              }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  cerrarSaludoChatbot();
+                  setModalChatbotOpen(true);
+                }
+              }}
+            >
+              <button
+                type="button"
+                className={styles.chatbotInviteClose}
+                aria-label="Cerrar aviso"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  cerrarSaludoChatbot();
+                }}
+              >
+                ×
+              </button>
+              <p className={styles.chatbotInviteTitle}>¡Hola, {nombreUsuario}!</p>
+              <p className={styles.chatbotInviteText}>
+                {tieneChatPrevio
+                  ? '¿Necesitas otro dato? Continúa consultando con Carlos.'
+                  : 'Prueba nuestro chat con Carlos y hazle tu primera consulta.'}
+              </p>
+            </div>
+          )}
+
+          <BotonFlotante
+            onClick={() => {
+              cerrarSaludoChatbot();
+              setModalChatbotOpen(true);
+            }}
+            iconName="bot"
+            ariaLabel="Abrir Chatbot"
+            style={{ bottom: !isLargeScreen ? '100px' : undefined }}
+          />
+
+          <Chatbot
+            isOpen={modalChatbotOpen}
+            onClose={() => setModalChatbotOpen(false)}
+            onCuotaChange={(c) => {
+              if (!c) return;
+              setCuotaAgotada(Boolean(c.agotado || c.porcentaje >= 100 || c.used >= c.limit));
+            }}
+          />
+        </>
+      )}
     </>
   );
 };

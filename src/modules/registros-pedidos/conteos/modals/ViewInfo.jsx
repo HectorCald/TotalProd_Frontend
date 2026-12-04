@@ -74,7 +74,9 @@ const ViewInfo = ({ isOpen, onClose, conteo, onEliminar, onReemplazar, showActio
                 copyable={false}
                 detailsTitle="Ver observaciones"
                 detailsIcon="info-circle"
+                detailsModalTitle="Observaciones"
                 detailsContent={detailsContent}
+                mobileDetailsContent={detailsContent}
                 primaryButtonLabel="VER ARTÍCULOS"
                 primaryButtonIcon="shopping-bag"
                 onPrimaryClick={() => setIsProductosOpen(true)}

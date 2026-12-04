@@ -6,7 +6,7 @@ import { BoxIcon } from 'boxicons-react';
 import { useModalStack } from '../../../context/ModalStackContext';
 import { useLayout } from '../../../context/LayoutContext';
 
-const ModalLateral = ({ isOpen, onClose, title, children, confirmText = 'Confirmar', onConfirm, loading = false, disableClose = false, hideFooter = false, confirmDisabled = false, confirmReadOnly = false, overlayStyle = {} }) => {
+const ModalLateral = ({ isOpen, onClose, title, children, confirmText = 'Confirmar', onConfirm, loading = false, disableClose = false, hideFooter = false, confirmDisabled = false, confirmReadOnly = false, overlayStyle = {}, contentStyle = {} }) => {
     const { isLargeScreen } = useLayout();
     const { registerModal, unregisterModal } = useModalStack();
     const modalIdRef = useRef(null);
@@ -55,7 +55,7 @@ const ModalLateral = ({ isOpen, onClose, title, children, confirmText = 'Confirm
                     )}
                 </div>
 
-                <div className={styles.content} style={hideFooter ? { paddingBottom: '15px' } : {}}>
+                <div className={styles.content} style={{ ...(hideFooter ? { paddingBottom: '15px' } : {}), ...contentStyle }}>
                     {children}
                 </div>
 

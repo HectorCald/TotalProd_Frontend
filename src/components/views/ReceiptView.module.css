@@ -279,6 +279,19 @@
     gap: 12px;
 }
 
+.mobileDetailsTrigger {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 10px 2px;
+}
+
+.mobileDetailsModalBody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 /* Botones de acción */
 .actionsSection {
     display: flex;

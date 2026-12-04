@@ -471,37 +471,40 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
     const metodoPagoLabel = movimiento.metodo_pago ? formatMetodoPagoLabel(movimiento.metodo_pago) : tipoLabel;
     const metodoPagoIcon = getMetodoPagoIcon(movimiento.metodo_pago, movimiento.type);
 
-    const detailsContent = (
+    const generalInfoItems = [
+        movimiento.numero_orden && {
+            clave: 'Nº de Orden',
+            valor: `#${movimiento.numero_orden}`
+        },
+        (movimiento.agrupado !== undefined && movimiento.agrupado !== null) && {
+            clave: 'Modalidad',
+            valor: movimiento.agrupado ? 'Grupos' : 'Unidades'
+        },
+        clienteProveedorNombre && {
+            clave: esProveedor ? 'Proveedor' : 'Cliente',
+            valor: clienteProveedorNombre
+        },
+        (esProveedor && movimiento.cliente?.name) && {
+            clave: 'Cliente',
+            valor: movimiento.cliente.name
+        },
+        movimiento.precio?.name && {
+            clave: 'Tipo de Precio',
+            valor: movimiento.precio.name
+        },
+        observaciones && {
+            clave: 'Observaciones',
+            valor: observaciones,
+            column: true
+        }
+    ].filter(Boolean);
+
+    const renderDetailsColumns = (showGeneralTitle = false) => (
         <>
             <ColumnInfo
+                title={showGeneralTitle ? 'Información general' : undefined}
                 noScroll={true}
-                items={[
-                    movimiento.numero_orden && {
-                        clave: 'Nº de Orden',
-                        valor: `#${movimiento.numero_orden}`
-                    },
-                    (movimiento.agrupado !== undefined && movimiento.agrupado !== null) && {
-                        clave: 'Modalidad',
-                        valor: movimiento.agrupado ? 'Grupos' : 'Unidades'
-                    },
-                    clienteProveedorNombre && {
-                        clave: esProveedor ? 'Proveedor' : 'Cliente',
-                        valor: clienteProveedorNombre
-                    },
-                    (esProveedor && movimiento.cliente?.name) && {
-                        clave: 'Cliente',
-                        valor: movimiento.cliente.name
-                    },
-                    movimiento.precio?.name && {
-                        clave: 'Tipo de Precio',
-                        valor: movimiento.precio.name
-                    },
-                    observaciones && {
-                        clave: 'Observaciones',
-                        valor: observaciones,
-                        column: true
-                    }
-                ].filter(Boolean)}
+                items={generalInfoItems}
             />
 
             <ColumnInfo
@@ -513,6 +516,9 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
             />
         </>
     );
+
+    const detailsContent = renderDetailsColumns(false);
+    const mobileDetailsContent = renderDetailsColumns(true);
 
     const menuOptions = [
         (!movimiento.product && !isAnulado) && {
@@ -590,7 +596,10 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                 onCopy={() => showSuccess(null, 'ID de comprobante copiado')}
                 detailsTitle="Ver desglose y detalles financieros"
                 detailsIcon="info-circle"
+                detailsModalTitle="Desglose y detalles financieros"
+                detailsDisabled={isLoadingDetails}
                 detailsContent={detailsContent}
+                mobileDetailsContent={mobileDetailsContent}
                 leftIconActions={leftIconActions}
                 primaryButtonLabel="VER ARTÍCULOS"
                 primaryButtonIcon="shopping-bag"

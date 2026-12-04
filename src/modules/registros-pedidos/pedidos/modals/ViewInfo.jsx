@@ -12,6 +12,8 @@ import IngresarPedido from './IngresarPedido';
 import AnularIngreso from './AnularIngreso';
 import AnularEntrega from './AnularEntrega';
 import EliminarPedido from './EliminarPedido';
+import VincularSalida from './VincularSalida';
+import DesvincularSalida from './DesvincularSalida';
 import ColumnInfo from '../../../../components/common/outputs/ColumnInfo';
 import DescargarDatos from '../../../../components/ui/DescargarDatos';
 import Skeleton from '../../../../components/common/widgets/Skeleton';
@@ -30,6 +32,8 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
     const [isAnularIngresoOpen, setIsAnularIngresoOpen] = useState(false);
     const [isAnularEntregaOpen, setIsAnularEntregaOpen] = useState(false);
     const [isEliminarOpen, setIsEliminarOpen] = useState(false);
+    const [isVincularSalidaOpen, setIsVincularSalidaOpen] = useState(false);
+    const [isDesvincularSalidaOpen, setIsDesvincularSalidaOpen] = useState(false);
     const { formatPrice } = useFormatNumber();
     const { calculateSubtotal, calculateSpecialPrice } = useFormatNumberPrice();
     const { showDanger, showSuccess } = useToast();
@@ -211,41 +215,44 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
         : 'Pedido';
     const badgeIcon = pedido.agrupado ? 'layer' : 'box';
 
-    const detailsContent = (
+    const generalInfoItems = [
+        pedido.numero_pedido && {
+            clave: 'Nº de Pedido',
+            valor: `#${pedido.numero_pedido}`
+        },
+        (pedido.agrupado !== undefined && pedido.agrupado !== null) && {
+            clave: 'Modalidad',
+            valor: pedido.agrupado ? 'Grupos' : 'Unidades'
+        },
+        solicitanteNombre && {
+            clave: 'Solicitante',
+            valor: solicitanteNombre
+        },
+        (pedido.sucursales?.name || pedido.sucursal?.name) && {
+            clave: 'S. Solicitante',
+            valor: pedido.sucursales?.name || pedido.sucursal?.name
+        },
+        pedido.sucursal_destino?.name && {
+            clave: 'S. Destino',
+            valor: pedido.sucursal_destino.name
+        },
+        pedido.precio?.name && {
+            clave: 'Tipo de Precio',
+            valor: pedido.precio.name
+        },
+        observaciones && {
+            clave: 'Observaciones',
+            valor: observaciones,
+            column: true
+        }
+    ].filter(Boolean);
+
+    const renderDetailsColumns = (showGeneralTitle = false) => (
         <>
             <ColumnInfo
+                title={showGeneralTitle ? 'Información general' : undefined}
                 noScroll={true}
-                items={[
-                    pedido.numero_pedido && {
-                        clave: 'Nº de Pedido',
-                        valor: `#${pedido.numero_pedido}`
-                    },
-                    (pedido.agrupado !== undefined && pedido.agrupado !== null) && {
-                        clave: 'Modalidad',
-                        valor: pedido.agrupado ? 'Grupos' : 'Unidades'
-                    },
-                    solicitanteNombre && {
-                        clave: 'Solicitante',
-                        valor: solicitanteNombre
-                    },
-                    (pedido.sucursales?.name || pedido.sucursal?.name) && {
-                        clave: 'S. Solicitante',
-                        valor: pedido.sucursales?.name || pedido.sucursal?.name
-                    },
-                    pedido.sucursal_destino?.name && {
-                        clave: 'S. Destino',
-                        valor: pedido.sucursal_destino.name
-                    },
-                    pedido.precio?.name && {
-                        clave: 'Tipo de Precio',
-                        valor: pedido.precio.name
-                    },
-                    observaciones && {
-                        clave: 'Observaciones',
-                        valor: observaciones,
-                        column: true
-                    }
-                ].filter(Boolean)}
+                items={generalInfoItems}
             />
 
             <ColumnInfo
@@ -262,6 +269,9 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
             />
         </>
     );
+
+    const detailsContent = renderDetailsColumns(false);
+    const mobileDetailsContent = renderDetailsColumns(true);
 
     const menuOptions = [
         (pedido.destino && pedido.estado === 'Pendiente') && {
@@ -288,6 +298,11 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
                 navigate('/almacen/salidas/pedido');
             }
         },
+        (pedido.destino && pedido.estado === 'Pendiente') && {
+            label: 'Vincular Salida',
+            icon: 'link',
+            onClick: () => setIsVincularSalidaOpen(true)
+        },
         pedido.movimiento_salida_id && {
             label: 'Ver Salida',
             icon: 'file',
@@ -299,6 +314,11 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
             icon: 'file',
             disabled: loadingMovimiento || loadingMovimientoEntrada,
             onClick: () => handleVerMovimiento(pedido.movimiento_entrada_id, 'entrada')
+        },
+        (pedido.destino && pedido.estado === 'Entregado') && {
+            label: 'Desvincular Salida',
+            icon: 'unlink',
+            onClick: () => setIsDesvincularSalidaOpen(true)
         },
         (pedido.destino && pedido.estado === 'Entregado') && {
             label: 'Anular Entrega',
@@ -352,7 +372,7 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
     return (
         <>
             <ReceiptView
-                isOpen={isOpen && !isProductosOpen && !isViewMovimientoOpen && !isIngresarOpen && !isAnularIngresoOpen && !isAnularEntregaOpen && !isEliminarOpen && !isDescargaOpen}
+                isOpen={isOpen && !isProductosOpen && !isViewMovimientoOpen && !isIngresarOpen && !isAnularIngresoOpen && !isAnularEntregaOpen && !isEliminarOpen && !isDescargaOpen && !isDesvincularSalidaOpen}
                 onClose={handleCloseModal}
                 width="420px"
                 receipt={true}
@@ -371,7 +391,10 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
                 onCopy={() => showSuccess(null, 'Código de pedido copiado')}
                 detailsTitle="Ver desglose y detalles financieros"
                 detailsIcon="info-circle"
+                detailsModalTitle="Desglose y detalles financieros"
+                detailsDisabled={isLoadingDetails}
                 detailsContent={detailsContent}
+                mobileDetailsContent={mobileDetailsContent}
                 primaryButtonLabel="VER ARTÍCULOS"
                 primaryButtonIcon="shopping-bag"
                 onPrimaryClick={() => setIsProductosOpen(true)}
@@ -446,6 +469,27 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
                 onDeleted={(id) => {
                     handleCloseModal();
                     if (onEliminar) onEliminar(id);
+                }}
+            />
+
+            <VincularSalida
+                isOpen={isVincularSalidaOpen}
+                onClose={() => setIsVincularSalidaOpen(false)}
+                pedido={pedido}
+                onVinculado={(updatedPedido) => {
+                    setIsVincularSalidaOpen(false);
+                    if (onIngresar) onIngresar(updatedPedido);
+                    else if (onEdit) onEdit(updatedPedido);
+                }}
+            />
+
+            <DesvincularSalida
+                isOpen={isDesvincularSalidaOpen}
+                setIsOpen={setIsDesvincularSalidaOpen}
+                pedido={pedido}
+                onDesvinculado={(updatedPedido) => {
+                    if (onIngresar) onIngresar(updatedPedido);
+                    else if (onEdit) onEdit(updatedPedido);
                 }}
             />
 

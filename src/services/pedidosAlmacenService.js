@@ -176,6 +176,34 @@ class pedidosAlmacenService {
     });
   }
 
+  static async _requestWithDestino(endpoint, options = {}) {
+    const result = await pedidosAlmacenService._request(endpoint, options, {
+      requireSucuId: true
+    });
+
+    if (result.success && result.data) {
+      const currentSucuId = getSucuId();
+      result.data.destino = result.data.sucursal_destino_id === currentSucuId;
+    }
+
+    return result;
+  }
+
+  // Vincular una salida existente al pedido por código de movimiento
+  static async vincularSalida(pedidoId, codigo) {
+    return pedidosAlmacenService._requestWithDestino(`/pedidos-almacen/${pedidoId}/vincular-salida`, {
+      method: 'PATCH',
+      body: JSON.stringify({ codigo })
+    });
+  }
+
+  // Desvincular la salida del pedido sin anular el movimiento
+  static async desvincularSalida(pedidoId) {
+    return pedidosAlmacenService._requestWithDestino(`/pedidos-almacen/${pedidoId}/desvincular-salida`, {
+      method: 'PATCH'
+    });
+  }
+
   // Obtener solicitantes únicos de todos los pedidos
   static async getSolicitantesUnicos() {
     return pedidosAlmacenService._request('/pedidos-almacen/solicitantes-unicos', { method: 'GET' }, {

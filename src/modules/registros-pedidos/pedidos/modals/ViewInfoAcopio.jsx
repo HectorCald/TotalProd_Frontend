@@ -262,7 +262,9 @@ const ViewInfoAcopio = ({ isOpen, setIsOpen, onClose, pedido, onEliminar, onAnul
                 onCopy={() => showSuccess(null, 'Código de pedido copiado')}
                 detailsTitle="Ver detalles del pedido"
                 detailsIcon="info-circle"
+                detailsModalTitle="Detalles del pedido"
                 detailsContent={detailsContent}
+                mobileDetailsContent={detailsContent}
                 primaryButtonLabel={primaryAction.label}
                 primaryButtonIcon={primaryAction.icon}
                 onPrimaryClick={primaryAction.onClick}

@@ -195,7 +195,10 @@ const ViewInfo = ({ isOpen, onClose, deuda, onEdit, onDeudaActualizada, onElimin
                 copyable={false}
                 detailsTitle="Ver desglose y pagos"
                 detailsIcon="info-circle"
+                detailsModalTitle="Desglose y pagos"
+                detailsDisabled={loadingPagos}
                 detailsContent={detailsContent}
+                mobileDetailsContent={detailsContent}
                 primaryButtonLabel="NUEVO PAGO"
                 primaryButtonIcon="plus"
                 onPrimaryClick={() => setIsAgregarOpen(true)}

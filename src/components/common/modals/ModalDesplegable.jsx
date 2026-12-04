@@ -21,7 +21,9 @@ const ModalDesplegable = ({
     options = [],
     children,
     disableClose = false,
-    closeOnSelect = false
+    closeOnSelect = false,
+    showClose = false,
+    zIndex
 }) => {
     const { isLargeScreen } = useLayout();
     const { registerModal, unregisterModal } = useModalStack();
@@ -126,13 +128,14 @@ const ModalDesplegable = ({
     return createPortal(
         <div
             className={styles.mobileOverlay}
+            style={zIndex ? { zIndex } : undefined}
             onClick={disableClose ? undefined : onClose}
         >
             <div
                 className={styles.mobileSheet}
                 onClick={(e) => e.stopPropagation()}
             >
-                {(title || onBack) && (
+                {(title || onBack || showClose) && (
                     <div className={styles.sheetHeader}>
                         <div className={styles.sheetTitleRow}>
                             {onBack && (

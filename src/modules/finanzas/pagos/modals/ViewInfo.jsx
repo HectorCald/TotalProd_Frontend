@@ -162,7 +162,9 @@ const ViewInfo = ({ isOpen, onClose, pago, onEdit, onEliminar, showActions = fal
                 copyable={false}
                 detailsTitle="Ver detalles"
                 detailsIcon="info-circle"
+                detailsModalTitle="Detalles"
                 detailsContent={detailsContent}
+                mobileDetailsContent={detailsContent}
                 primaryButtonLabel="EDITAR PAGO"
                 primaryButtonIcon="edit"
                 onPrimaryClick={() => {

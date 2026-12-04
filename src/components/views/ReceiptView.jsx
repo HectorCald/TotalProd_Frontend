@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { BoxIcon } from 'boxicons-react';
 import ModalCentro from '../common/modals/ModalCentro';
+import ModalDesplegable from '../common/modals/ModalDesplegable';
 import Accordion from '../common/widgets/Accordion';
 import Skeleton from '../common/widgets/Skeleton';
 import Boton from '../common/botones/Boton';
 import BotonIcon from '../common/botones/BotonIcon';
+import Link from '../common/outputs/Link';
 import MenuDesplegable from '../common/widgets/MenuDesplegable';
 import useCollapseHeight from '../../hooks/useCollapseHeight';
+import { useLayout } from '../../context/LayoutContext';
 import styles from './ReceiptView.module.css';
 
 /**
@@ -44,11 +47,14 @@ const ReceiptView = ({
     copyable = true,
     onCopy,
 
-    // Acordeón desplegable de detalles adicionales
+    // Acordeón desplegable de detalles adicionales (PC) y modal desplegable (mobile)
     detailsTitle = 'Ver desglose y detalles financieros',
     detailsIcon = 'info-circle',
     defaultDetailsOpen = false,
+    detailsDisabled = false,
     detailsContent,
+    mobileDetailsContent,
+    detailsModalTitle,
     children,
 
     // Botón principal inferior (primario)
@@ -82,18 +88,38 @@ const ReceiptView = ({
     secondaryActions,
     showActions = true
 }) => {
+    const { isLargeScreen } = useLayout();
+    const isMobile = !isLargeScreen;
+
     const [copied, setCopied] = useState(false);
     const [detailsOpen, setDetailsOpen] = useState(defaultDetailsOpen);
-    const { collapseRef: amountCollapseRef, onCollapseTransitionEnd: onAmountTransitionEnd } = useCollapseHeight(!detailsOpen);
+    const [mobileDetailsOpen, setMobileDetailsOpen] = useState(false);
+    const isAccordionOpen = !isMobile && detailsOpen;
+    const { collapseRef: amountCollapseRef, onCollapseTransitionEnd: onAmountTransitionEnd } = useCollapseHeight(!isAccordionOpen);
 
     useEffect(() => {
         if (!isOpen) {
             setDetailsOpen(defaultDetailsOpen);
+            setMobileDetailsOpen(false);
         }
     }, [isOpen, defaultDetailsOpen]);
 
+    useEffect(() => {
+        if (!isMobile) {
+            setMobileDetailsOpen(false);
+        }
+    }, [isMobile]);
+
     const resolvedIconType = iconType || statusType;
+    const isDetailsDisabled = Boolean(loading || detailsDisabled);
     const accordionBody = detailsContent !== undefined ? detailsContent : children;
+    const mobileDetailsBody = mobileDetailsContent !== undefined ? mobileDetailsContent : accordionBody;
+    const hasDetails = isMobile ? Boolean(mobileDetailsBody) : Boolean(accordionBody);
+    const resolvedDetailsModalTitle = detailsModalTitle !== undefined
+        ? detailsModalTitle
+        : (typeof detailsTitle === 'string'
+            ? detailsTitle.replace(/^ver\s+/i, '').replace(/^./, (c) => c.toUpperCase())
+            : undefined);
 
     const handleCopy = async () => {
         if (!receiptId) return;
@@ -195,6 +221,7 @@ const ReceiptView = ({
     };
 
     return (
+        <>
         <ModalCentro
             isOpen={isOpen}
             onClose={onClose}
@@ -223,13 +250,13 @@ const ReceiptView = ({
                 )}
             </div>
 
-            {/* Caja de monto total y pill secundario (se oculta en transición al abrir detalles) */}
+            {/* Caja de monto total y pill secundario (se oculta en transición al abrir detalles en PC) */}
             {(totalValue !== undefined && totalValue !== null) && (
                 <div
                     ref={amountCollapseRef}
-                    className={`${styles.amountCollapse} ${detailsOpen ? styles.amountCollapsed : ''}`}
+                    className={`${styles.amountCollapse} ${isAccordionOpen ? styles.amountCollapsed : ''}`}
                     onTransitionEnd={onAmountTransitionEnd}
-                    aria-hidden={detailsOpen}
+                    aria-hidden={isAccordionOpen}
                 >
                     <div className={styles.amountInner}>
                         <div className={styles.amountBox}>
@@ -273,20 +300,37 @@ const ReceiptView = ({
                 </div>
             )}
 
-            {/* Acordeón de detalles desplegables */}
-            {accordionBody && (
+            {/* Detalles desplegables: Link + ModalDesplegable en mobile, Accordion en PC */}
+            {hasDetails && (
                 <div className={styles.detailsSection}>
-                    <Accordion
-                        title={detailsTitle}
-                        icon={detailsIcon}
-                        variant="receipt"
-                        isOpen={detailsOpen}
-                        onToggle={setDetailsOpen}
-                    >
-                        <div className={styles.detailsInner}>
-                            {accordionBody}
+                    {isMobile ? (
+                        <div className={styles.mobileDetailsTrigger}>
+                            <Link
+                                text={detailsTitle}
+                                iconStart={typeof detailsIcon === 'string' ? detailsIcon : undefined}
+                                iconEnd="right-arrow-alt"
+                                onClick={() => {
+                                    if (!isDetailsDisabled) {
+                                        setMobileDetailsOpen(true);
+                                    }
+                                }}
+                                readOnly={isDetailsDisabled}
+                                align="flex-start"
+                            />
                         </div>
-                    </Accordion>
+                    ) : (
+                        <Accordion
+                            title={detailsTitle}
+                            icon={detailsIcon}
+                            variant="receipt"
+                            isOpen={detailsOpen}
+                            onToggle={setDetailsOpen}
+                        >
+                            <div className={styles.detailsInner}>
+                                {accordionBody}
+                            </div>
+                        </Accordion>
+                    )}
                 </div>
             )}
 
@@ -352,6 +396,21 @@ const ReceiptView = ({
                 </div>
             )}
         </ModalCentro>
+
+        {isMobile && mobileDetailsBody && (
+            <ModalDesplegable
+                isOpen={isOpen && mobileDetailsOpen}
+                onClose={() => setMobileDetailsOpen(false)}
+                title={resolvedDetailsModalTitle}
+                showClose={true}
+                zIndex={10020}
+            >
+                <div className={styles.mobileDetailsModalBody}>
+                    {mobileDetailsBody}
+                </div>
+            </ModalDesplegable>
+        )}
+    </>
     );
 };
 

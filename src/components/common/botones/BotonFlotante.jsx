@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './Boton.module.css';
 import { BoxIcon } from 'boxicons-react';
 
-function BotonFlotante({ onClick, iconName = 'plus', ariaLabel = 'Agregar', style, badgeCount }) {
+function BotonFlotante({ onClick, iconName = 'plus', ariaLabel = 'Agregar', style, badgeCount, badgeText }) {
   return (
     <button
       type="button"
@@ -12,6 +12,9 @@ function BotonFlotante({ onClick, iconName = 'plus', ariaLabel = 'Agregar', styl
       style={style}
     >
       <BoxIcon name={iconName} className={styles.buttonIcon} />
+      {badgeText && (
+        <span className={styles.badgeTopText}>{badgeText}</span>
+      )}
       {badgeCount > 0 && (
         <span className={styles.badge}>{badgeCount}</span>
       )}

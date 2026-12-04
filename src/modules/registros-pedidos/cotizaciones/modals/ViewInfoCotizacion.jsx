@@ -247,66 +247,74 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUp
         : ((cotizacion.agrupado !== undefined && cotizacion.agrupado !== null) ? (cotizacion.agrupado ? 'Grupos' : 'Unidades') : 'Cotización');
     const badgeIcon = cotizacion.metodo_pago ? 'credit-card' : (cotizacion.agrupado ? 'layer' : 'box');
 
-    const detailsContent = (
+    const generalInfoItems = [
+        cotizacion.numero_cotizacion && {
+            clave: 'Nº de Cotización',
+            valor: `#${cotizacion.numero_cotizacion}`
+        },
+        (cotizacion.agrupado !== undefined && cotizacion.agrupado !== null) && {
+            clave: 'Modalidad',
+            valor: cotizacion.agrupado ? 'Grupos' : 'Unidades'
+        },
+        clienteNombre && {
+            clave: 'Cliente',
+            valor: clienteNombre
+        },
+        cotizacion.precio?.name && {
+            clave: 'Tipo de Precio',
+            valor: cotizacion.precio.name
+        },
+        responsableNombre && {
+            clave: 'Responsable',
+            valor: responsableNombre
+        },
+        rawFechaVencimiento && {
+            clave: 'Vencimiento',
+            valor: fechaVencimientoLiteral
+        },
+        cotizacion.observaciones && {
+            clave: 'Observaciones',
+            valor: cotizacion.observaciones,
+            column: true
+        }
+    ].filter(Boolean);
+
+    const financeItems = [
+        {
+            clave: 'Subtotal',
+            valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `Bs. ${formatPrice(subtotalNum)}`
+        },
+        descValNum > 0 && {
+            clave: `Descuento ${esPorcentaje ? `(${formatPrice(descPerc)}%)` : '(Bs.)'}`,
+            valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `- Bs. ${formatPrice(descCalculadoNum)}`,
+            colorValor: 'var(--error-color)'
+        },
+        aumValNum > 0 && {
+            clave: `Aumento ${esPorcentaje ? `(${formatPrice(aumPerc)}%)` : '(Bs.)'}`,
+            valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `+ Bs. ${formatPrice(aumCalculadoNum)}`,
+            colorValor: 'var(--success-color)'
+        }
+    ].filter(Boolean);
+
+    const renderDetailsColumns = (showGeneralTitle = false) => (
         <>
             <ColumnInfo
+                title={showGeneralTitle ? 'Información general' : undefined}
                 noScroll={true}
-                items={[
-                    cotizacion.numero_cotizacion && {
-                        clave: 'Nº de Cotización',
-                        valor: `#${cotizacion.numero_cotizacion}`
-                    },
-                    (cotizacion.agrupado !== undefined && cotizacion.agrupado !== null) && {
-                        clave: 'Modalidad',
-                        valor: cotizacion.agrupado ? 'Grupos' : 'Unidades'
-                    },
-                    clienteNombre && {
-                        clave: 'Cliente',
-                        valor: clienteNombre
-                    },
-                    cotizacion.precio?.name && {
-                        clave: 'Tipo de Precio',
-                        valor: cotizacion.precio.name
-                    },
-                    responsableNombre && {
-                        clave: 'Responsable',
-                        valor: responsableNombre
-                    },
-                    rawFechaVencimiento && {
-                        clave: 'Vencimiento',
-                        valor: fechaVencimientoLiteral
-                    },
-                    cotizacion.observaciones && {
-                        clave: 'Observaciones',
-                        valor: cotizacion.observaciones,
-                        column: true
-                    }
-                ].filter(Boolean)}
+                items={generalInfoItems}
             />
             <ColumnInfo
                 title="Finanzas"
                 noScroll={true}
-                items={[
-                    {
-                        clave: 'Subtotal',
-                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `Bs. ${formatPrice(subtotalNum)}`
-                    },
-                    descValNum > 0 && {
-                        clave: `Descuento ${esPorcentaje ? `(${formatPrice(descPerc)}%)` : '(Bs.)'}`,
-                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `- Bs. ${formatPrice(descCalculadoNum)}`,
-                        colorValor: 'var(--error-color)'
-                    },
-                    aumValNum > 0 && {
-                        clave: `Aumento ${esPorcentaje ? `(${formatPrice(aumPerc)}%)` : '(Bs.)'}`,
-                        valor: isLoadingDetails ? <Skeleton width="65px" height="16px" /> : `+ Bs. ${formatPrice(aumCalculadoNum)}`,
-                        colorValor: 'var(--success-color)'
-                    }
-                ].filter(Boolean)}
+                items={financeItems}
                 finance={true}
                 financeTotal={`Bs. ${formatPrice(totalFinalNum)}`}
             />
         </>
     );
+
+    const detailsContent = renderDetailsColumns(false);
+    const mobileDetailsContent = renderDetailsColumns(true);
 
     const menuOptions = [
         cotizacion.estado === 'pendiente' && {
@@ -368,7 +376,10 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUp
                 onCopy={() => showSuccess(null, 'Código de cotización copiado')}
                 detailsTitle="Ver desglose y detalles financieros"
                 detailsIcon="info-circle"
+                detailsModalTitle="Desglose y detalles financieros"
+                detailsDisabled={isLoadingDetails}
                 detailsContent={detailsContent}
+                mobileDetailsContent={mobileDetailsContent}
                 primaryButtonLabel="VER ARTÍCULOS"
                 primaryButtonIcon="shopping-bag"
                 onPrimaryClick={() => setIsProductosOpen(true)}
