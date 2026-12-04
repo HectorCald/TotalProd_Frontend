@@ -29,7 +29,7 @@ const ModalGuiaChatbot = ({ isOpen, onClose, fechaInicioMemoria }) => {
                 items={[
                     'Si la barra de uso llega al 100%, no se podrán realizar más consultas hasta el día siguiente.',
                     'Al realizar nuevas preguntas se eliminan automáticamente las más antiguas.',
-                    'Cada consulta es independiente; para dar seguimiento, presiona "Contexto" en una respuesta y se adjuntará junto a su pregunta.',
+                    'Cada consulta es completamente independiente (el asistente no conserva memoria de mensajes anteriores).',
                     'Especifica el módulo, filtros exactos (nombre, estado o fecha anterior a 30 días) y si deseas ver el detalle de productos o abonos.',
                     'Carlos únicamente consulta datos y explica el funcionamiento de módulos habilitados; no crea, edita, anula ni elimina registros.'
                 ]}

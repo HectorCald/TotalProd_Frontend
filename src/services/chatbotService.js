@@ -21,15 +21,10 @@ class chatbotService {
     }
   }
 
-  static async enviarMensaje(mensaje, { onProgress, contexto } = {}) {
+  static async enviarMensaje(mensaje, { onProgress, signal } = {}) {
+    let reader = null;
     try {
       const payload = { mensaje, stream: true };
-      if (contexto && typeof contexto === 'object' && contexto.respuesta) {
-        payload.contexto = {
-          pregunta: contexto.pregunta || '',
-          respuesta: contexto.respuesta
-        };
-      }
 
       const response = await apiClient.request(
         '/chatbot',
@@ -38,7 +33,8 @@ class chatbotService {
           headers: {
             Accept: 'text/event-stream'
           },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          ...(signal ? { signal } : {})
         },
         true,
         true
@@ -47,12 +43,21 @@ class chatbotService {
       const contentType = response.headers.get('content-type') || '';
 
       if (contentType.includes('text/event-stream') && response.body) {
-        const reader = response.body.getReader();
+        reader = response.body.getReader();
         const decoder = new TextDecoder('utf-8');
         let buffer = '';
         let resultadoFinal = null;
 
         while (true) {
+          if (signal?.aborted) {
+            await reader.cancel().catch(() => {});
+            return {
+              success: false,
+              aborted: true,
+              message: 'Consulta detenida por el usuario.'
+            };
+          }
+
           const { done, value } = await reader.read();
           if (done) break;
 
@@ -108,6 +113,16 @@ class chatbotService {
         cuota: data?.data?.cuota || null
       };
     } catch (error) {
+      if (reader) {
+        reader.cancel().catch(() => {});
+      }
+      if (signal?.aborted || error?.name === 'AbortError') {
+        return {
+          success: false,
+          aborted: true,
+          message: 'Consulta detenida por el usuario.'
+        };
+      }
       return {
         success: false,
         message: error.message || 'Error de conexión con el servidor'

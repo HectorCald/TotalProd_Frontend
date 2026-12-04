@@ -184,6 +184,12 @@
   pointer-events: none;
 }
 
+.inputWrapReadOnly .input:focus,
+.inputWrapReadOnly .input:focus-within {
+  border-color: #f1f1f5;
+  background-color: #f8f8fa;
+}
+
 .input[type="number"] {
   -moz-appearance: textfield;
 }

@@ -232,13 +232,12 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
     const [conversacion, setConversacion] = useState(() => leerConversacionGuardada(storageKey, nombreUsuario));
     const mensajes = conversacion.mensajes;
     const [escribiendo, setEscribiendo] = useState(false);
-    const [estadoProgreso, setEstadoProgreso] = useState('Analizando tu consulta...');
+    const [estadoProgreso, setEstadoProgreso] = useState('Comprobando tipo de consulta...');
     const [segundosTranscurridos, setSegundosTranscurridos] = useState('0.0');
     const [copiadoId, setCopiadoId] = useState(null);
-    const [contextoSeleccionado, setContextoSeleccionado] = useState(null);
     const [modalGuiaOpen, setModalGuiaOpen] = useState(false);
     const [modalAccion, setModalAccion] = useState(null);
-    const [cuota, setCuota] = useState({ used: 0, limit: 800, remaining: 800, porcentaje: 0, agotado: false });
+    const [cuota, setCuota] = useState({ used: 0, limit: 500, remaining: 500, porcentaje: 0, agotado: false });
 
     const fechaInicioMemoria = useMemo(() => obtenerFechaInicioMemoria(), []);
     const cuotaAgotada = Boolean(cuota?.agotado || cuota?.porcentaje >= 100 || cuota?.used >= cuota?.limit);
@@ -253,17 +252,21 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
     const timerRef = useRef(null);
     const copyTimerRef = useRef(null);
     const textareaRef = useRef(null);
+    const abortControllerRef = useRef(null);
+    const inicioConsultaRef = useRef(0);
 
     useEffect(() => {
         activoRef.current = true;
         return () => {
             activoRef.current = false;
+            abortControllerRef.current?.abort();
+            abortControllerRef.current = null;
             if (timerRef.current) clearInterval(timerRef.current);
             if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
         };
     }, []);
 
-    // Cargar o expirar conversación (24h) al cambiar de usuario o abrir el chat
+    // Cargar conversación al cambiar de usuario o abrir el chat
     useEffect(() => {
         if (!isOpen && conversacion.mensajes.length > 0) return;
         const guardada = leerConversacionGuardada(storageKey, nombreUsuario);
@@ -275,7 +278,6 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                     : m
             )
         });
-        setContextoSeleccionado(null);
         setModalAccion(null);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [storageKey, nombreUsuario, isOpen]);
@@ -341,27 +343,29 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
         }, 1600);
     };
 
-    const obtenerPreguntaOrigen = (indiceBot, itemBot) => {
-        if (itemBot?.preguntaOrigen) return itemBot.preguntaOrigen;
-        for (let i = indiceBot - 1; i >= 0; i -= 1) {
-            if (mensajes[i]?.emisor === 'user' && mensajes[i]?.texto) {
-                return mensajes[i].texto;
-            }
-        }
-        return '';
-    };
+    const handleDetener = () => {
+        if (!escribiendo) return;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
 
-    const handleToggleContexto = (indiceBot, itemBot) => {
-        if (!itemBot || itemBot.emisor !== 'bot' || itemBot.id === 'bienvenida') return;
-        setContextoSeleccionado((prev) => {
-            if (prev?.botId === itemBot.id) return null;
-            return {
-                botId: itemBot.id,
-                pregunta: obtenerPreguntaOrigen(indiceBot, itemBot),
-                respuesta: itemBot.texto
-            };
+        const duracionFinal = detenerSegundero(inicioConsultaRef.current || Date.now());
+        setEscribiendo(false);
+        setConversacion((prev) => ({
+            ...prev,
+            mensajes: limitarUltimasConsultas([
+                ...prev.mensajes,
+                {
+                    id: `bot-${Date.now()}`,
+                    texto: 'Consulta detenida por el usuario.',
+                    emisor: 'bot',
+                    ...obtenerMarcaTiempoActual(),
+                    duracion: `${duracionFinal}s`
+                }
+            ])
+        }));
+        chatbotService.obtenerCuota().then((data) => {
+            if (activoRef.current && data) setCuota(data);
         });
-        textareaRef.current?.focus();
     };
 
     const handleEnviar = async (e) => {
@@ -369,29 +373,27 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
         const textoLimpio = mensaje.trim();
         if (!textoLimpio || escribiendo || cuotaAgotada) return;
 
-        const contextoParaEnviar = contextoSeleccionado
-            ? {
-                pregunta: contextoSeleccionado.pregunta || '',
-                respuesta: contextoSeleccionado.respuesta || ''
-            }
-            : null;
-
         const nuevoMensajeUsuario = {
             id: `user-${Date.now()}`,
             texto: textoLimpio,
             emisor: 'user',
-            ...(contextoParaEnviar ? { contextoAdjunto: contextoParaEnviar } : {}),
             ...obtenerMarcaTiempoActual()
         };
 
+        abortControllerRef.current?.abort();
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
         const inicioMs = Date.now();
+        inicioConsultaRef.current = inicioMs;
+
         setConversacion((prev) => ({
             ...prev,
             mensajes: limitarUltimasConsultas([...prev.mensajes, nuevoMensajeUsuario])
         }));
         setMensaje('');
-        setContextoSeleccionado(null);
-        setEstadoProgreso('Analizando tu consulta...');
+        textareaRef.current?.blur();
+        setEstadoProgreso('Comprobando tipo de consulta...');
         setSegundosTranscurridos('0.0');
         setEscribiendo(true);
 
@@ -403,16 +405,20 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
         }, 100);
 
         const res = await chatbotService.enviarMensaje(textoLimpio, {
-            contexto: contextoParaEnviar,
+            signal: controller.signal,
             onProgress: (nuevoEstado) => {
-                if (activoRef.current && nuevoEstado) {
+                if (activoRef.current && !controller.signal.aborted && nuevoEstado) {
                     setEstadoProgreso(nuevoEstado);
                 }
             }
         });
 
+        if (controller.signal.aborted || res?.aborted || !activoRef.current) {
+            return;
+        }
+
+        abortControllerRef.current = null;
         const duracionFinal = detenerSegundero(inicioMs);
-        if (!activoRef.current) return;
 
         if (res?.cuota) {
             setCuota(res.cuota);
@@ -430,6 +436,10 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
             ? res.data.datos.acciones
             : [];
 
+        const consumoIA = res?.success && res?.data?.datos?.consumoIA
+            ? res.data.datos.consumoIA
+            : null;
+
         setConversacion((prev) => ({
             ...prev,
             mensajes: limitarUltimasConsultas([
@@ -437,8 +447,8 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 {
                     id: `bot-${Date.now()}`,
                     texto: textoRespuesta,
-                    preguntaOrigen: textoLimpio,
                     acciones: accionesRespuesta,
+                    consumoIA,
                     emisor: 'bot',
                     ...obtenerMarcaTiempoActual(),
                     duracion: `${duracionFinal}s`
@@ -478,9 +488,11 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 </div>
 
                 <div className={styles.messagesArea}>
-                    {mensajes.map((item, idx) => {
+                    {mensajes.map((item) => {
                         const esUsuario = item.emisor === 'user';
-                        const esSeleccionadoContexto = !esUsuario && contextoSeleccionado?.botId === item.id;
+                        const consumo = !esUsuario && item.consumoIA && typeof item.consumoIA.llamadas === 'number'
+                            ? item.consumoIA
+                            : null;
                         return (
                             <div
                                 key={item.id}
@@ -488,24 +500,8 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                             >
                                 <div className={styles.bubbleWithTimer}>
                                     <div
-                                        className={`${styles.bubble} ${esUsuario ? styles.userBubble : styles.botBubble} ${esSeleccionadoContexto ? styles.botBubbleSelected : ''}`}
+                                        className={`${styles.bubble} ${esUsuario ? styles.userBubble : styles.botBubble}`}
                                     >
-                                        {esUsuario && item.contextoAdjunto && (
-                                            <div className={styles.contextQuoteUser}>
-                                                <span className={styles.contextQuoteLabel}>
-                                                    <BoxIcon name="reply" size={11} color="currentColor" />
-                                                    Contexto adjunto
-                                                </span>
-                                                {item.contextoAdjunto.pregunta && (
-                                                    <span className={styles.contextQuoteText}>
-                                                        Pregunta: {item.contextoAdjunto.pregunta}
-                                                    </span>
-                                                )}
-                                                <span className={styles.contextQuoteText}>
-                                                    Carlos: {renderizarTextoBot(item.contextoAdjunto.respuesta)}
-                                                </span>
-                                            </div>
-                                        )}
                                         {esUsuario ? item.texto : renderizarTextoBot(item.texto)}
                                         {!esUsuario && Array.isArray(item.acciones) && item.acciones.length > 0 && (
                                             <div className={styles.actionLinksRow}>
@@ -529,6 +525,14 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                                     <span className={styles.timestamp}>
                                         {item.fechaIso ? formatearFechaHoraLiteral(item.fechaIso) : item.hora}
                                     </span>
+                                    {consumo && (
+                                        <span
+                                            className={styles.aiUsageInline}
+                                            title={`Consultas a IA: ${consumo.llamadas}${Array.isArray(consumo.pasos) && consumo.pasos.length > 0 ? ` (${consumo.pasos.join(' → ')})` : ''} · Tokens: ${consumo.totalTokens || 0} · Razonamiento: ${consumo.reasoningTokens || 0}`}
+                                        >
+                                            {`${consumo.llamadas}/${consumo.reasoningTokens || 0}`}
+                                        </span>
+                                    )}
                                     <button
                                         type="button"
                                         className={`${styles.copyBtn} ${copiadoId === item.id ? styles.copyBtnCopied : ''}`}
@@ -538,19 +542,6 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                                     >
                                         <BoxIcon name={copiadoId === item.id ? 'check' : 'copy'} size={13} color="currentColor" />
                                     </button>
-                                    {!esUsuario && item.id !== 'bienvenida' && (
-                                        <button
-                                            type="button"
-                                            className={`${styles.contextBtn} ${esSeleccionadoContexto ? styles.contextBtnActive : ''}`}
-                                            onClick={() => handleToggleContexto(idx, item)}
-                                            aria-label="Usar esta respuesta como contexto"
-                                            title={esSeleccionadoContexto ? 'Quitar contexto' : 'Usar como contexto'}
-                                            disabled={escribiendo}
-                                        >
-                                            <BoxIcon name="reply" size={13} color="currentColor" />
-                                            <span>{esSeleccionadoContexto ? 'En contexto' : 'Contexto'}</span>
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         );
@@ -576,43 +567,20 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 </div>
 
                 <div className={styles.composerArea}>
-                    {contextoSeleccionado && (
-                        <div className={styles.contextPreview}>
-                            <div className={styles.contextPreviewBody}>
-                                <div className={styles.contextPreviewHeader}>
-                                    <BoxIcon name="reply" size={13} color="currentColor" />
-                                    <span>Contexto adjunto para tu siguiente consulta</span>
-                                </div>
-                                {contextoSeleccionado.pregunta && (
-                                    <p className={styles.contextPreviewLine}>
-                                        <strong>Pregunta:</strong> {contextoSeleccionado.pregunta}
-                                    </p>
-                                )}
-                                <p className={styles.contextPreviewLine}>
-                                    <strong>Carlos:</strong> {renderizarTextoBot(contextoSeleccionado.respuesta)}
-                                </p>
-                            </div>
-                            <button
-                                type="button"
-                                className={styles.contextPreviewClose}
-                                onClick={() => setContextoSeleccionado(null)}
-                                aria-label="Quitar contexto adjunto"
-                                title="Quitar contexto"
-                            >
-                                <BoxIcon name="x" size={15} color="currentColor" />
-                            </button>
-                        </div>
-                    )}
-
                     <form className={styles.inputBar} onSubmit={handleEnviar}>
                         <Input
                             tipo="textarea"
                             inputRef={textareaRef}
                             rows={1}
-                            placeholder={cuotaAgotada ? 'Límite diario alcanzado' : 'Escribe tu consulta para Carlos...'}
+                            placeholder={
+                                cuotaAgotada
+                                    ? 'Límite diario alcanzado'
+                                    : (escribiendo ? 'Carlos está respondiendo...' : 'Escribe tu consulta para Carlos...')
+                            }
                             value={mensaje}
                             onChange={(e) => setMensaje(e.target.value)}
                             onKeyDown={(e) => {
+                                if (escribiendo) return;
                                 if (e.key === 'Enter' && !e.shiftKey) {
                                     e.preventDefault();
                                     handleEnviar(e);
@@ -626,16 +594,28 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                                 overflowY: 'hidden',
                                 display: 'block'
                             }}
-                            readOnly={cuotaAgotada}
+                            readOnly={cuotaAgotada || escribiendo}
                         />
-                        <BotonIcon
-                            type="submit"
-                            iconName="send"
-                            className="btn-primary"
-                            tooltip={cuotaAgotada ? 'Límite diario alcanzado' : 'Enviar'}
-                            readOnly={cuotaAgotada}
-                            disabled={cuotaAgotada || !mensaje.trim() || escribiendo}
-                        />
+                        {escribiendo ? (
+                            <BotonIcon
+                                key="btn-stop"
+                                type="button"
+                                iconName="stop"
+                                className="btn-error"
+                                tooltip="Detener consulta"
+                                onClick={handleDetener}
+                            />
+                        ) : (
+                            <BotonIcon
+                                key="btn-send"
+                                type="submit"
+                                iconName="send"
+                                className="btn-primary"
+                                tooltip={cuotaAgotada ? 'Límite diario alcanzado' : 'Enviar'}
+                                readOnly={cuotaAgotada}
+                                disabled={cuotaAgotada || !mensaje.trim()}
+                            />
+                        )}
                     </form>
 
                     <div className={styles.quotaContainer}>

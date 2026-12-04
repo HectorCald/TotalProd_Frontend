@@ -126,6 +126,7 @@ const Movimientos = () => {
     setFiltroTipo(null);
     setFiltroEstado(null);
     setFiltroCliente(null);
+    setFiltroProveedor(null);
     setFiltroFecha(null);
   }, [location.pathname]);
 
