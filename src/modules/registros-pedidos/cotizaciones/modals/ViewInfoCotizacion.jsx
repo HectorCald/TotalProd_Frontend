@@ -393,6 +393,7 @@ const ViewInfoCotizacion = ({ isOpen, onClose, cotizacion: propsCotizacion, onUp
                 menuAlign="end"
                 menuDisabled={isLoadingDetails}
                 showActions={showActions}
+                alwaysShowPrimaryButton={true}
             />
 
             <ProductosMovimiento

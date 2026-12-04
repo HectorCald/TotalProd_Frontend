@@ -615,6 +615,7 @@ const ViewInfo = ({ isOpen, onClose, movimiento: propsMovimiento, onEliminar, on
                 menuLoading={loadingPago || loadingDeuda || loadingPedido}
                 menuDisabled={isLoadingDetails}
                 showActions={showActions}
+                alwaysShowPrimaryButton={true}
             />
 
             <EliminarMovimiento

@@ -21,8 +21,16 @@ class chatbotService {
     }
   }
 
-  static async enviarMensaje(mensaje, { onProgress } = {}) {
+  static async enviarMensaje(mensaje, { onProgress, contexto } = {}) {
     try {
+      const payload = { mensaje, stream: true };
+      if (contexto && typeof contexto === 'object' && contexto.respuesta) {
+        payload.contexto = {
+          pregunta: contexto.pregunta || '',
+          respuesta: contexto.respuesta
+        };
+      }
+
       const response = await apiClient.request(
         '/chatbot',
         {
@@ -30,7 +38,7 @@ class chatbotService {
           headers: {
             Accept: 'text/event-stream'
           },
-          body: JSON.stringify({ mensaje, stream: true })
+          body: JSON.stringify(payload)
         },
         true,
         true

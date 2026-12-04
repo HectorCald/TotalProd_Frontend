@@ -86,6 +86,7 @@ const ViewInfo = ({ isOpen, onClose, conteo, onEliminar, onReemplazar, showActio
                 menuPosition="top"
                 menuAlign="end"
                 showActions={showActions}
+                alwaysShowPrimaryButton={true}
             />
 
             <EliminarConteo

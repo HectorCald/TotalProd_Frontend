@@ -1,16 +1,102 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo, lazy, Suspense } from 'react';
 import { BoxIcon } from 'boxicons-react';
 import ModalLateral from '../../../components/common/modals/ModalLateral';
 import Input from '../../../components/common/inputs/Input';
 import BotonIcon from '../../../components/common/botones/BotonIcon';
+import Link from '../../../components/common/outputs/Link';
 import ModalGuiaChatbot from './modals/ModalGuiaChatbot';
 import { useUser } from '../../../context/UserContext';
 import { useEmployee } from '../../../context/EmployeeContext';
 import chatbotService from '../../../services/chatbotService';
 import styles from './Chatbot.module.css';
 
+const ViewInfoCliente = lazy(() => import('../../gestion/clientes/modals/ViewInfo'));
+const ViewInfoProveedor = lazy(() => import('../../gestion/proveedores/modals/ViewInfo'));
+const ViewInfoPersonal = lazy(() => import('../recursos-humanos/personal/modals/ViewInfo'));
+const ViewInfoProductoAlmacen = lazy(() => import('../../inventario/almacen/modals/ViewInfo'));
+const ViewInfoProductoAcopio = lazy(() => import('../../inventario/materia-prima/modals/ViewInfo'));
+const ViewInfoMovimientoAlmacen = lazy(() => import('../../registros-pedidos/movimientos/modals-alm/ViewInfo'));
+const ViewInfoMovimientoAcopio = lazy(() => import('../../registros-pedidos/movimientos/modals/ViewInfoAcopio'));
+const ViewInfoPedidoAlmacen = lazy(() => import('../../registros-pedidos/pedidos/modals/ViewInfo'));
+const ViewInfoPedidoAcopio = lazy(() => import('../../registros-pedidos/pedidos/modals/ViewInfoAcopio'));
+const ViewInfoCotizacion = lazy(() => import('../../registros-pedidos/cotizaciones/modals/ViewInfoCotizacion'));
+const ViewInfoConteo = lazy(() => import('../../registros-pedidos/conteos/modals/ViewInfo'));
+const ViewInfoPago = lazy(() => import('../../finanzas/pagos/modals/ViewInfo'));
+const ViewInfoDeuda = lazy(() => import('../../finanzas/deudas/modals/ViewInfo'));
+const ViewInfoRegistroDamabrava = lazy(() => import('../../custom-pages/damabrava/modals/ViewInfo'));
+const ViewInfoReglaDamabrava = lazy(() => import('../../custom-pages/damabrava/modals/ViewInfoReglas'));
+const ViewInfoPagoDamabrava = lazy(() => import('../../custom-pages/damabrava/modals/ViewInfoPago'));
+const SeleccionarUbicacionModal = lazy(() => import('../ruta-comercial/modals/SeleccionarUbicacionModal'));
+
+const MODAL_ACCION_CONFIG = {
+    cliente: { Component: ViewInfoCliente, propKey: 'cliente', extraProps: { showActions: false } },
+    proveedor: { Component: ViewInfoProveedor, propKey: 'proveedor', extraProps: { showActions: false } },
+    personal: { Component: ViewInfoPersonal, propKey: 'personal', extraProps: { showActions: false } },
+    producto_almacen: { Component: ViewInfoProductoAlmacen, propKey: 'producto', extraProps: { showActions: false, readOnly: true } },
+    producto_acopio: { Component: ViewInfoProductoAcopio, propKey: 'producto', extraProps: { showActions: false } },
+    movimiento_almacen: { Component: ViewInfoMovimientoAlmacen, propKey: 'movimiento', extraProps: { showActions: false } },
+    movimiento_acopio: { Component: ViewInfoMovimientoAcopio, propKey: 'movimiento', extraProps: { showActions: false } },
+    pedido_almacen: { Component: ViewInfoPedidoAlmacen, propKey: 'pedido', needsSetIsOpen: true, extraProps: { showActions: false } },
+    pedido_acopio: { Component: ViewInfoPedidoAcopio, propKey: 'pedido', needsSetIsOpen: true, extraProps: { showActions: false } },
+    cotizacion: { Component: ViewInfoCotizacion, propKey: 'cotizacion', extraProps: { showActions: false } },
+    conteo: { Component: ViewInfoConteo, propKey: 'conteo', extraProps: { showActions: false } },
+    pago: { Component: ViewInfoPago, propKey: 'pago', extraProps: { showActions: false } },
+    deuda: { Component: ViewInfoDeuda, propKey: 'deuda', extraProps: { showActions: false } },
+    registro_damabrava: { Component: ViewInfoRegistroDamabrava, propKey: 'registro', extraProps: { showActions: false } },
+    regla_damabrava: { Component: ViewInfoReglaDamabrava, propKey: 'regla', extraProps: { showActions: false } },
+    pago_damabrava: { Component: ViewInfoPagoDamabrava, propKey: 'pago', extraProps: { showActions: false } }
+};
+
 const STORAGE_PREFIX = 'chatbot_carlos_conversacion_';
-const EXPIRACION_CHAT_MS = 24 * 60 * 60 * 1000;
+const MAX_PREGUNTAS_HISTORIAL = 10;
+
+const limitarUltimasConsultas = (listaMensajes = [], maxPreguntas = MAX_PREGUNTAS_HISTORIAL) => {
+    const bienvenida = listaMensajes.find((m) => m.id === 'bienvenida');
+    const resto = listaMensajes.filter((m) => m.id !== 'bienvenida');
+
+    const indicesUsuario = [];
+    for (let i = 0; i < resto.length; i += 1) {
+        if (resto[i]?.emisor === 'user') {
+            indicesUsuario.push(i);
+        }
+    }
+
+    let recortado = resto;
+    if (indicesUsuario.length > maxPreguntas) {
+        const indiceInicio = indicesUsuario[indicesUsuario.length - maxPreguntas];
+        recortado = resto.slice(indiceInicio);
+    }
+
+    return bienvenida ? [bienvenida, ...recortado] : recortado;
+};
+
+const renderizarTextoBot = (texto) => {
+    const contenido = String(texto ?? '');
+    if (!contenido) return '';
+
+    const lineas = contenido.split('\n');
+    return lineas.map((linea, idxLinea) => {
+        const lineaLimpia = linea.replace(/^\s*#{1,6}\s+/, '').trim();
+        if (lineaLimpia === '---' || lineaLimpia === '***') {
+            return <hr key={`hr-${idxLinea}`} className={styles.botDivider} />;
+        }
+
+        const partes = linea.split(/(\*\*[^*\n]+\*\*)/g);
+        const nodos = partes.map((parte, idxParte) => {
+            if (parte.startsWith('**') && parte.endsWith('**') && parte.length > 4) {
+                return <strong key={`b-${idxLinea}-${idxParte}`}>{parte.slice(2, -2)}</strong>;
+            }
+            return parte.replace(/\*\*/g, '');
+        });
+
+        return (
+            <React.Fragment key={`ln-${idxLinea}`}>
+                {nodos}
+                {idxLinea < lineas.length - 1 && '\n'}
+            </React.Fragment>
+        );
+    });
+};
 
 const copiarAlPortapapeles = async (texto) => {
     const contenido = String(texto ?? '');
@@ -76,10 +162,6 @@ export const tieneConversacionActiva = (usuarioId) => {
         if (!raw) return false;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.mensajes)) return false;
-        const inicioMs = new Date(parsed.fechaInicio).getTime();
-        if (!Number.isFinite(inicioMs) || (Date.now() - inicioMs) >= EXPIRACION_CHAT_MS) {
-            return false;
-        }
         return parsed.mensajes.some((m) => m.emisor === 'user');
     } catch {
         return false;
@@ -92,14 +174,10 @@ const leerConversacionGuardada = (storageKey, nombreUsuario) => {
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && !Array.isArray(parsed) && Array.isArray(parsed.mensajes) && parsed.mensajes.length > 0) {
-                const inicioMs = new Date(parsed.fechaInicio).getTime();
-                const expirado = !Number.isFinite(inicioMs) || (Date.now() - inicioMs) >= EXPIRACION_CHAT_MS;
-                if (!expirado) {
-                    return {
-                        fechaInicio: parsed.fechaInicio,
-                        mensajes: parsed.mensajes
-                    };
-                }
+                return {
+                    fechaInicio: parsed.fechaInicio || new Date().toISOString(),
+                    mensajes: limitarUltimasConsultas(parsed.mensajes)
+                };
             }
         }
         localStorage.removeItem(storageKey);
@@ -157,7 +235,9 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
     const [estadoProgreso, setEstadoProgreso] = useState('Analizando tu consulta...');
     const [segundosTranscurridos, setSegundosTranscurridos] = useState('0.0');
     const [copiadoId, setCopiadoId] = useState(null);
+    const [contextoSeleccionado, setContextoSeleccionado] = useState(null);
     const [modalGuiaOpen, setModalGuiaOpen] = useState(false);
+    const [modalAccion, setModalAccion] = useState(null);
     const [cuota, setCuota] = useState({ used: 0, limit: 800, remaining: 800, porcentaje: 0, agotado: false });
 
     const fechaInicioMemoria = useMemo(() => obtenerFechaInicioMemoria(), []);
@@ -195,6 +275,8 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                     : m
             )
         });
+        setContextoSeleccionado(null);
+        setModalAccion(null);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [storageKey, nombreUsuario, isOpen]);
 
@@ -259,24 +341,56 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
         }, 1600);
     };
 
+    const obtenerPreguntaOrigen = (indiceBot, itemBot) => {
+        if (itemBot?.preguntaOrigen) return itemBot.preguntaOrigen;
+        for (let i = indiceBot - 1; i >= 0; i -= 1) {
+            if (mensajes[i]?.emisor === 'user' && mensajes[i]?.texto) {
+                return mensajes[i].texto;
+            }
+        }
+        return '';
+    };
+
+    const handleToggleContexto = (indiceBot, itemBot) => {
+        if (!itemBot || itemBot.emisor !== 'bot' || itemBot.id === 'bienvenida') return;
+        setContextoSeleccionado((prev) => {
+            if (prev?.botId === itemBot.id) return null;
+            return {
+                botId: itemBot.id,
+                pregunta: obtenerPreguntaOrigen(indiceBot, itemBot),
+                respuesta: itemBot.texto
+            };
+        });
+        textareaRef.current?.focus();
+    };
+
     const handleEnviar = async (e) => {
         e.preventDefault();
         const textoLimpio = mensaje.trim();
         if (!textoLimpio || escribiendo || cuotaAgotada) return;
 
+        const contextoParaEnviar = contextoSeleccionado
+            ? {
+                pregunta: contextoSeleccionado.pregunta || '',
+                respuesta: contextoSeleccionado.respuesta || ''
+            }
+            : null;
+
         const nuevoMensajeUsuario = {
             id: `user-${Date.now()}`,
             texto: textoLimpio,
             emisor: 'user',
+            ...(contextoParaEnviar ? { contextoAdjunto: contextoParaEnviar } : {}),
             ...obtenerMarcaTiempoActual()
         };
 
         const inicioMs = Date.now();
         setConversacion((prev) => ({
             ...prev,
-            mensajes: [...prev.mensajes, nuevoMensajeUsuario]
+            mensajes: limitarUltimasConsultas([...prev.mensajes, nuevoMensajeUsuario])
         }));
         setMensaje('');
+        setContextoSeleccionado(null);
         setEstadoProgreso('Analizando tu consulta...');
         setSegundosTranscurridos('0.0');
         setEscribiendo(true);
@@ -289,6 +403,7 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
         }, 100);
 
         const res = await chatbotService.enviarMensaje(textoLimpio, {
+            contexto: contextoParaEnviar,
             onProgress: (nuevoEstado) => {
                 if (activoRef.current && nuevoEstado) {
                     setEstadoProgreso(nuevoEstado);
@@ -311,18 +426,24 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
             ? res.data.respuesta
             : (res?.message || 'No pude obtener una respuesta en este momento.');
 
+        const accionesRespuesta = res?.success && Array.isArray(res?.data?.datos?.acciones)
+            ? res.data.datos.acciones
+            : [];
+
         setConversacion((prev) => ({
             ...prev,
-            mensajes: [
+            mensajes: limitarUltimasConsultas([
                 ...prev.mensajes,
                 {
                     id: `bot-${Date.now()}`,
                     texto: textoRespuesta,
+                    preguntaOrigen: textoLimpio,
+                    acciones: accionesRespuesta,
                     emisor: 'bot',
                     ...obtenerMarcaTiempoActual(),
                     duracion: `${duracionFinal}s`
                 }
-            ]
+            ])
         }));
         setEscribiendo(false);
     };
@@ -338,7 +459,7 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 </span>
             }
             hideFooter
-            contentStyle={{ paddingInline: 0 }}
+            contentStyle={{ paddingInline: 0, paddingTop: 0 }}
         >
             <div className={styles.chatContainer}>
                 <div className={styles.memoryNotice}>
@@ -357,16 +478,48 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 </div>
 
                 <div className={styles.messagesArea}>
-                    {mensajes.map((item) => {
+                    {mensajes.map((item, idx) => {
                         const esUsuario = item.emisor === 'user';
+                        const esSeleccionadoContexto = !esUsuario && contextoSeleccionado?.botId === item.id;
                         return (
                             <div
                                 key={item.id}
                                 className={`${styles.messageRow} ${esUsuario ? styles.userRow : styles.botRow}`}
                             >
                                 <div className={styles.bubbleWithTimer}>
-                                    <div className={`${styles.bubble} ${esUsuario ? styles.userBubble : styles.botBubble}`}>
-                                        {item.texto}
+                                    <div
+                                        className={`${styles.bubble} ${esUsuario ? styles.userBubble : styles.botBubble} ${esSeleccionadoContexto ? styles.botBubbleSelected : ''}`}
+                                    >
+                                        {esUsuario && item.contextoAdjunto && (
+                                            <div className={styles.contextQuoteUser}>
+                                                <span className={styles.contextQuoteLabel}>
+                                                    <BoxIcon name="reply" size={11} color="currentColor" />
+                                                    Contexto adjunto
+                                                </span>
+                                                {item.contextoAdjunto.pregunta && (
+                                                    <span className={styles.contextQuoteText}>
+                                                        Pregunta: {item.contextoAdjunto.pregunta}
+                                                    </span>
+                                                )}
+                                                <span className={styles.contextQuoteText}>
+                                                    Carlos: {renderizarTextoBot(item.contextoAdjunto.respuesta)}
+                                                </span>
+                                            </div>
+                                        )}
+                                        {esUsuario ? item.texto : renderizarTextoBot(item.texto)}
+                                        {!esUsuario && Array.isArray(item.acciones) && item.acciones.length > 0 && (
+                                            <div className={styles.actionLinksRow}>
+                                                {item.acciones.map((accion, idxAccion) => (
+                                                    <Link
+                                                        key={`${item.id}-acc-${idxAccion}`}
+                                                        text={accion.label}
+                                                        iconStart={accion.icono}
+                                                        onClick={() => setModalAccion({ tipo: accion.tipo, data: accion.data })}
+                                                        className={styles.actionLinkItem}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                     {!esUsuario && item.duracion && (
                                         <span className={styles.timerText}>{item.duracion}</span>
@@ -385,6 +538,19 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                                     >
                                         <BoxIcon name={copiadoId === item.id ? 'check' : 'copy'} size={13} color="currentColor" />
                                     </button>
+                                    {!esUsuario && item.id !== 'bienvenida' && (
+                                        <button
+                                            type="button"
+                                            className={`${styles.contextBtn} ${esSeleccionadoContexto ? styles.contextBtnActive : ''}`}
+                                            onClick={() => handleToggleContexto(idx, item)}
+                                            aria-label="Usar esta respuesta como contexto"
+                                            title={esSeleccionadoContexto ? 'Quitar contexto' : 'Usar como contexto'}
+                                            disabled={escribiendo}
+                                        >
+                                            <BoxIcon name="reply" size={13} color="currentColor" />
+                                            <span>{esSeleccionadoContexto ? 'En contexto' : 'Contexto'}</span>
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         );
@@ -410,6 +576,34 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 </div>
 
                 <div className={styles.composerArea}>
+                    {contextoSeleccionado && (
+                        <div className={styles.contextPreview}>
+                            <div className={styles.contextPreviewBody}>
+                                <div className={styles.contextPreviewHeader}>
+                                    <BoxIcon name="reply" size={13} color="currentColor" />
+                                    <span>Contexto adjunto para tu siguiente consulta</span>
+                                </div>
+                                {contextoSeleccionado.pregunta && (
+                                    <p className={styles.contextPreviewLine}>
+                                        <strong>Pregunta:</strong> {contextoSeleccionado.pregunta}
+                                    </p>
+                                )}
+                                <p className={styles.contextPreviewLine}>
+                                    <strong>Carlos:</strong> {renderizarTextoBot(contextoSeleccionado.respuesta)}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                className={styles.contextPreviewClose}
+                                onClick={() => setContextoSeleccionado(null)}
+                                aria-label="Quitar contexto adjunto"
+                                title="Quitar contexto"
+                            >
+                                <BoxIcon name="x" size={15} color="currentColor" />
+                            </button>
+                        </div>
+                    )}
+
                     <form className={styles.inputBar} onSubmit={handleEnviar}>
                         <Input
                             tipo="textarea"
@@ -469,6 +663,36 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                 onClose={() => setModalGuiaOpen(false)}
                 fechaInicioMemoria={fechaInicioMemoria}
             />
+
+            {modalAccion && (
+                <Suspense fallback={null}>
+                    {(() => {
+                        const cerrarModalAccion = () => setModalAccion(null);
+                        if (modalAccion.tipo === 'ubicacion') {
+                            return (
+                                <SeleccionarUbicacionModal
+                                    isOpen={true}
+                                    onClose={cerrarModalAccion}
+                                    initialLocation={modalAccion.data?.location}
+                                    initialDescription={modalAccion.data?.description || ''}
+                                    readOnly={true}
+                                />
+                            );
+                        }
+                        const cfg = MODAL_ACCION_CONFIG[modalAccion.tipo];
+                        if (!cfg) return null;
+                        const { Component, propKey, needsSetIsOpen, extraProps } = cfg;
+                        const modalProps = {
+                            isOpen: true,
+                            onClose: cerrarModalAccion,
+                            ...(needsSetIsOpen ? { setIsOpen: (open) => { if (!open) cerrarModalAccion(); } } : {}),
+                            [propKey]: modalAccion.data,
+                            ...extraProps
+                        };
+                        return <Component {...modalProps} />;
+                    })()}
+                </Suspense>
+            )}
         </ModalLateral>
     );
 };

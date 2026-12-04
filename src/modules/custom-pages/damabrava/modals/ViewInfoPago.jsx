@@ -234,6 +234,7 @@ const ViewInfoPago = ({
             menuPosition="top"
             menuAlign="end"
             showActions={showActions}
+            alwaysShowPrimaryButton={true}
         />
 
         <MarcarPago

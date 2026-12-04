@@ -86,7 +86,8 @@ const ReceiptView = ({
 
     // Botones secundarios inferiores opcionales
     secondaryActions,
-    showActions = true
+    showActions = true,
+    alwaysShowPrimaryButton = false
 }) => {
     const { isLargeScreen } = useLayout();
     const isMobile = !isLargeScreen;
@@ -174,6 +175,16 @@ const ReceiptView = ({
 
     const resolvedLeftIconActions = Array.isArray(leftIconActions) ? leftIconActions.filter(Boolean) : [];
     const resolvedSecondaryActions = Array.isArray(secondaryActions) ? secondaryActions : [];
+    const effectiveLeftIconActions = showActions ? resolvedLeftIconActions : [];
+    const effectiveIconActions = showActions ? resolvedIconActions : [];
+    const effectiveSecondaryActions = showActions ? resolvedSecondaryActions : [];
+    const showPrimaryButton = Boolean(primaryButtonLabel && (showActions || alwaysShowPrimaryButton));
+    const hasVisibleActions = Boolean(
+        showPrimaryButton ||
+        effectiveLeftIconActions.length > 0 ||
+        effectiveIconActions.length > 0 ||
+        effectiveSecondaryActions.length > 0
+    );
 
     const renderIconAction = (action, index, defaultAlign = 'center') => {
         if (Array.isArray(action.options)) {
@@ -335,17 +346,17 @@ const ReceiptView = ({
             )}
 
             {/* Botones de acción inferiores */}
-            {showActions && (primaryButtonLabel || resolvedLeftIconActions.length > 0 || resolvedIconActions.length > 0 || resolvedSecondaryActions.length > 0) && (
+            {hasVisibleActions && (
                 <div className={styles.actionsSection}>
-                    {(primaryButtonLabel || resolvedLeftIconActions.length > 0 || resolvedIconActions.length > 0) && (
+                    {(showPrimaryButton || effectiveLeftIconActions.length > 0 || effectiveIconActions.length > 0) && (
                         loading ? (
                             <Skeleton width="100%" height="40px" style={{ borderRadius: '5px' }} />
                         ) : (
                             <div className={styles.primaryRow}>
-                                {resolvedLeftIconActions.map((action, index) =>
+                                {effectiveLeftIconActions.map((action, index) =>
                                     renderIconAction(action, `left-${index}`, index === 0 ? 'start' : 'center')
                                 )}
-                                {primaryButtonLabel && (
+                                {showPrimaryButton && (
                                     <Boton
                                         label={primaryButtonLabel}
                                         iconName={typeof primaryButtonIcon === 'string' ? primaryButtonIcon : undefined}
@@ -357,29 +368,29 @@ const ReceiptView = ({
                                         uppercase={false}
                                     />
                                 )}
-                                {resolvedIconActions.map((action, index) => {
-                                    const onlyMenuAction = !primaryButtonLabel
-                                        && resolvedLeftIconActions.length === 0
-                                        && resolvedIconActions.length === 1
+                                {effectiveIconActions.map((action, index) => {
+                                    const onlyMenuAction = !showPrimaryButton
+                                        && effectiveLeftIconActions.length === 0
+                                        && effectiveIconActions.length === 1
                                         && Array.isArray(action.options);
                                     return renderIconAction(
                                         onlyMenuAction ? { ...action, fullWidth: true } : action,
                                         `right-${index}`,
-                                        index === resolvedIconActions.length - 1 ? 'end' : 'center'
+                                        index === effectiveIconActions.length - 1 ? 'end' : 'center'
                                     );
                                 })}
                             </div>
                         )
                     )}
 
-                    {resolvedSecondaryActions.length > 0 && (
+                    {effectiveSecondaryActions.length > 0 && (
                         <div
                             className={styles.secondaryGrid}
                             style={{
-                                gridTemplateColumns: `repeat(${Math.min(resolvedSecondaryActions.length, 2)}, minmax(0, 1fr))`
+                                gridTemplateColumns: `repeat(${Math.min(effectiveSecondaryActions.length, 2)}, minmax(0, 1fr))`
                             }}
                         >
-                            {resolvedSecondaryActions.map((action, index) => (
+                            {effectiveSecondaryActions.map((action, index) => (
                                 <Boton
                                     key={index}
                                     label={action.label}

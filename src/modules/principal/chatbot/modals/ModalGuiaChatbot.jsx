@@ -16,21 +16,22 @@ const ModalGuiaChatbot = ({ isOpen, onClose, fechaInicioMemoria }) => {
             <ColumnInfo
                 noScroll={true}
                 items={[
-                    { clave: 'Asistente', valor: 'Carlos · Consultas de lectura', icon: 'bot' },
-                    { clave: 'Contexto', valor: 'Cada pregunta es independiente', icon: 'revision' },
-                    { clave: 'Alcance por defecto', valor: `Desde ${fechaInicioMemoria} (30 días)`, icon: 'calendar' }
+                    { clave: 'Asistente', valor: 'Carlos · Solo lectura', icon: 'bot' },
+                    { clave: 'Historial', valor: 'Máximo 10 consultas', icon: 'history' },
+                    { clave: 'Límite diario', valor: 'Compartido por empresa', icon: 'bar-chart-alt-2' },
+                    { clave: 'Alcance', valor: `Desde ${fechaInicioMemoria} (30 días)`, icon: 'calendar' }
                 ]}
             />
 
             <ColumnInfo
                 variant="changes"
-                title="Pasos para una respuesta precisa al primer intento"
+                title="Reglas y recomendaciones de uso"
                 items={[
-                    'Nombra el módulo o dato que buscas: clientes, proveedores, personal, inventario de almacén o materia prima, movimientos, pedidos, conteos, cotizaciones, gastos, deudas o balance.',
-                    'Haz una pregunta completa por mensaje: como no hay memoria entre preguntas, incluye en el mismo texto todos los datos necesarios sin hacer referencia a mensajes anteriores.',
-                    'Agrega filtros puntuales cuando aplique: indica el nombre exacto del cliente, proveedor, empleado, producto, categoría o el estado (pendiente, pagada, vencida, finalizado, anulado).',
-                    'Indica la fecha si es más antigua de 30 días: si buscas un día, mes o rango anterior al alcance por defecto, especifícalo en tu pregunta.',
-                    'Solicita el detalle si lo necesitas: menciona expresamente si deseas ver los productos de una venta, pedido, cotización o conteo, o los pagos parciales de una deuda.'
+                    'Si la barra de uso llega al 100%, no se podrán realizar más consultas hasta el día siguiente.',
+                    'Al realizar nuevas preguntas se eliminan automáticamente las más antiguas.',
+                    'Cada consulta es independiente; para dar seguimiento, presiona "Contexto" en una respuesta y se adjuntará junto a su pregunta.',
+                    'Especifica el módulo, filtros exactos (nombre, estado o fecha anterior a 30 días) y si deseas ver el detalle de productos o abonos.',
+                    'Carlos únicamente consulta datos y explica el funcionamiento de módulos habilitados; no crea, edita, anula ni elimina registros.'
                 ]}
             />
         </ModalCentro>

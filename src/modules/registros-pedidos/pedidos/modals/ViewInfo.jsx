@@ -409,6 +409,7 @@ const ViewInfo = ({ isOpen, setIsOpen, onClose, pedido: propsPedido, onEdit, onE
                 menuLoading={loadingMovimiento || loadingMovimientoEntrada || loadingIngreso}
                 menuDisabled={isLoadingDetails}
                 showActions={showActions}
+                alwaysShowPrimaryButton={true}
             />
 
             <ProductosMovimiento
