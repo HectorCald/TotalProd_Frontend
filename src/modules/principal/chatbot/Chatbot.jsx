@@ -233,7 +233,7 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
     const mensajes = conversacion.mensajes;
     const [escribiendo, setEscribiendo] = useState(false);
     const [estadoProgreso, setEstadoProgreso] = useState('Comprobando tipo de consulta...');
-    const [segundosTranscurridos, setSegundosTranscurridos] = useState('0.0');
+    const [segundosTranscurridos, setSegundosTranscurridos] = useState('0');
     const [copiadoId, setCopiadoId] = useState(null);
     const [modalGuiaOpen, setModalGuiaOpen] = useState(false);
     const [modalAccion, setModalAccion] = useState(null);
@@ -324,7 +324,7 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
             clearInterval(timerRef.current);
             timerRef.current = null;
         }
-        return ((Date.now() - inicioMs) / 1000).toFixed(1);
+        return String(Math.floor((Date.now() - inicioMs) / 1000));
     };
 
     const handleCopiarMensaje = async (id, texto) => {
@@ -394,15 +394,15 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
         setMensaje('');
         textareaRef.current?.blur();
         setEstadoProgreso('Comprobando tipo de consulta...');
-        setSegundosTranscurridos('0.0');
+        setSegundosTranscurridos('0');
         setEscribiendo(true);
 
         if (timerRef.current) clearInterval(timerRef.current);
         timerRef.current = setInterval(() => {
             if (activoRef.current) {
-                setSegundosTranscurridos(((Date.now() - inicioMs) / 1000).toFixed(1));
+                setSegundosTranscurridos(String(Math.floor((Date.now() - inicioMs) / 1000)));
             }
-        }, 100);
+        }, 250);
 
         const res = await chatbotService.enviarMensaje(textoLimpio, {
             signal: controller.signal,
@@ -603,6 +603,7 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                                 iconName="stop"
                                 className="btn-error"
                                 tooltip="Detener consulta"
+                                tooltipAlign="end"
                                 onClick={handleDetener}
                             />
                         ) : (
@@ -612,6 +613,7 @@ const Chatbot = ({ isOpen, onClose, onCuotaChange }) => {
                                 iconName="send"
                                 className="btn-primary"
                                 tooltip={cuotaAgotada ? 'Límite diario alcanzado' : 'Enviar'}
+                                tooltipAlign="end"
                                 readOnly={cuotaAgotada}
                                 disabled={cuotaAgotada || !mensaje.trim()}
                             />
